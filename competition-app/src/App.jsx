@@ -16,28 +16,21 @@ import AdminCreateCompetition from './views/AdminCreateCompetition';
 import AdminResults from './views/AdminResults';
 import ResetPassword from './views/ResetPassword';
 
-// Route Protectors
+const LoadingSpinner = () => (
+  <div className="min-h-[60vh] flex items-center justify-center">
+    <div className="w-7 h-7 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin"></div>
+  </div>
+);
+
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  if (loading) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
+  if (loading) return <LoadingSpinner />;
   return user ? children : <Navigate to="/login" replace />;
 };
 
 const AdminRoute = ({ children }) => {
   const { user, profile, loading } = useAuth();
-  if (loading) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
+  if (loading) return <LoadingSpinner />;
   const isDevOrAdmin = import.meta.env.DEV || (user && profile?.role === 'admin');
   return isDevOrAdmin ? children : <Navigate to="/" replace />;
 };
@@ -46,7 +39,7 @@ export default function App() {
   return (
     <AuthProvider>
       <Router>
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-300">
+        <div className="min-h-screen bg-[#F7F4EE] dark:bg-[#141415] text-[#1F1B16] dark:text-[#EDEDED] flex flex-col transition-colors duration-200">
           <Header />
           <main className="flex-grow">
             <Routes>

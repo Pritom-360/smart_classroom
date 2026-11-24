@@ -1,101 +1,102 @@
 /*
 ================================================
-CONTRIBUTIONS PAGE - CLEAN MINIMALIST STYLES
+CONTRIBUTIONS LEDGER PAGE
 ================================================
 */
 
 .contributions-hero {
     background: var(--bg-surface);
     color: var(--text-main);
-    padding: 6rem 2rem;
+    padding: 40px 32px;
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    text-align: center;
-    margin-bottom: 4rem;
+    border-radius: var(--radius-lg);
+    margin-bottom: 32px;
 }
 
+.contributions-hero h1,
 .contributions-hero h2 {
-    font-size: 2.5rem;
-    margin-bottom: 1.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    font-weight: 400;
+    margin-bottom: 12px;
     color: var(--text-main);
-    font-weight: 700;
 }
 
 .contributions-hero p {
-    font-size: 1.1rem;
-    color: var(--text-muted);
-    max-width: 700px;
-    margin: 0 auto 2.5rem;
-    line-height: 1.7;
+    font-size: 16px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    line-height: 24px;
 }
 
 .stats-banner {
-    display: flex;
-    justify-content: center;
-    gap: 4rem;
-    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 240px));
+    gap: 16px;
 }
 
 .stats-item {
+    background: var(--bg-body);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius);
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    align-items: center;
 }
 
 .stats-item .count {
-    font-size: 2.5rem;
-    font-weight: 800;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 28px;
+    font-weight: 500;
     color: var(--primary-color);
-    line-height: 1;
-    margin-bottom: 0.5rem;
+    line-height: 1.1;
+    margin-bottom: 4px;
 }
 
 .stats-item .label {
-    font-size: 0.9rem;
+    font-size: 13px;
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: 600;
+    font-weight: 400;
 }
 
-/* Search Bar */
 .search-container {
-    margin: 0 auto 3rem;
+    margin: 0 0 24px;
     position: relative;
-    max-width: 500px;
+    max-width: 480px;
 }
 
 .search-container i {
     position: absolute;
-    left: 1.25rem;
+    left: 14px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--text-muted);
+    font-size: 14px;
 }
 
 .search-input {
     width: 100%;
-    padding: 1rem 1rem 1rem 3rem;
+    height: 40px;
+    padding: 0 16px 0 40px;
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius);
     background: var(--bg-surface);
     color: var(--text-main);
-    transition: var(--transition);
-    font-size: 1rem;
+    transition: border-color var(--transition);
+    font-size: 14px;
 }
 
 .search-input:focus {
     border-color: var(--primary-color);
     outline: none;
-    box-shadow: var(--shadow-sm);
 }
 
-/* Contribution Tables */
 .contribution-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 3rem;
-    margin-bottom: 4rem;
+    gap: 24px;
+    margin-bottom: 48px;
 }
 
 @media (min-width: 1024px) {
@@ -108,31 +109,26 @@ CONTRIBUTIONS PAGE - CLEAN MINIMALIST STYLES
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
-    padding: 2.5rem;
-    transition: var(--transition);
-}
-
-.contribution-card:hover {
-    border-color: var(--primary-color);
-    box-shadow: var(--shadow-md);
+    padding: 24px;
 }
 
 .contribution-card h3 {
-    font-size: 1.5rem;
+    font-size: 17px;
+    font-weight: 500;
     color: var(--text-main);
-    margin-bottom: 2rem;
+    margin-bottom: 16px;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border-color);
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-hairline);
 }
 
 .contribution-card h3 i {
     color: var(--primary-color);
+    font-size: 15px;
 }
 
-/* Table Styles */
 .table-responsive {
     overflow-x: auto;
 }
@@ -144,21 +140,23 @@ CONTRIBUTIONS PAGE - CLEAN MINIMALIST STYLES
 
 .contribution-table th {
     text-align: left;
-    padding: 1.25rem 1rem;
+    padding: 10px 12px;
     background: var(--bg-subtle);
-    color: var(--text-main);
-    font-weight: 700;
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 13px;
     border-bottom: 1px solid var(--border-color);
 }
 
 .contribution-table td {
-    padding: 1.25rem 1rem;
-    border-bottom: 1px solid var(--border-color);
-    color: var(--text-muted);
-    font-size: 0.95rem;
+    padding: 12px;
+    border-bottom: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.contribution-table tbody tr:hover {
+    background: var(--bg-body);
 }
 
 .contribution-table tr:last-child td {
@@ -166,45 +164,47 @@ CONTRIBUTIONS PAGE - CLEAN MINIMALIST STYLES
 }
 
 .donor-name {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-main);
 }
 
 .badge {
-    padding: 0.4rem 0.8rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+    display: inline-block;
+    font-family: var(--font-mono);
+    padding: 2px 8px;
+    border-radius: var(--radius-xs);
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-hairline);
 }
 
 .badge-bkash {
-    background: #fdf2f8;
-    color: #db2777;
-    border: 1px solid #fbcfe8;
+    background: var(--brass-soft);
+    color: var(--brass);
+    border-color: transparent;
 }
 
 .badge-cash {
-    background: #ecfdf5;
-    color: #059669;
-    border: 1px solid #d1fae5;
+    background: var(--positive-soft);
+    color: var(--positive);
+    border-color: transparent;
 }
 
 .badge-resource {
-    background: #eff6ff;
-    color: #2563eb;
-    border: 1px solid #dbeafe;
+    background: var(--accent-soft);
+    color: var(--primary-color);
+    border-color: transparent;
 }
 
 .empty-message {
     text-align: center;
-    padding: 4rem;
+    padding: 32px;
     color: var(--text-muted);
-    font-style: italic;
+    font-size: 14px;
 }
 
-/* Language Toggle visibility */
 .content-en,
 .content-bn {
     display: none;
@@ -215,46 +215,30 @@ CONTRIBUTIONS PAGE - CLEAN MINIMALIST STYLES
     display: block;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
+@media (max-width: 720px) {
     .contributions-hero {
-        padding: 4rem 1.5rem;
+        padding: 24px 20px;
     }
 
-    .contributions-hero h2 {
-        font-size: 2rem;
-    }
-
-    .stats-banner {
-        flex-direction: row;
-        justify-content: space-around;
-        gap: 1rem;
-    }
-
-    .stats-item .count {
-        font-size: 1.75rem;
-    }
-
-    /* Stack tables on mobile */
     .contribution-table thead {
         display: none;
     }
 
     .contribution-table tr {
         display: block;
-        margin-bottom: 1.5rem;
+        margin-bottom: 12px;
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        padding: 1.25rem;
-        background: var(--bg-subtle);
+        border-radius: var(--radius);
+        padding: 12px;
+        background: var(--bg-body);
     }
 
     .contribution-table td {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 0.75rem 0;
-        border-bottom: 1px solid var(--border-color);
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-hairline);
         text-align: right;
     }
 
@@ -264,48 +248,9 @@ CONTRIBUTIONS PAGE - CLEAN MINIMALIST STYLES
 
     .contribution-table td::before {
         content: attr(data-label);
-        font-weight: 700;
-        color: var(--text-main);
+        font-weight: 500;
+        color: var(--text-muted);
         text-align: left;
-        margin-right: 1rem;
+        margin-right: 12px;
     }
-}
-
-@media (max-width: 480px) {
-    .stats-banner {
-        flex-direction: column;
-        gap: 2rem;
-    }
-}
-
-/* Dark Mode Overrides */
-body.dark-theme .contributions-hero {
-    background: var(--bg-surface);
-    border-color: var(--border-color);
-}
-
-body.dark-theme .contribution-card {
-    background: var(--bg-surface);
-}
-
-body.dark-theme .contribution-table th {
-    background: var(--bg-subtle);
-}
-
-body.dark-theme .badge-bkash {
-    background: rgba(219, 39, 119, 0.2);
-    color: #f9a8d4;
-    border-color: rgba(219, 39, 119, 0.3);
-}
-
-body.dark-theme .badge-cash {
-    background: rgba(5, 150, 105, 0.2);
-    color: #6ee7b7;
-    border-color: rgba(5, 150, 105, 0.3);
-}
-
-body.dark-theme .badge-resource {
-    background: rgba(37, 99, 235, 0.2);
-    color: #93c5fd;
-    border-color: rgba(37, 99, 235, 0.3);
 }

@@ -2,68 +2,65 @@
  * Smart Classroom Tutorial System
  * Provides interactive onboarding for first-time users
  * Focuses on Candidate/Student role switcher
- * Optimized for Mobile Devices
  */
 
 class Tutorial {
     constructor() {
         this.currentStep = 0;
         this.hasSeenTutorial = localStorage.getItem('scl_tutorial_completed') === 'true';
-        this.isMobile = window.innerWidth <= 900; // Match CSS breakpoint
+        this.isMobile = window.innerWidth <= 1080;
 
-        // Handle resize to update mobile state
         window.addEventListener('resize', () => {
-            this.isMobile = window.innerWidth <= 900;
+            this.isMobile = window.innerWidth <= 1080;
         });
 
-        // Tutorial steps configuration
         this.steps = [
             {
                 target: '.logo',
-                title: 'Welcome to Smart Classroom!',
-                text: 'Let me show you around. This quick tutorial will help you navigate our platform effectively.',
-                icon: '👋',
+                title: 'Smart Classroom guide',
+                text: 'This quick walkthrough covers navigation and the Candidate / Student role switcher.',
+                iconClass: 'fas fa-compass',
                 position: 'bottom',
                 highlight: true
             },
             {
                 target: this.isMobile ? '#menu-toggle' : 'nav',
-                title: 'Navigation Menu',
+                title: 'Navigation menu',
                 text: this.isMobile
-                    ? 'Tap the menu icon to access all pages including Subjects, Simulators, and Products.'
-                    : 'Use this navigation bar to explore different sections like Subjects, Simulators, and Products.',
-                icon: '🧭',
+                    ? 'Open the menu to reach Subjects, Simulators, Products, and Competitions.'
+                    : 'Use the top navigation bar to switch between Subjects, Simulators, Products, and Competitions.',
+                iconClass: 'fas fa-bars',
                 position: 'bottom',
                 highlight: true
             },
             {
                 target: this.isMobile ? '.slider-content .role-switch' : '.desktop-nav .role-switch',
-                title: '⭐ Important: Role Switcher',
-                text: 'This is the MOST IMPORTANT feature! Toggle between "Candidate" (admission prep) and "Student" (university courses) to see different content.',
-                icon: '🎯',
+                title: 'Role switcher',
+                text: 'Toggle between Candidate (admission prep) and Student (university courses) to filter the entire library.',
+                iconClass: 'fas fa-sliders-h',
                 position: 'bottom',
                 highlight: true,
-                highlightText: 'Many users miss this! Always check your role before browsing.',
-                mobileAction: 'openMenu' // Special action for mobile
+                highlightText: 'Switch your role before browsing subjects',
+                mobileAction: 'openMenu'
             },
             {
                 target: this.isMobile ? '.slider-content #role-toggle' : '.desktop-nav #role-toggle',
-                title: 'How to Switch Roles',
+                title: 'Switch modes anytime',
                 text: this.isMobile
-                    ? 'Tap this toggle to switch between Candidate and Student modes. Try it now!'
-                    : 'Click this toggle to switch between Candidate and Student modes. Give it a try!',
-                icon: '🔄',
+                    ? 'Tap this toggle to switch between Candidate and Student views.'
+                    : 'Click this toggle to switch between Candidate and Student views.',
+                iconClass: 'fas fa-exchange-alt',
                 position: 'bottom',
                 highlight: true,
-                highlightText: 'Switch your role based on what you need to study!',
+                highlightText: 'Your selection is saved in your browser',
                 mobileAction: 'keepMenuOpen'
             },
             {
                 target: 'nav a[href="subjects.html"]',
                 fallbackTarget: '.slider-content nav a[href="subjects.html"]',
-                title: 'Subjects Section',
-                text: 'Different subjects appear based on your role. Candidates see admission topics, Students see university courses.',
-                icon: '📚',
+                title: 'Subjects and courses',
+                text: 'Candidates see admission prep topics; Students see undergraduate lecture notes, videos, and assignments.',
+                iconClass: 'fas fa-book-open',
                 position: 'bottom',
                 highlight: true,
                 mobileAction: 'keepMenuOpen'
@@ -71,22 +68,22 @@ class Tutorial {
             {
                 target: 'nav a[href="simulators.html"]',
                 fallbackTarget: '.slider-content nav a[href="simulators.html"]',
-                title: 'Interactive Simulators',
-                text: 'Explore physics, chemistry, and math simulators to understand concepts visually.',
-                icon: '🔬',
+                title: 'Interactive simulators',
+                text: 'Run physics, chemistry, biology, and math labs directly in the browser.',
+                iconClass: 'fas fa-flask-vial',
                 position: 'bottom',
                 highlight: true,
                 mobileAction: 'keepMenuOpen'
             },
             {
-                target: '.instruction-button, #instruction-button',
-                title: 'Need Help?',
-                text: 'Click here anytime to see detailed instructions about using the website.',
-                icon: '❓',
-                position: 'left',
+                target: '#instruction-button',
+                title: 'Site guide',
+                text: 'Open this help button anytime for a quick reference.',
+                iconClass: 'fas fa-question',
+                position: 'right',
                 highlight: true,
                 optional: true,
-                mobileAction: 'closeMenu' // Ensure menu is closed
+                mobileAction: 'closeMenu'
             }
         ];
 
@@ -105,6 +102,10 @@ class Tutorial {
 
     showWelcome() {
         this.createOverlay();
+        const overlay = document.getElementById('tutorial-overlay');
+        if (overlay) {
+            overlay.classList.add('active', 'welcome-mode');
+        }
 
         const welcome = document.createElement('div');
         welcome.className = 'tutorial-welcome';
@@ -112,15 +113,15 @@ class Tutorial {
             <div class="tutorial-welcome-icon">
                 <i class="fas fa-graduation-cap"></i>
             </div>
-            <h2>Welcome to Smart Classroom! 🎓</h2>
-            <p>We're a non-profit educational platform helping students with free resources. Let us give you a quick tour to get started!</p>
-            <p style="color: #4A90E2; font-weight: 600;">⏱️ Takes only 30 seconds</p>
+            <h2>Quick tour of Smart Classroom</h2>
+            <p>Smart Classroom is an open-access platform for university lecture notes, STEM simulators, and research competitions.</p>
+            <p class="tutorial-welcome-meta">Takes about 30 seconds</p>
             <div class="tutorial-welcome-buttons">
                 <button class="tutorial-btn tutorial-btn-skip" onclick="tutorial.skipTutorial()">
-                    Skip Tour
+                    Skip tour
                 </button>
                 <button class="tutorial-btn tutorial-btn-next" onclick="tutorial.startTutorial()">
-                    <i class="fas fa-play"></i> Start Tour
+                    Start tour
                 </button>
             </div>
         `;
@@ -137,13 +138,13 @@ class Tutorial {
 
     startTutorial() {
         const welcome = document.querySelector('.tutorial-welcome');
-        if (welcome) {
-            welcome.style.animation = 'fadeOut 0.3s ease';
-            setTimeout(() => welcome.remove(), 300);
-        }
+        if (welcome) welcome.remove();
 
         const overlay = document.getElementById('tutorial-overlay');
-        overlay.classList.add('active');
+        if (overlay) {
+            overlay.classList.remove('welcome-mode');
+            overlay.classList.add('active');
+        }
 
         this.showStep(0);
     }
@@ -152,68 +153,49 @@ class Tutorial {
         this.currentStep = stepIndex;
         const step = this.steps[stepIndex];
 
-        // Clean up previous step
         this.clearStep();
 
-        // Handle Mobile Menu Actions
         if (this.isMobile) {
             await this.handleMobileActions(step.mobileAction);
         }
 
-        // Find Target
         let target = this.findTarget(step);
 
-        // Retry mechanism for dynamic content (like mobile menu items)
         if (!target && this.isMobile && (step.mobileAction === 'openMenu' || step.mobileAction === 'keepMenuOpen')) {
-            await new Promise(r => setTimeout(r, 500)); // Wait a bit more for menu
+            await new Promise(r => setTimeout(r, 350));
             target = this.findTarget(step);
         }
 
         if (!target) {
-            console.warn(`Tutorial target not found: ${step.target}`);
-            if (step.optional) {
-                // If optional and targeting the instruction button which might be hidden by menu
-                if (stepIndex < this.steps.length - 1) {
-                    this.showStep(stepIndex + 1);
-                } else {
-                    this.completeTutorial();
-                }
+            if (stepIndex < this.steps.length - 1) {
+                this.showStep(stepIndex + 1);
             } else {
-                // Skip non-optional missing steps
-                if (stepIndex < this.steps.length - 1) {
-                    this.showStep(stepIndex + 1);
-                } else {
-                    this.completeTutorial();
-                }
+                this.completeTutorial();
             }
             return;
         }
 
-        // Scroll logic - optimized for mobile
-        const scrollOptions = { behavior: 'smooth', block: 'center', inline: 'center' };
-        target.scrollIntoView(scrollOptions);
+        target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 
         setTimeout(() => {
             if (step.highlight) this.createSpotlight(target);
             this.createTooltip(target, step, stepIndex);
-        }, 400);
+        }, 300);
     }
 
     findTarget(step) {
         let targets = document.querySelectorAll(step.target);
-        // If multiple targets (e.g. ID used twice due to cloning), find visible one
         for (let t of targets) {
             if (t.offsetParent !== null) return t;
         }
 
-        // Try fallback if primary not found
         if (step.fallbackTarget) {
             targets = document.querySelectorAll(step.fallbackTarget);
             for (let t of targets) {
                 if (t.offsetParent !== null) return t;
             }
         }
-        return null; // Not found
+        return null;
     }
 
     async handleMobileActions(action) {
@@ -229,16 +211,15 @@ class Tutorial {
         if (action === 'openMenu' || action === 'keepMenuOpen') {
             if (!isOpen) {
                 openBtn.click();
-                await new Promise(r => setTimeout(r, 300)); // Wait for slide animation
+                await new Promise(r => setTimeout(r, 250));
             }
         } else if (action === 'closeMenu') {
             if (isOpen && closeBtn) {
                 closeBtn.click();
-                await new Promise(r => setTimeout(r, 300));
-            } else if (isOpen) {
-                // Fallback if close button not found
+                await new Promise(r => setTimeout(r, 250));
+            } else if (isOpen && overlay) {
                 overlay.click();
-                await new Promise(r => setTimeout(r, 300));
+                await new Promise(r => setTimeout(r, 250));
             }
         }
     }
@@ -248,8 +229,7 @@ class Tutorial {
         const spotlight = document.createElement('div');
         spotlight.className = 'tutorial-spotlight';
 
-        // Add padding based on element type
-        const padding = target.tagName === 'A' || target.tagName === 'BUTTON' ? 10 : 15;
+        const padding = target.tagName === 'A' || target.tagName === 'BUTTON' ? 8 : 12;
 
         spotlight.style.top = `${rect.top + window.scrollY - padding}px`;
         spotlight.style.left = `${rect.left + window.scrollX - padding}px`;
@@ -269,29 +249,27 @@ class Tutorial {
 
         tooltip.innerHTML = `
             <div class="tutorial-header">
-                <div class="tutorial-icon">${step.icon}</div>
+                <div class="tutorial-icon"><i class="${step.iconClass}"></i></div>
                 <h3 class="tutorial-title">${step.title}</h3>
             </div>
             <div class="tutorial-content">
                 <p class="tutorial-text">${step.text}</p>
-                ${step.highlightText ? `<div class="tutorial-highlight">💡 ${step.highlightText}</div>` : ''}
+                ${step.highlightText ? `<div class="tutorial-highlight">${step.highlightText}</div>` : ''}
             </div>
             <div class="tutorial-progress">${progressDots}</div>
             <div class="tutorial-buttons">
                 <button class="tutorial-btn tutorial-btn-skip" onclick="tutorial.skipTutorial()">
                     Skip
                 </button>
-                <div style="display: flex; gap: 10px;">
-                    <button class="tutorial-btn tutorial-btn-prev" 
-                            onclick="tutorial.prevStep()" 
+                <div style="display: flex; gap: 8px;">
+                    <button class="tutorial-btn tutorial-btn-prev"
+                            onclick="tutorial.prevStep()"
                             ${stepIndex === 0 ? 'disabled' : ''}>
                         <i class="fas fa-chevron-left"></i>
                     </button>
-                    <button class="tutorial-btn ${stepIndex === this.steps.length - 1 ? 'tutorial-btn-finish' : 'tutorial-btn-next'}" 
+                    <button class="tutorial-btn ${stepIndex === this.steps.length - 1 ? 'tutorial-btn-finish' : 'tutorial-btn-next'}"
                             onclick="tutorial.nextStep()">
-                        ${stepIndex === this.steps.length - 1
-                ? '<i class="fas fa-check"></i> Finish'
-                : 'Next <i class="fas fa-arrow-right"></i>'}
+                        ${stepIndex === this.steps.length - 1 ? 'Finish' : 'Next'}
                     </button>
                 </div>
             </div>
@@ -306,51 +284,40 @@ class Tutorial {
         const tooltipRect = tooltip.getBoundingClientRect();
         const scrollY = window.scrollY;
         const scrollX = window.scrollX;
-        const padding = 20;
+        const padding = 16;
 
         let top, left;
 
         if (this.isMobile) {
-            // Mobile: Always at bottom/center for best visibility
-            // Unless element is very low, then put at top
-            if (rect.bottom > window.innerHeight - 300) {
+            if (rect.bottom > window.innerHeight - 280) {
                 top = rect.top + scrollY - tooltipRect.height - padding;
-                tooltip.classList.add('arrow-bottom');
             } else {
                 top = rect.bottom + scrollY + padding;
-                tooltip.classList.add('arrow-top');
             }
-            // Center horizontally
             left = scrollX + (window.innerWidth - tooltipRect.width) / 2;
         } else {
-            // Desktop positioning logic
             switch (position) {
                 case 'bottom':
                     top = rect.bottom + scrollY + padding;
                     left = rect.left + scrollX + (rect.width - tooltipRect.width) / 2;
-                    tooltip.classList.add('arrow-top');
                     break;
                 case 'top':
                     top = rect.top + scrollY - tooltipRect.height - padding;
                     left = rect.left + scrollX + (rect.width - tooltipRect.width) / 2;
-                    tooltip.classList.add('arrow-bottom');
                     break;
                 case 'left':
                     top = rect.top + scrollY + (rect.height - tooltipRect.height) / 2;
                     left = rect.left + scrollX - tooltipRect.width - padding;
-                    tooltip.classList.add('arrow-right');
                     break;
-                case 'right': // Default or fallback
+                case 'right':
                 default:
                     top = rect.top + scrollY + (rect.height - tooltipRect.height) / 2;
                     left = rect.right + scrollX + padding;
-                    tooltip.classList.add('arrow-left');
                     break;
             }
         }
 
-        // Boundary Checks
-        const safeMargin = 10;
+        const safeMargin = 12;
         const maxLeft = window.innerWidth - tooltipRect.width - safeMargin + scrollX;
         const maxTop = window.innerHeight - tooltipRect.height - safeMargin + scrollY;
 
@@ -385,20 +352,17 @@ class Tutorial {
 
     skipTutorial() {
         this.completeTutorial();
-        // Also ensure menu is closed if it was open
         if (this.isMobile) this.handleMobileActions('closeMenu');
     }
 
     completeTutorial() {
         this.clearStep();
-
-        // Close menu if open on mobile
         if (this.isMobile) this.handleMobileActions('closeMenu');
 
         const overlay = document.getElementById('tutorial-overlay');
         if (overlay) {
             overlay.classList.remove('active');
-            setTimeout(() => overlay.remove(), 300);
+            setTimeout(() => overlay.remove(), 200);
         }
 
         const welcome = document.querySelector('.tutorial-welcome');
@@ -410,33 +374,19 @@ class Tutorial {
 
     showCompletionMessage() {
         const message = document.createElement('div');
-        message.style.cssText = `
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: linear-gradient(135deg, #4A90E2, #50E3C2);
-            color: white;
-            padding: 30px 40px;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            z-index: 10002;
-            text-align: center;
-            animation: scaleIn 0.3s ease;
-            width: 80%;
-            max-width: 400px;
-        `;
+        message.className = 'tutorial-complete-toast';
         message.innerHTML = `
-            <i class="fas fa-check-circle" style="font-size: 50px; margin-bottom: 15px;"></i>
-            <h3 style="margin: 0 0 10px 0; font-size: 1.5rem;">You're All Set! 🎉</h3>
-            <p style="margin: 0; opacity: 0.9;">Happy learning with Smart Classroom!</p>
+            <i class="fas fa-check-circle"></i>
+            <div>
+                <h3>Tour complete</h3>
+                <p>You can reopen the guide anytime from the help button.</p>
+            </div>
         `;
 
         document.body.appendChild(message);
 
         setTimeout(() => {
-            message.style.animation = 'fadeOut 0.3s ease';
-            setTimeout(() => message.remove(), 300);
+            message.remove();
         }, 2500);
     }
 
@@ -453,16 +403,4 @@ if (document.readyState === 'loading') {
     });
 } else {
     tutorial = new Tutorial();
-}
-
-if (!document.getElementById('tutorial-animations')) {
-    const style = document.createElement('style');
-    style.id = 'tutorial-animations';
-    style.textContent = `
-        @keyframes fadeOut {
-            from { opacity: 1; transform: scale(1); }
-            to { opacity: 0; transform: scale(0.9); }
-        }
-    `;
-    document.head.appendChild(style);
 }

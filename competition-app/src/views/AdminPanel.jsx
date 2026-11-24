@@ -1,10 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
-import { Link, useNavigate } from 'react-router-dom';
-import { Trophy, Users, Plus, Shield, Check, Edit, Trash2, Calendar, FileText, ArrowRight, UserCheck, Download, Search, Sparkles, Award, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  Trophy,
+  Plus,
+  Shield,
+  Edit,
+  Trash2,
+  FileText,
+  Download,
+  Search,
+  Award,
+  X
+} from 'lucide-react';
 
 export default function AdminPanel() {
-  const navigate = useNavigate();
   const [comps, setComps] = useState([]);
   const [regs, setRegs] = useState([]);
   const [selectedCompId, setSelectedCompId] = useState('all');
@@ -19,7 +29,6 @@ export default function AdminPanel() {
     async function fetchAdminData() {
       try {
         setLoading(true);
-        // Fetch competitions
         const { data: competitions, error: compsErr } = await supabase
           .from('competitions')
           .select('*')
@@ -28,14 +37,12 @@ export default function AdminPanel() {
         if (compsErr) throw compsErr;
         setComps(competitions || []);
 
-        // Fetch all profiles for leaderboard matching
         const { data: allProfiles, error: profErr } = await supabase
           .from('profiles')
           .select('id, full_name, email, avatar_url');
 
         if (profErr) throw profErr;
 
-        // Fetch registrations with full relationships
         const { data: registrations, error: regsErr } = await supabase
           .from('registrations')
           .select(`
@@ -61,13 +68,11 @@ export default function AdminPanel() {
         if (regsErr) throw regsErr;
         setRegs(registrations || []);
 
-        // Calculate statistics
         const totalCompsCount = competitions?.length || 0;
         const totalRegCount = registrations?.length || 0;
         const totalSubmissionsCount = registrations?.filter(r => r.submission_url).length || 0;
         setStats({ totalComps: totalCompsCount, totalParticipants: totalRegCount, totalSubmissions: totalSubmissionsCount });
 
-        // Group by user and calculate scores for the Admin Leaderboard
         const userScores = {};
 
         const addPoints = (userId, name, email, avatar, isWin, placementVal, compTitle, statusVal, compObj) => {
@@ -86,9 +91,8 @@ export default function AdminPanel() {
           }
 
           userScores[userId].participations += 1;
-          userScores[userId].points += 10; // Basic participation pts
+          userScores[userId].points += 10;
 
-          // Add to participation history
           userScores[userId].history.push({
             compTitle,
             status: statusVal,
@@ -123,7 +127,6 @@ export default function AdminPanel() {
           const compTitle = reg.competitions?.title || 'Unknown Challenge';
           const statusVal = reg.status;
 
-          // 1. Leader / solo competitor gets points
           const leaderProfile = reg.profiles;
           if (leaderProfile) {
             addPoints(
@@ -139,12 +142,10 @@ export default function AdminPanel() {
             );
           }
 
-          // 2. All team members get the exact same points if they have registered profiles
           const isTeam = reg.competitions?.type === 'team';
           if (isTeam && reg.team_members && reg.team_members.length > 0) {
             reg.team_members.forEach(member => {
               if (member.member_email) {
-                // Find registered profile matching this email
                 const matchProf = allProfiles?.find(
                   p => p.email?.toLowerCase() === member.member_email.toLowerCase()
                 );
@@ -166,10 +167,8 @@ export default function AdminPanel() {
           }
         });
 
-        // Convert object to array and sort by points
         const sorted = Object.values(userScores).sort((a, b) => b.points - a.points);
         setLeaderboard(sorted);
-
       } catch (err) {
         console.error('Error fetching admin data:', err.message);
       } finally {
@@ -216,7 +215,7 @@ export default function AdminPanel() {
       : regs.filter(r => r.competition_id === selectedCompId);
 
     if (filteredRegs.length === 0) {
-      alert('No data to export!');
+      alert('No data to export.');
       return;
     }
 
@@ -262,7 +261,7 @@ export default function AdminPanel() {
     const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    
+
     const activeComp = comps.find(c => c.id === selectedCompId);
     const filename = activeComp
       ? `${activeComp.title.replace(/[^a-zA-Z0-9]/g, '_')}_Participants.csv`
@@ -279,137 +278,152 @@ export default function AdminPanel() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
+
+  const filteredLeaderboard = leaderboard.filter(u =>
+    u.name.toLowerCase().includes(leaderboardSearch.toLowerCase()) ||
+    u.email.toLowerCase().includes(leaderboardSearch.toLowerCase())
+  );
+
+  const visibleRegs = selectedCompId === 'all'
+    ? regs
+    : regs.filter(r => r.competition_id === selectedCompId);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <Shield className="w-8 h-8 text-amber-500" /> Admin Console
+          <h1 className="font-display text-3xl font-medium tracking-tight text-[#1F1B16] dark:text-[#EDEDED] flex items-center gap-2.5">
+            <Shield className="w-6 h-6 text-[#B45309] dark:text-[#D97706]" strokeWidth={1.5} />
+            <span>Admin console</span>
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Organize competition segments, manage team rosters, custom form fields, and declare winners.
+          <p className="text-sm text-[#5E554A] dark:text-[#A1A1A6]">
+            Organize competition segments, inspect team rosters, edit custom forms, and publish winners.
           </p>
         </div>
         <Link
           to="/admin/create"
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow-md hover:shadow-indigo-500/10 transition-all self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FDFBF7] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#141415] text-xs font-medium rounded-lg transition-colors self-start sm:self-auto"
         >
-          <Plus className="w-4 h-4" /> Create Challenge
+          <Plus className="w-4 h-4" strokeWidth={1.5} />
+          <span>Create challenge</span>
         </Link>
       </div>
 
       {/* Admin stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
-          <h4 className="text-xs text-slate-500 font-bold uppercase tracking-wider">Challenges Managed</h4>
-          <p className="text-2xl font-black mt-1 text-slate-900 dark:text-white">{stats.totalComps}</p>
+        <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl p-5">
+          <h2 className="text-xs text-[#7B7266] dark:text-[#85858B] font-medium">Challenges managed</h2>
+          <p className="text-2xl font-semibold tabular mt-1 text-[#1F1B16] dark:text-[#EDEDED]">{stats.totalComps}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
-          <h4 className="text-xs text-slate-500 font-bold uppercase tracking-wider">Total Enrollments</h4>
-          <p className="text-2xl font-black mt-1 text-slate-900 dark:text-white">{stats.totalParticipants}</p>
+        <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl p-5">
+          <h2 className="text-xs text-[#7B7266] dark:text-[#85858B] font-medium">Total enrollments</h2>
+          <p className="text-2xl font-semibold tabular mt-1 text-[#1F1B16] dark:text-[#EDEDED]">{stats.totalParticipants}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
-          <h4 className="text-xs text-slate-500 font-bold uppercase tracking-wider">Submitted Project Reports</h4>
-          <p className="text-2xl font-black mt-1 text-slate-900 dark:text-white">{stats.totalSubmissions}</p>
+        <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl p-5">
+          <h2 className="text-xs text-[#7B7266] dark:text-[#85858B] font-medium">Submitted project reports</h2>
+          <p className="text-2xl font-semibold tabular mt-1 text-[#1F1B16] dark:text-[#EDEDED]">{stats.totalSubmissions}</p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-slate-200 dark:border-slate-800 flex gap-6 text-sm font-bold">
+      <div className="border-b border-[#1F1B16]/12 dark:border-white/10 flex gap-6 text-sm font-medium">
         <button
+          type="button"
           onClick={() => setActiveTab('comps')}
-          className={`pb-4 border-b-2 transition-all ${
+          className={`pb-3.5 border-b-2 transition-colors cursor-pointer ${
             activeTab === 'comps'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#1E40AF] dark:border-[#60A5FA] text-[#1E40AF] dark:text-[#60A5FA]'
+              : 'border-transparent text-[#5E554A] dark:text-[#A1A1A6] hover:text-[#1F1B16] dark:hover:text-[#EDEDED]'
           }`}
         >
           Challenges
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('regs')}
-          className={`pb-4 border-b-2 transition-all ${
+          className={`pb-3.5 border-b-2 transition-colors cursor-pointer ${
             activeTab === 'regs'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#1E40AF] dark:border-[#60A5FA] text-[#1E40AF] dark:text-[#60A5FA]'
+              : 'border-transparent text-[#5E554A] dark:text-[#A1A1A6] hover:text-[#1F1B16] dark:hover:text-[#EDEDED]'
           }`}
         >
-          Enrolled Participants
+          Enrolled participants
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('leaderboard')}
-          className={`pb-4 border-b-2 transition-all ${
+          className={`pb-3.5 border-b-2 transition-colors cursor-pointer ${
             activeTab === 'leaderboard'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#1E40AF] dark:border-[#60A5FA] text-[#1E40AF] dark:text-[#60A5FA]'
+              : 'border-transparent text-[#5E554A] dark:text-[#A1A1A6] hover:text-[#1F1B16] dark:hover:text-[#EDEDED]'
           }`}
         >
-          Leaderboard & Stats
+          Leaderboard & stats
         </button>
       </div>
 
       {/* Tab: Competitions */}
       {activeTab === 'comps' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+        <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-100 dark:border-slate-850 text-xs font-bold text-slate-500 dark:text-slate-404 uppercase tracking-wider">
-                  <th className="py-4 px-6">Challenge Title</th>
-                  <th className="py-4 px-6 text-center">Format</th>
-                  <th className="py-4 px-6 text-center">Status</th>
-                  <th className="py-4 px-6 text-center">Deadline</th>
-                  <th className="py-4 px-6 text-right pr-6">Actions</th>
+                <tr className="bg-[#EFE9DF]/60 dark:bg-[#232325] border-b border-[#1F1B16]/10 dark:border-white/10 text-xs font-medium text-[#5E554A] dark:text-[#A1A1A6]">
+                  <th className="py-3.5 px-6">Challenge title</th>
+                  <th className="py-3.5 px-6 text-center">Format</th>
+                  <th className="py-3.5 px-6 text-center">Status</th>
+                  <th className="py-3.5 px-6 text-center">Deadline</th>
+                  <th className="py-3.5 px-6 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-850 text-sm font-semibold">
+              <tbody className="divide-y divide-[#1F1B16]/10 dark:divide-white/10 text-sm">
                 {comps.map(comp => (
-                  <tr key={comp.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-850/30 transition-colors">
-                    <td className="py-4 px-6 text-slate-900 dark:text-white">
-                      <p className="font-extrabold">{comp.title}</p>
+                  <tr key={comp.id} className="hover:bg-[#EFE9DF]/35 dark:hover:bg-[#232325]/60 transition-colors">
+                    <td className="py-4 px-6 font-medium text-[#1F1B16] dark:text-[#EDEDED]">
+                      {comp.title}
                     </td>
-                    <td className="py-4 px-6 text-center text-slate-500 dark:text-slate-400 capitalize">
-                      {comp.type === 'team' ? `Team (Max ${comp.max_team_size})` : 'Solo'}
+                    <td className="py-4 px-6 text-center text-[#5E554A] dark:text-[#A1A1A6]">
+                      {comp.type === 'team' ? `Team (max ${comp.max_team_size})` : 'Solo'}
                     </td>
                     <td className="py-4 px-6 text-center">
                       <select
                         value={comp.status}
                         onChange={(e) => handleUpdateStatus(comp.id, e.target.value)}
-                        className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1 text-xs font-bold focus:ring-1 focus:ring-indigo-500"
+                        className="bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/15 dark:border-white/12 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#1F1B16] dark:text-[#EDEDED] focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] outline-none"
                       >
                         <option value="draft">Draft</option>
                         <option value="active">Active</option>
                         <option value="completed">Completed</option>
                       </select>
                     </td>
-                    <td className="py-4 px-6 text-center text-slate-500 dark:text-slate-400">
+                    <td className="py-4 px-6 text-center font-mono text-xs text-[#5E554A] dark:text-[#A1A1A6] tabular">
                       {new Date(comp.deadline).toLocaleDateString()}
                     </td>
-                    <td className="py-4 px-6 text-right pr-6 space-x-2">
+                    <td className="py-4 px-6 text-right space-x-2 whitespace-nowrap">
                       <Link
                         to={`/admin/edit/${comp.id}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-lg hover:bg-indigo-500/20 text-xs font-bold border border-indigo-500/15"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-lg hover:bg-[#1E40AF]/15 dark:hover:bg-[#60A5FA]/20 text-xs font-medium transition-colors"
                         title="Edit Challenge"
                       >
-                        <Edit className="w-3.5 h-3.5" /> Edit
+                        <Edit className="w-3.5 h-3.5" strokeWidth={1.5} /> Edit
                       </Link>
                       <Link
                         to={`/admin/results/${comp.id}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-lg hover:bg-amber-500/20 text-xs font-bold border border-amber-500/15"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#B45309]/10 dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#FBBF24] rounded-lg hover:bg-[#B45309]/15 dark:hover:bg-[#D97706]/25 text-xs font-medium transition-colors"
                       >
-                        <Trophy className="w-3.5 h-3.5" /> Winners
+                        <Trophy className="w-3.5 h-3.5" strokeWidth={1.5} /> Winners
                       </Link>
                       <button
+                        type="button"
                         onClick={() => handleDeleteComp(comp.id)}
-                        className="p-2 hover:bg-red-50 dark:hover:bg-red-950/20 text-red-600 rounded-lg transition-colors inline-flex items-center"
+                        className="p-1.5 hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400 rounded-lg transition-colors inline-flex items-center cursor-pointer"
                         title="Delete Challenge"
                       >
-                        <Trash2 className="w-4.5 h-4.5" />
+                        <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                       </button>
                     </td>
                   </tr>
@@ -423,81 +437,80 @@ export default function AdminPanel() {
       {/* Tab: Registrations */}
       {activeTab === 'regs' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800/50">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-[#FDFBF7] dark:bg-[#19191B] p-4 rounded-xl border border-[#1F1B16]/12 dark:border-white/10">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Filter by Segment:</span>
+              <span className="text-xs font-medium text-[#5E554A] dark:text-[#A1A1A6]">Segment filter:</span>
               <select
                 value={selectedCompId}
                 onChange={(e) => setSelectedCompId(e.target.value)}
-                className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-bold focus:ring-2 focus:ring-indigo-500 text-slate-705 dark:text-slate-200 outline-none"
+                className="bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs font-medium text-[#1F1B16] dark:text-[#EDEDED] focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] outline-none"
               >
-                <option value="all">All Segment Challenges</option>
+                <option value="all">All segments</option>
                 {comps.map(comp => (
                   <option key={comp.id} value={comp.id}>{comp.title}</option>
                 ))}
               </select>
-              <span className="text-xs font-semibold text-slate-400">
-                ({selectedCompId === 'all' ? regs.length : regs.filter(r => r.competition_id === selectedCompId).length} registrations found)
+              <span className="font-mono text-xs text-[#7B7266] dark:text-[#85858B] tabular">
+                {visibleRegs.length} registrations
               </span>
             </div>
-            
+
             <button
+              type="button"
               onClick={handleExportCSV}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-705 text-white text-xs font-extrabold rounded-xl shadow-sm hover:shadow-emerald-500/10 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
             >
-              <Download className="w-4 h-4" /> Export CSV / Excel
+              <Download className="w-4 h-4" strokeWidth={1.5} />
+              <span>Export CSV</span>
             </button>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800 font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                    <th className="py-4 px-6">Participant</th>
-                    <th className="py-4 px-6">Competition</th>
-                    <th className="py-4 px-6">Team Name</th>
-                    <th className="py-4 px-6">Submit Details</th>
-                    <th className="py-4 px-6 text-right pr-6">Report File</th>
+                  <tr className="bg-[#EFE9DF]/60 dark:bg-[#232325] border-b border-[#1F1B16]/10 dark:border-white/10 font-medium text-[#5E554A] dark:text-[#A1A1A6]">
+                    <th className="py-3.5 px-6">Participant</th>
+                    <th className="py-3.5 px-6">Competition</th>
+                    <th className="py-3.5 px-6">Team name</th>
+                    <th className="py-3.5 px-6">Submitted details</th>
+                    <th className="py-3.5 px-6 text-right">Report file</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-850 font-semibold">
-                  {(selectedCompId === 'all'
-                    ? regs
-                    : regs.filter(r => r.competition_id === selectedCompId)
-                  ).map(reg => (
-                    <tr key={reg.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-850/30 transition-colors">
+                <tbody className="divide-y divide-[#1F1B16]/10 dark:divide-white/10">
+                  {visibleRegs.map(reg => (
+                    <tr key={reg.id} className="hover:bg-[#EFE9DF]/35 dark:hover:bg-[#232325]/60 transition-colors">
                       <td className="py-4 px-6">
-                        <p className="font-extrabold text-slate-900 dark:text-white">{reg.profiles?.full_name}</p>
-                        <p className="text-[10px] text-slate-500">{reg.profiles?.email}</p>
+                        <p className="font-semibold text-[#1F1B16] dark:text-[#EDEDED]">{reg.profiles?.full_name}</p>
+                        <p className="text-[11px] text-[#7B7266] dark:text-[#85858B]">{reg.profiles?.email}</p>
                       </td>
-                      <td className="py-4 px-6 text-slate-700 dark:text-slate-300">
+                      <td className="py-4 px-6 text-[#5E554A] dark:text-[#A1A1A6]">
                         {reg.competitions?.title}
                       </td>
-                      <td className="py-4 px-6 text-slate-500">
+                      <td className="py-4 px-6 text-[#5E554A] dark:text-[#A1A1A6]">
                         {reg.team_name || 'Solo'}
                       </td>
                       <td className="py-4 px-6">
-                        <div className="space-y-0.5 max-w-[200px] text-[10px] text-slate-500 leading-normal">
+                        <div className="space-y-0.5 max-w-[220px] text-[11px] text-[#5E554A] dark:text-[#A1A1A6]">
                           {Object.entries(reg.form_data || {}).map(([key, val]) => (
                             <p key={key} className="truncate">
-                              <span className="font-bold text-slate-700 dark:text-slate-405 capitalize">{key.replace('_',' ')}:</span> {String(val)}
+                              <span className="font-medium text-[#1F1B16] dark:text-[#EDEDED] capitalize">{key.replace('_', ' ')}:</span> {String(val)}
                             </p>
                           ))}
                         </div>
                       </td>
-                      <td className="py-4 px-6 text-right pr-6">
+                      <td className="py-4 px-6 text-right">
                         {reg.submission_url ? (
                           <a
                             href={reg.submission_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-bold"
+                            className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 hover:underline font-medium"
                           >
-                            <FileText className="w-4 h-4" /> View PDF
+                            <FileText className="w-4 h-4" strokeWidth={1.5} /> View PDF
                           </a>
                         ) : (
-                          <span className="text-slate-400 italic">No File</span>
+                          <span className="text-[#7B7266] dark:text-[#85858B]">No file</span>
                         )}
                       </td>
                     </tr>
@@ -512,96 +525,86 @@ export default function AdminPanel() {
       {/* Tab: Leaderboard & Stats */}
       {activeTab === 'leaderboard' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800/50">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-[#FDFBF7] dark:bg-[#19191B] p-4 rounded-xl border border-[#1F1B16]/12 dark:border-white/10">
             <div className="w-full sm:max-w-xs relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#7B7266] dark:text-[#85858B] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
               <input
                 type="text"
                 value={leaderboardSearch}
                 onChange={(e) => setLeaderboardSearch(e.target.value)}
-                placeholder="Search competitors by name or email..."
-                className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                placeholder="Search by name or email..."
+                className="w-full bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/15 dark:border-white/12 rounded-lg pl-9 pr-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
               />
             </div>
-            <div className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-              Total Ranked Competitors: {leaderboard.length}
+            <div className="font-mono text-xs text-[#5E554A] dark:text-[#A1A1A6] tabular">
+              {leaderboard.length} ranked competitors
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800 font-bold text-slate-500 dark:text-slate-404 uppercase tracking-wider">
-                    <th className="py-4 px-6 text-center w-16">Rank</th>
-                    <th className="py-4 px-6">Competitor (Click to view history)</th>
-                    <th className="py-4 px-6 text-center w-32">Participations</th>
-                    <th className="py-4 px-6 text-center w-24">Wins</th>
-                    <th className="py-4 px-6 text-right pr-8 w-32">Total Points</th>
+                  <tr className="bg-[#EFE9DF]/60 dark:bg-[#232325] border-b border-[#1F1B16]/10 dark:border-white/10 font-medium text-[#5E554A] dark:text-[#A1A1A6]">
+                    <th className="py-3.5 px-6 text-center w-16">Rank</th>
+                    <th className="py-3.5 px-6">Competitor (click for history)</th>
+                    <th className="py-3.5 px-6 text-center w-32">Participations</th>
+                    <th className="py-3.5 px-6 text-center w-24">Wins</th>
+                    <th className="py-3.5 px-6 text-right w-32">Points</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-850 font-semibold">
-                  {leaderboard.filter(user => 
-                    user.name.toLowerCase().includes(leaderboardSearch.toLowerCase()) ||
-                    user.email.toLowerCase().includes(leaderboardSearch.toLowerCase())
-                  ).length === 0 ? (
+                <tbody className="divide-y divide-[#1F1B16]/10 dark:divide-white/10">
+                  {filteredLeaderboard.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="px-6 py-12 text-center text-slate-404 italic">
+                      <td colSpan="5" className="px-6 py-12 text-center text-[#7B7266] dark:text-[#85858B]">
                         No competitors found matching your search.
                       </td>
                     </tr>
                   ) : (
-                    leaderboard.filter(user => 
-                      user.name.toLowerCase().includes(leaderboardSearch.toLowerCase()) ||
-                      user.email.toLowerCase().includes(leaderboardSearch.toLowerCase())
-                    ).map((user, idx) => {
+                    filteredLeaderboard.map((u, idx) => {
                       const rank = idx + 1;
                       return (
                         <tr
-                          key={user.id}
-                          onClick={() => setSelectedUser(user)}
-                          className="hover:bg-slate-50/50 dark:hover:bg-slate-850/30 transition-colors cursor-pointer"
+                          key={u.id}
+                          onClick={() => setSelectedUser(u)}
+                          className="hover:bg-[#EFE9DF]/35 dark:hover:bg-[#232325]/60 transition-colors cursor-pointer"
                         >
-                          <td className="py-4 px-6 text-center font-bold">
-                            {rank === 1 ? (
-                              <span className="inline-flex w-6 h-6 rounded-full bg-amber-100 text-amber-700 items-center justify-center font-black shadow-sm">
-                                🏆
-                              </span>
-                            ) : rank === 2 ? (
-                              <span className="inline-flex w-6 h-6 rounded-full bg-slate-100 text-slate-700 items-center justify-center font-black shadow-sm">
-                                🥈
-                              </span>
-                            ) : rank === 3 ? (
-                              <span className="inline-flex w-6 h-6 rounded-full bg-amber-100 text-amber-700 items-center justify-center font-black shadow-sm">
-                                🥉
+                          <td className="py-4 px-6 text-center font-mono font-semibold tabular">
+                            {rank <= 3 ? (
+                              <span className={`inline-flex px-2 py-0.5 rounded text-[11px] ${
+                                rank === 1
+                                  ? 'bg-[#B45309]/15 text-[#92400E] dark:bg-[#D97706]/20 dark:text-[#FBBF24]'
+                                  : 'bg-[#EFE9DF] text-[#1F1B16] dark:bg-[#232325] dark:text-[#EDEDED]'
+                              }`}>
+                                #{String(rank).padStart(2, '0')}
                               </span>
                             ) : (
-                              <span className="text-slate-500">{rank}</span>
+                              <span className="text-[#7B7266] dark:text-[#85858B]">#{String(rank).padStart(2, '0')}</span>
                             )}
                           </td>
                           <td className="py-4 px-6">
                             <div className="flex items-center gap-3">
-                              {user.avatar ? (
-                                <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full border" />
+                              {u.avatar ? (
+                                <img src={u.avatar} alt={u.name} className="w-8 h-8 rounded-full border border-[#1F1B16]/12 dark:border-white/10" />
                               ) : (
-                                <div className="w-8 h-8 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center font-bold text-[10px] uppercase">
-                                  {user.name.charAt(0)}
+                                <div className="w-8 h-8 bg-[#EFE9DF] dark:bg-[#232325] text-[#1E40AF] dark:text-[#60A5FA] rounded-full flex items-center justify-center font-semibold text-xs uppercase">
+                                  {u.name.charAt(0)}
                                 </div>
                               )}
                               <div>
-                                <p className="font-extrabold text-slate-900 dark:text-white leading-tight">{user.name}</p>
-                                <p className="text-[10px] text-slate-500 font-medium mt-0.5">{user.email}</p>
+                                <p className="font-semibold text-[#1F1B16] dark:text-[#EDEDED]">{u.name}</p>
+                                <p className="text-[11px] text-[#7B7266] dark:text-[#85858B]">{u.email}</p>
                               </div>
                             </div>
                           </td>
-                          <td className="py-4 px-6 text-center text-slate-500">{user.participations}</td>
+                          <td className="py-4 px-6 text-center font-mono tabular text-[#5E554A] dark:text-[#A1A1A6]">{u.participations}</td>
                           <td className="py-4 px-6 text-center">
-                            <span className="inline-flex items-center gap-1 text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 px-2 py-0.5 rounded-full text-[10px] font-bold">
-                              <Award className="w-3 h-3" /> {user.wins}
+                            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded text-[11px] font-mono font-medium tabular">
+                              <Award className="w-3 h-3" strokeWidth={1.5} /> {u.wins}
                             </span>
                           </td>
-                          <td className="py-4 px-6 text-right pr-8 font-black text-indigo-600 dark:text-indigo-400 text-sm">
-                            {user.points} <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wider ml-0.5">pts</span>
+                          <td className="py-4 px-6 text-right font-mono font-semibold text-[#1E40AF] dark:text-[#60A5FA] text-sm tabular">
+                            {u.points} <span className="text-[10px] text-[#7B7266] dark:text-[#85858B] ml-0.5">pts</span>
                           </td>
                         </tr>
                       );
@@ -616,72 +619,71 @@ export default function AdminPanel() {
 
       {/* Competitor History Modal */}
       {selectedUser && (
-        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-200">
-            {/* Modal Header */}
-            <div className="p-6 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/15 dark:border-white/12 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+            <div className="p-6 border-b border-[#1F1B16]/10 dark:border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 {selectedUser.avatar ? (
-                  <img src={selectedUser.avatar} alt={selectedUser.name} className="w-12 h-12 rounded-full border border-indigo-100" />
+                  <img src={selectedUser.avatar} alt={selectedUser.name} className="w-11 h-11 rounded-full border border-[#1F1B16]/12 dark:border-white/10" />
                 ) : (
-                  <div className="w-12 h-12 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center font-bold text-lg uppercase">
+                  <div className="w-11 h-11 bg-[#EFE9DF] dark:bg-[#232325] text-[#1E40AF] dark:text-[#60A5FA] rounded-full flex items-center justify-center font-semibold text-base uppercase">
                     {selectedUser.name.charAt(0)}
                   </div>
                 )}
                 <div>
-                  <h3 className="text-lg font-black text-slate-900 dark:text-white leading-tight">{selectedUser.name}</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">{selectedUser.email}</p>
+                  <h3 className="font-display text-xl font-medium text-[#1F1B16] dark:text-[#EDEDED]">{selectedUser.name}</h3>
+                  <p className="text-xs text-[#7B7266] dark:text-[#85858B]">{selectedUser.email}</p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedUser(null)}
-                className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-850 text-slate-400 hover:text-slate-650 dark:hover:text-slate-200 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 hover:bg-[#EFE9DF] dark:hover:bg-[#232325] text-[#5E554A] dark:text-[#A1A1A6] rounded-lg transition-colors cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" strokeWidth={1.5} />
               </button>
             </div>
 
-            {/* Modal Body */}
             <div className="p-6 space-y-6 max-h-[60vh] overflow-y-auto">
               <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="bg-slate-50 dark:bg-slate-950/40 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
-                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Points</span>
-                  <span className="text-xl font-black text-indigo-600 dark:text-indigo-400">{selectedUser.points}</span>
+                <div className="bg-[#F7F4EE] dark:bg-[#141415] p-3 rounded-xl border border-[#1F1B16]/10 dark:border-white/10">
+                  <span className="text-xs text-[#7B7266] dark:text-[#85858B] block">Points</span>
+                  <span className="font-mono text-xl font-semibold text-[#1E40AF] dark:text-[#60A5FA] tabular">{selectedUser.points}</span>
                 </div>
-                <div className="bg-slate-50 dark:bg-slate-950/40 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
-                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Joined</span>
-                  <span className="text-xl font-black text-slate-800 dark:text-slate-200">{selectedUser.participations}</span>
+                <div className="bg-[#F7F4EE] dark:bg-[#141415] p-3 rounded-xl border border-[#1F1B16]/10 dark:border-white/10">
+                  <span className="text-xs text-[#7B7266] dark:text-[#85858B] block">Joined</span>
+                  <span className="font-mono text-xl font-semibold text-[#1F1B16] dark:text-[#EDEDED] tabular">{selectedUser.participations}</span>
                 </div>
-                <div className="bg-slate-50 dark:bg-slate-950/40 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
-                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Wins</span>
-                  <span className="text-xl font-black text-emerald-600">{selectedUser.wins}</span>
+                <div className="bg-[#F7F4EE] dark:bg-[#141415] p-3 rounded-xl border border-[#1F1B16]/10 dark:border-white/10">
+                  <span className="text-xs text-[#7B7266] dark:text-[#85858B] block">Wins</span>
+                  <span className="font-mono text-xl font-semibold text-emerald-700 dark:text-emerald-400 tabular">{selectedUser.wins}</span>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Challenge Participation History</h4>
-                
+                <h4 className="text-xs font-medium text-[#7B7266] dark:text-[#85858B]">Challenge participation history</h4>
+
                 {selectedUser.history.length === 0 ? (
-                  <p className="text-xs text-slate-450 italic">No registrations found for this user.</p>
+                  <p className="text-xs text-[#7B7266] dark:text-[#85858B]">No registrations found for this user.</p>
                 ) : (
-                  <div className="space-y-2.5">
+                  <div className="space-y-2">
                     {selectedUser.history.map((hist, index) => {
                       const isWin = hist.status === 'winner' || hist.status === 'runner_up';
                       return (
                         <div
                           key={index}
-                          className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-950/20 border border-slate-150 dark:border-slate-800/80 rounded-xl"
+                          className="flex items-center justify-between p-3 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-white/10 rounded-lg"
                         >
                           <div className="min-w-0 flex-1 pr-3">
-                            <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">{hist.compTitle}</p>
-                            <p className="text-[10px] text-slate-400 mt-0.5 capitalize">Status: {hist.status.replace('_', ' ')}</p>
+                            <p className="text-xs font-semibold text-[#1F1B16] dark:text-[#EDEDED] truncate">{hist.compTitle}</p>
+                            <p className="text-[11px] text-[#7B7266] dark:text-[#85858B] mt-0.5 capitalize">Status: {hist.status.replace('_', ' ')}</p>
                           </div>
                           {isWin ? (
-                            <span className="inline-flex items-center gap-1 text-[9px] bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider shrink-0">
-                              <Award className="w-3.5 h-3.5" /> Winner (Rank {hist.placement})
+                            <span className="inline-flex items-center gap-1 text-[11px] bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded font-medium shrink-0 tabular">
+                              <Award className="w-3.5 h-3.5" strokeWidth={1.5} /> Rank {hist.placement}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[9px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider shrink-0">
+                            <span className="inline-flex items-center gap-1 text-[11px] bg-[#EFE9DF] dark:bg-[#232325] text-[#5E554A] dark:text-[#A1A1A6] px-2 py-0.5 rounded font-medium shrink-0">
                               Participant
                             </span>
                           )}
@@ -692,14 +694,14 @@ export default function AdminPanel() {
                 )}
               </div>
             </div>
-            
-            {/* Modal Footer */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-950/40 border-t border-slate-100 dark:border-slate-800/80 flex justify-end">
+
+            <div className="p-4 bg-[#F7F4EE] dark:bg-[#141415] border-t border-[#1F1B16]/10 dark:border-white/10 flex justify-end">
               <button
+                type="button"
                 onClick={() => setSelectedUser(null)}
-                className="px-4 py-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-850 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl transition-all cursor-pointer"
+                className="px-4 py-2 bg-[#EFE9DF] hover:bg-[#E5DEC9] dark:bg-[#232325] dark:hover:bg-[#2E2E32] text-[#1F1B16] dark:text-[#EDEDED] text-xs font-medium rounded-lg transition-colors cursor-pointer"
               >
-                Close Profile
+                Close profile
               </button>
             </div>
           </div>

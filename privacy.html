@@ -15,70 +15,78 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy Policy - Smart Classroom</title><meta name="description" content="Review the comprehensive Privacy Policy of Smart Classroom. Learn how we securely handle user data, our use of cookies, Google AdSense compliance, and our strict adherence to international regulations like GDPR and CCPA.">
-    
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- Custom CSS -->
     <link rel="stylesheet" href="css/style.css">
     <style>
         .privacy-container {
-            padding: 4rem 0;
-            max-width: 900px;
+            padding: 36px 0 64px;
+            max-width: 820px;
             margin: 0 auto;
         }
 
         .privacy-card {
             background: var(--bg-surface);
-            padding: 3rem;
-            border-radius: var(--radius-md);
+            padding: 36px;
+            border-radius: var(--radius-lg);
             border: 1px solid var(--border-color);
             box-shadow: var(--shadow-sm);
         }
 
         .privacy-card h1 {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            color: var(--primary);
+            margin-bottom: 8px;
+            color: var(--text-main);
         }
 
         .privacy-card h2 {
-            font-size: 1.5rem;
-            margin-top: 2.5rem;
-            margin-bottom: 1rem;
+            font-family: var(--font-heading);
+            font-size: 18px;
+            font-weight: 500;
+            margin-top: 28px;
+            margin-bottom: 10px;
             color: var(--text-main);
-            border-left: 4px solid var(--primary);
-            padding-left: 1rem;
+            border-left: 2px solid var(--primary-color);
+            padding-left: 12px;
         }
 
         .privacy-card p {
-            margin-bottom: 1.2rem;
-            line-height: 1.8;
-            color: var(--text-light);
-            text-align: justify;
+            margin-bottom: 14px;
+            line-height: 24px;
+            color: var(--text-secondary);
+            max-width: none;
+        }
+
+        .privacy-card a {
+            color: var(--primary-color);
+            text-decoration: underline;
         }
 
         .privacy-card ul {
-            margin-bottom: 1.5rem;
-            padding-left: 1.5rem;
+            margin-bottom: 16px;
+            padding-left: 20px;
+            list-style: disc;
         }
 
         .privacy-card li {
-            margin-bottom: 0.8rem;
-            color: var(--text-light);
-            line-height: 1.6;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            line-height: 22px;
         }
 
         .last-updated {
-            font-size: 0.9rem;
+            font-family: var(--font-mono);
+            font-size: 13px;
             color: var(--text-muted);
-            margin-bottom: 3rem;
-            font-style: italic;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 720px) {
+            .privacy-card {
+                padding: 20px;
+            }
         }
     </style>
     <link rel="canonical" href="https://www.catalyst-smart-classroom.me/privacy.html">
@@ -89,122 +97,181 @@
     <header id="main-header">
         <div class="container">
             <a href="index.html" class="logo">
-                <img src="assets/icon/iconi.png" alt="SCL">
+                <img src="assets/icon/iconi.png" alt="Smart Classroom mark">
                 <span>Smart Classroom</span>
             </a>
+
             <div class="desktop-nav">
                 <nav>
                     <a href="index.html">Home</a>
                     <a href="subjects.html">Subjects</a>
                     <a href="simulators.html">Simulators</a>
-                    <a href="about.html">About</a>
+                    <a href="https://ewu-studentsdesk.vercel.app/" target="_blank" rel="noopener noreferrer">EWU Desk</a>
+                    <a href="products.html">Products</a>
+                    <a href="competition/"><i class="fas fa-trophy"></i> Competition</a>
+                    <a href="donation.html">Support Us</a>
+                    <a href="about.html">About Me</a>
                 </nav>
+                <div class="controls">
+                    <button id="theme-toggle" aria-label="Toggle theme">
+                        <i class="fas fa-moon"></i>
+                        <i class="fas fa-sun"></i>
+                    </button>
+                    <div class="role-switch">
+                        <span>Candidate</span>
+                        <label class="switch">
+                            <input type="checkbox" id="role-toggle" aria-label="Switch between Candidate and Student view">
+                            <span class="slider round"></span>
+                        </label>
+                        <span>Student</span>
+                    </div>
+                </div>
             </div>
+
+            <button id="menu-toggle" aria-label="Open menu"><i class="fas fa-bars"></i></button>
         </div>
     </header>
+
+    <!-- Off-Canvas Navigation Slider for Mobile -->
+    <div id="nav-overlay" class="nav-overlay"></div>
+    <div id="nav-slider" class="nav-slider">
+        <div class="slider-header">
+            <h3>Menu</h3>
+            <button id="close-nav-button" aria-label="Close menu">&times;</button>
+        </div>
+        <div class="slider-content">
+            <!-- Navigation links injected by js/main.js -->
+        </div>
+    </div>
 
     <main class="container">
         <div class="privacy-container reveal">
             <div class="privacy-card">
-                <h1>Comprehensive Privacy Policy</h1>
+                <h1>Privacy policy</h1>
                 <p class="last-updated">Last updated: June 1, 2026</p>
 
-                <p>Welcome to Smart Classroom ("we," "our," or "us"). At Smart Classroom, accessible from https://www.catalyst-smart-classroom.me/, one of our primary priorities is the privacy and security of our visitors and users. This comprehensive Privacy Policy document details the types of information that is collected and recorded by Smart Classroom, how we use it, your rights regarding your data, and how we comply with global privacy regulations including the General Data Protection Regulation (GDPR) and the California Consumer Privacy Act (CCPA).</p>
+                <p>Welcome to Smart Classroom ("we," "our," or "us"). At Smart Classroom, accessible from https://www.catalyst-smart-classroom.me/, one of our primary priorities is the privacy and security of our visitors and users. This Privacy Policy details the types of information collected and recorded by Smart Classroom, how we use it, your rights regarding your data, and how we comply with privacy regulations including the General Data Protection Regulation (GDPR) and the California Consumer Privacy Act (CCPA).</p>
 
-                <p>If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us. This Privacy Policy applies only to our online activities and is valid for visitors to our website with regards to the information that they shared and/or collect in Smart Classroom. This policy is not applicable to any information collected offline or via channels other than this website.</p>
+                <p>This Privacy Policy applies only to our online activities and is valid for visitors to our website regarding information shared or collected in Smart Classroom. It is not applicable to any information collected offline or via channels other than this website.</p>
 
-                <h2>1. Information We Collect</h2>
-                <p>The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear to you at the point we ask you to provide your personal information.</p>
-                <p>If you contact us directly, we may receive additional information about you such as your name, email address, phone number, the contents of the message and/or attachments you may send us, and any other information you may choose to provide.</p>
-                <p>When you register for an Account or interact with our platform (e.g., simulators, study materials), we may ask for your contact information, including items such as name, institution, email address, and academic preferences. This information is strictly used to tailor the educational experience to your needs.</p>
+                <h2>1. Information we collect</h2>
+                <p>The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear at the point we ask you to provide your personal information.</p>
+                <p>If you contact us directly, we may receive additional information about you such as your name, email address, phone number, the contents of the message or attachments you send us, and any other information you choose to provide.</p>
+                <p>When you register for an account or interact with our competition platform, we may ask for your contact information, including name, institution, email address, and academic preferences.</p>
 
-                <h2>2. How We Use Your Information</h2>
-                <p>We use the information we collect in various ways, including to:</p>
+                <h2>2. How we use your information</h2>
+                <p>We use the information we collect to:</p>
                 <ul>
                     <li>Provide, operate, and maintain our educational website.</li>
                     <li>Improve, personalize, and expand our website's content and resources.</li>
-                    <li>Understand and analyze how you use our website to optimize the user interface and learning experience.</li>
-                    <li>Develop new products, services, simulators, features, and functionality.</li>
-                    <li>Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the website.</li>
-                    <li>Send you educational newsletters and updates (only if opted-in).</li>
-                    <li>Find and prevent fraud or malicious activities.</li>
+                    <li>Understand and analyze how you use our website to improve the learning experience.</li>
+                    <li>Develop new educational tools, simulators, and competition features.</li>
+                    <li>Communicate with you for customer support and platform updates.</li>
+                    <li>Send educational updates only if opted in.</li>
+                    <li>Detect and prevent fraud or malicious activity.</li>
                 </ul>
 
-                <h2>3. Log Files and Analytics</h2>
-                <p>Smart Classroom follows a standard procedure of using log files. These files log visitors when they visit websites. All hosting companies do this and are a part of hosting services' analytics. The information collected by log files includes internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks. These are not linked to any information that is personally identifiable. The purpose of the information is for analyzing trends, administering the site, tracking users' movement on the website, and gathering demographic information to ensure our educational resources are reaching the right audiences effectively.</p>
+                <h2>3. Log files and analytics</h2>
+                <p>Smart Classroom follows a standard procedure of using log files. Information collected includes internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and click counts. These are not linked to personally identifiable information and are used for analyzing trends and administering the site.</p>
 
-                <h2>4. Cookies and Web Beacons</h2>
-                <p>Like any other website, Smart Classroom uses "cookies". These cookies are used to store information including visitors' preferences, and the pages on the website that the visitor accessed or visited. The information is used to optimize the users' experience by customizing our web page content based on visitors' browser type and/or other information.</p>
-                <p>Cookies are small data files placed on your device or computer and often include an anonymous unique identifier. For more information about cookies, and how to disable cookies, you can consult your browser's official documentation. We use both session cookies (which expire once you close your web browser) and persistent cookies (which stay on your device until you delete them) to provide you with a more personal and interactive experience on our website.</p>
+                <h2>4. Cookies and web beacons</h2>
+                <p>Smart Classroom uses cookies to store visitor preferences and optimize pages based on browser type and selected viewing mode. We use session cookies (which expire when you close your browser) and persistent cookies (which stay on your device until deleted).</p>
 
-                <h2>5. Google AdSense and DoubleClick DART Cookie</h2>
-                <p>Smart Classroom is partially supported through advertising revenue. Google is a third-party vendor on our site. It uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.catalyst-smart-classroom.me and other sites on the internet. However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL: <a href="https://policies.google.com/technologies/ads" target="_blank">https://policies.google.com/technologies/ads</a>.</p>
-                <p>Google AdSense uses advertising cookies to enable it and its partners to serve ads to users based on their prior visits to our site or other websites. Users may opt-out of personalized advertising by visiting Google's Ads Settings.</p>
+                <h2>5. Google AdSense and DoubleClick DART cookie</h2>
+                <p>Smart Classroom is partially supported through advertising revenue. Google is a third-party vendor on our site and uses DART cookies to serve ads based on visits to www.catalyst-smart-classroom.me and other sites on the internet. Visitors may decline DART cookies by visiting the Google ad and content network Privacy Policy at <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">https://policies.google.com/technologies/ads</a>.</p>
+                <p>Google AdSense uses advertising cookies to serve ads based on prior visits. Users may opt out of personalized advertising by visiting Google's Ads Settings.</p>
 
-                <h2>6. Advertising Partners and Third-Party Policies</h2>
-                <p>Some advertisers on our site may use cookies and web beacons. Our advertising partners include Google AdSense and potentially other educational affiliates. Each of our advertising partners has its own Privacy Policy for its policies on user data.</p>
-                <p>Third-party ad servers or ad networks use technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Smart Classroom, which are sent directly to users' browsers. They automatically receive your IP address when this occurs. These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit.</p>
-                <p>Note that Smart Classroom has absolutely no access to or control over these cookies that are used by third-party advertisers. We advise you to consult the respective Privacy Policies of these third-party ad servers for more detailed information.</p>
+                <h2>6. Advertising partners and third-party policies</h2>
+                <p>Third-party ad servers or ad networks use technologies like cookies, JavaScript, or Web Beacons in advertisements and links appearing on Smart Classroom, receiving your IP address automatically. Smart Classroom has no access to or control over cookies used by third-party advertisers.</p>
 
-                <h2>7. CCPA Privacy Rights (Do Not Sell My Personal Information)</h2>
-                <p>Under the California Consumer Privacy Act (CCPA), among other rights, California consumers have the right to:</p>
+                <h2>7. CCPA privacy rights</h2>
+                <p>Under the California Consumer Privacy Act (CCPA), California consumers have the right to:</p>
                 <ul>
-                    <li>Request that a business that collects a consumer's personal data disclose the categories and specific pieces of personal data that a business has collected about consumers.</li>
-                    <li>Request that a business delete any personal data about the consumer that a business has collected.</li>
-                    <li>Request that a business that sells a consumer's personal data, not sell the consumer's personal data.</li>
+                    <li>Request disclosure of the categories and specific pieces of personal data collected.</li>
+                    <li>Request deletion of personal data collected from the consumer.</li>
+                    <li>Request that a business not sell personal data.</li>
                 </ul>
-                <p>We do not sell personal information. If you make a request, we have one month to respond to you. If you would like to exercise any of these rights, please contact us.</p>
+                <p>We do not sell personal information. If you make a request, we respond within one month.</p>
 
-                <h2>8. GDPR Data Protection Rights</h2>
-                <p>We would like to make sure you are fully aware of all of your data protection rights. Every user operating within the European Economic Area (EEA) is entitled to the following under the General Data Protection Regulation (GDPR):</p>
+                <h2>8. GDPR data protection rights</h2>
+                <p>Users within the European Economic Area (EEA) are entitled to the following under the General Data Protection Regulation (GDPR):</p>
                 <ul>
-                    <li><strong>The right to access</strong> – You have the right to request copies of your personal data. We may charge you a small fee for this service.</li>
-                    <li><strong>The right to rectification</strong> – You have the right to request that we correct any information you believe is inaccurate. You also have the right to request that we complete the information you believe is incomplete.</li>
-                    <li><strong>The right to erasure</strong> – You have the right to request that we erase your personal data, under certain conditions.</li>
-                    <li><strong>The right to restrict processing</strong> – You have the right to request that we restrict the processing of your personal data, under certain conditions.</li>
-                    <li><strong>The right to object to processing</strong> – You have the right to object to our processing of your personal data, under certain conditions.</li>
-                    <li><strong>The right to data portability</strong> – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions.</li>
+                    <li><strong>Right to access</strong> — Request copies of your personal data.</li>
+                    <li><strong>Right to rectification</strong> — Request correction of inaccurate or incomplete information.</li>
+                    <li><strong>Right to erasure</strong> — Request erasure of your personal data under certain conditions.</li>
+                    <li><strong>Right to restrict processing</strong> — Request restriction of processing under certain conditions.</li>
+                    <li><strong>Right to object to processing</strong> — Object to our processing of your personal data.</li>
+                    <li><strong>Right to data portability</strong> — Request transfer of collected data to another organization or directly to you.</li>
                 </ul>
-                <p>If you make a request, we have one month to respond to you. If you would like to exercise any of these rights, please contact us via our official channels.</p>
+                <p>We respond to verified requests within one month.</p>
 
-                <h2>9. Children's Information and COPPA Compliance</h2>
-                <p>Another part of our priority is adding protection for children while using the internet. We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity.</p>
-                <p>Smart Classroom does not knowingly collect any Personal Identifiable Information from children under the age of 13, in strict compliance with the Children's Online Privacy Protection Act (COPPA). If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.</p>
+                <h2>9. Children's information and COPPA compliance</h2>
+                <p>Smart Classroom does not knowingly collect Personal Identifiable Information from children under 13, in compliance with COPPA. If you believe a child provided this information on our website, contact us immediately and we will promptly remove such records.</p>
 
-                <h2>10. Data Retention and Security</h2>
-                <p>We will only retain your personal data for as long as reasonably necessary to fulfill the purposes we collected it for, including for the purposes of satisfying any legal, regulatory, tax, accounting, or reporting requirements. To determine the appropriate retention period for personal data, we consider the amount, nature, and sensitivity of the personal data, the potential risk of harm from unauthorized use or disclosure, and applicable legal requirements.</p>
-                <p>We have put in place appropriate security measures to prevent your personal data from being accidentally lost, used, or accessed in an unauthorized way, altered, or disclosed. However, no internet transmission is ever completely secure or error-free. In particular, emails sent to or from our website may not be secure.</p>
+                <h2>10. Data retention and security</h2>
+                <p>We retain personal data only as long as reasonably necessary to fulfill the purposes for which it was collected or to satisfy legal and reporting obligations, and apply reasonable safeguards against unauthorized access or disclosure.</p>
 
-                <h2>11. External Links to Other Websites</h2>
-                <p>Our website may contain links to other websites of interest. However, once you have used these links to leave our site, you should note that we do not have any control over that other website. Therefore, we cannot be responsible for the protection and privacy of any information which you provide whilst visiting such sites and such sites are not governed by this privacy statement. You should exercise caution and look at the privacy statement applicable to the website in question.</p>
+                <h2>11. External links</h2>
+                <p>Our website contains links to external educational tools and repositories. We are not responsible for the privacy practices of other websites and encourage reviewing their privacy statements.</p>
 
-                <h2>12. Consent and Updates</h2>
-                <p>By using our website, you hereby consent to our Privacy Policy and agree to its Terms and Conditions. We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page. You are advised to review this Privacy Policy periodically for any changes. Changes to this Privacy Policy are effective when they are posted on this page.</p>
+                <h2>12. Consent and updates</h2>
+                <p>By using our website, you consent to our Privacy Policy. Updates to this policy take effect when posted on this page.</p>
 
-                <h2>13. Contact Information</h2>
-                <p>If you have any questions, concerns, or requests regarding this Privacy Policy, please contact our data protection team at <strong>pritombhowmik360@gmail.com</strong>.</p>
-</div>
+                <h2>13. Contact information</h2>
+                <p>For questions or requests regarding this Privacy Policy, contact us at <strong>pritombhowmik360@gmail.com</strong>.</p>
+            </div>
         </div>
     </main>
 
     <!-- Footer -->
     <footer>
         <div class="container">
-                        <div class="footer-content" style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem;">
-                <div class="footer-links-group" style="text-align: center;">
-                    <h4>Other Projects</h4>
-                    <ul style="list-style: none; padding: 0;">
-                        <li><a href="https://scholarhub-ai.me" target="_blank" title="ScholarHub AI - Universal Research Hub"><i class="fas fa-project-diagram"></i> ScholarHub AI</a></li>
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h3>Smart Classroom</h3>
+                    <p>Open-access university lecture notes, STEM simulators, and academic research competitions.</p>
+                    <div class="footer-social">
+                        <a href="https://www.facebook.com/profile.php?id=61576756049338" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.linkedin.com/in/arup-bhowmik-pritom-a7a7a23a4/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="https://www.youtube.com/@CodeWithPritom-360" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                        <a href="https://github.com/CodeWithPritom" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links-group">
+                    <h4>Library</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="subjects.html">Subjects</a></li>
+                        <li><a href="simulators.html">Simulators</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="competition/">Competition</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links-group">
+                    <h4>Community</h4>
+                    <ul>
+                        <li><a href="donation.html">Support us</a></li>
+                        <li><a href="contributions.html">Contributors</a></li>
+                        <li><a href="appreciation.html">Appreciations</a></li>
+                        <li><a href="about.html">About me</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links-group">
+                    <h4>Projects</h4>
+                    <ul>
+                        <li><a href="https://ewu-studentsdesk.vercel.app/" target="_blank" rel="noopener noreferrer">EWU Desk</a></li>
+                        <li><a href="https://scholarhub-ai.me" target="_blank" rel="noopener noreferrer" title="ScholarHub AI - Universal Research Hub">ScholarHub AI</a></li>
+                        <li><a href="privacy.html">Privacy policy</a></li>
                     </ul>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 Smart Classroom by Arup Bhowmik Pritom. All Rights Reserved.</p>
-                <div class="footer-links" style="margin-top: 1rem; display: flex; gap: 1.5rem; justify-content: center;">
-                    <a href="index.html">Home</a>
-                    <a href="privacy.html">Privacy Policy</a>
-                    <a href="about.html">About Us</a>
-                    <a href="contact.html">Contact Us</a>
+                <p>&copy; 2026 Smart Classroom by <a href="about.html" style="color: inherit; text-decoration: underline;">Arup Bhowmik Pritom</a>. All rights reserved.</p>
+                <div class="footer-links">
+                    <a href="privacy.html">Privacy</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="about.html">Portfolio</a>
                 </div>
             </div>
         </div>

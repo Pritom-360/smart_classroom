@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
 import { Link } from 'react-router-dom';
-import { Trophy, Calendar, Users, Award, ShieldAlert, ChevronRight, Mail } from 'lucide-react';
+import { Calendar, Users, Award, ShieldAlert, ChevronRight, Mail, X, Trophy } from 'lucide-react';
 import useDocumentMetadata from '../hooks/useDocumentMetadata';
 
 export default function Hub() {
@@ -34,7 +34,6 @@ export default function Hub() {
     let isMounted = true;
 
     async function fetchCompetitions() {
-      // 4.5s timeout guard so page is never stuck in infinite loading spinner
       const timeoutPromise = new Promise((_, reject) =>
         setTimeout(() => reject(new Error('Fetch timeout')), 4500)
       );
@@ -73,7 +72,6 @@ export default function Hub() {
   const activeComps = competitions.filter(c => c.status === 'active');
   const completedComps = competitions.filter(c => c.status === 'completed');
 
-  // Aggregate unique sponsors across all competitions
   const allSponsorsMap = {};
   competitions.forEach(c => {
     if (c.sponsors && Array.isArray(c.sponsors)) {
@@ -89,313 +87,272 @@ export default function Hub() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-7 h-7 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-12">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-700 py-20 px-4 sm:px-6 lg:px-8 text-center text-white rounded-3xl mx-4 sm:mx-6 lg:mx-8 mt-6 shadow-xl shadow-indigo-600/10">
-        <div className="relative z-10 max-w-3xl mx-auto space-y-6">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-bold uppercase tracking-wider">
-            <Trophy className="w-3.5 h-3.5" /> Competition Hub
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-            Catalyst Challenges
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+      {/* Architectural Header Block */}
+      <section className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[16px] p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+        <div className="space-y-4 max-w-2xl">
+          <div className="inline-flex items-center gap-2 font-mono text-[12px] text-[#7B7266] dark:text-[#85858B]">
+            <span className="w-4 h-[2px] bg-[#1E40AF] dark:bg-[#60A5FA]" aria-hidden="true"></span>
+            <span>Catalyst Competitions</span>
+          </div>
+          <h1 className="font-display text-[36px] sm:text-[48px] leading-[1.08] tracking-[-0.025em] text-[#1F1B16] dark:text-[#EDEDED]">
+            Research and robotics challenges
           </h1>
-          <p className="text-lg text-indigo-100 leading-relaxed font-medium">
-            Explore active research & robotics challenges. Build your digital participant card, form team alliances, and upload submissions.
+          <p className="text-[16px] leading-[24px] text-[#5E554A] dark:text-[#A1A1A6] max-w-xl">
+            Register solo or in teams, download verified participant credential cards, submit project reports, and view challenge standings.
           </p>
           {uniqueSponsors.length > 0 && (
-            <p className="text-xs text-indigo-200/90 font-semibold tracking-wider uppercase">
-              ⚡ Supported by {uniqueSponsors.length} leading academic & industry sponsors
+            <p className="font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
+              Supported by {uniqueSponsors.length} academic and industry partners
             </p>
           )}
-          <div className="pt-4 flex justify-center">
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <a
+              href="#active-challenges"
+              className="inline-flex items-center h-10 px-4 rounded-[8px] bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] text-[14px] font-medium transition-colors"
+            >
+              View active challenges
+            </a>
             <button
               onClick={() => setShowArrangeModal(true)}
-              className="px-5 py-2.5 bg-white text-indigo-600 hover:bg-slate-50 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800 font-extrabold rounded-xl text-xs sm:text-sm shadow-md transition-all flex items-center gap-2 border border-slate-200 dark:border-slate-700"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-[8px] bg-[#F7F4EE] dark:bg-[#232325] hover:bg-[#EFE9DF] dark:hover:bg-[#2C2C30] text-[#1F1B16] dark:text-[#EDEDED] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 text-[14px] font-medium transition-colors cursor-pointer"
             >
-              🤝 Want to arrange competition? Please contact with Founder
+              Host a competition
             </button>
           </div>
         </div>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent pointer-events-none"></div>
+
+        {/* Summary Ledger Block */}
+        <div className="grid grid-cols-3 lg:grid-cols-1 gap-3 lg:w-64 shrink-0">
+          <div className="bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-4">
+            <span className="block font-mono text-[24px] font-medium leading-none text-[#1F1B16] dark:text-[#EDEDED] tabular">
+              {String(activeComps.length).padStart(2, '0')}
+            </span>
+            <span className="block text-[12px] text-[#7B7266] dark:text-[#85858B] mt-1.5">Active challenges</span>
+          </div>
+          <div className="bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-4">
+            <span className="block font-mono text-[24px] font-medium leading-none text-[#1F1B16] dark:text-[#EDEDED] tabular">
+              {String(completedComps.length).padStart(2, '0')}
+            </span>
+            <span className="block text-[12px] text-[#7B7266] dark:text-[#85858B] mt-1.5">Completed archive</span>
+          </div>
+          <div className="bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-4">
+            <span className="block font-mono text-[24px] font-medium leading-none text-[#1F1B16] dark:text-[#EDEDED] tabular">
+              {String(uniqueSponsors.length).padStart(2, '0')}
+            </span>
+            <span className="block text-[12px] text-[#7B7266] dark:text-[#85858B] mt-1.5">Partner sponsors</span>
+          </div>
+        </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-16">
-        {/* Active Challenges */}
-        <section className="space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-7 bg-indigo-600 rounded-full"></div>
-            <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Active Challenges</h2>
+      {/* Active Challenges */}
+      <section id="active-challenges" className="space-y-5">
+        <div className="flex items-baseline justify-between border-b border-[#1F1B16]/10 dark:border-[#EDEDED]/10 pb-3">
+          <h2 className="font-display text-[26px] text-[#1F1B16] dark:text-[#EDEDED]">Active challenges</h2>
+          <span className="font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
+            {activeComps.length} open
+          </span>
+        </div>
+
+        {activeComps.length === 0 ? (
+          <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-8 text-center">
+            <ShieldAlert className="w-6 h-6 text-[#7B7266] dark:text-[#85858B] mx-auto mb-2" strokeWidth={1.5} />
+            <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6]">No active competitions currently running.</p>
           </div>
-          {activeComps.length === 0 ? (
-            <div className="bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center">
-              <ShieldAlert className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-              <p className="text-slate-500 dark:text-slate-400 font-semibold">No active competitions currently running.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {activeComps.map(comp => (
-                <Link
-                  key={comp.id}
-                  to={`/${comp.id}`}
-                  className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 hover:border-indigo-500 hover:ring-1 hover:ring-indigo-500 shadow-md hover:shadow-indigo-500/5 transition-all duration-300 flex flex-col justify-between"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider rounded-md">
-                        ● Active
-                      </span>
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
-                        <Users className="w-3.5 h-3.5" />
-                        {comp.type === 'team' ? 'Team (Max ' + (comp.max_team_size || 4) + ')' : 'Solo'}
-                      </span>
-                    </div>
-                    <h3 className="text-xl font-bold group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                      {comp.title}
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2">
-                      {comp.description}
-                    </p>
-                  </div>
-                  <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-850 flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                    <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                      <Calendar className="w-4 h-4" />
-                      Ends {new Date(comp.deadline).toLocaleDateString()}
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {activeComps.map(comp => (
+              <Link
+                key={comp.id}
+                to={`/${comp.id}`}
+                className="group bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-5 hover:border-[#1E40AF] dark:hover:border-[#60A5FA] transition-colors flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#16A34A] dark:text-[#4CC38A]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#4CC38A]" aria-hidden="true"></span>
+                      Active
                     </span>
-                    <span className="flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      View Details & Participate <ChevronRight className="w-4 h-4" />
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#7B7266] dark:text-[#85858B]">
+                      <Users className="w-4 h-4" strokeWidth={1.5} />
+                      {comp.type === 'team' ? `Team (max ${comp.max_team_size || 4})` : 'Solo'}
                     </span>
                   </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Previous Challenges (Hall of Fame) */}
-        <section className="space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-7 bg-amber-500 rounded-full"></div>
-            <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Hall of Fame — Completed Challenges</h2>
+                  <h3 className="text-[18px] font-medium text-[#1F1B16] dark:text-[#EDEDED] group-hover:text-[#1E40AF] dark:group-hover:text-[#60A5FA] transition-colors">
+                    {comp.title}
+                  </h3>
+                  <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6] line-clamp-2 leading-relaxed">
+                    {comp.description}
+                  </p>
+                </div>
+                <div className="mt-5 pt-3 border-t border-[#1F1B16]/10 dark:border-[#EDEDED]/10 flex items-center justify-between text-[13px]">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
+                    <Calendar className="w-4 h-4" strokeWidth={1.5} />
+                    Ends {new Date(comp.deadline).toLocaleDateString()}
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-medium text-[#1E40AF] dark:text-[#60A5FA]">
+                    View details <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
+                  </span>
+                </div>
+              </Link>
+            ))}
           </div>
-          {completedComps.length === 0 ? (
-            <div className="bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center">
-              <ShieldAlert className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-              <p className="text-slate-500 dark:text-slate-400 font-semibold">No previous challenges recorded.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {completedComps.map(comp => (
-                <Link
-                  key={comp.id}
-                  to={`/${comp.id}`}
-                  className="group bg-slate-50/50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-amber-500 hover:ring-1 hover:ring-amber-500 opacity-80 hover:opacity-100 shadow-sm transition-all duration-300 flex flex-col justify-between"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 text-[10px] font-bold uppercase tracking-wider rounded">
-                        <Award className="w-3 h-3" /> Completed
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                      {comp.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
-                      {comp.description}
-                    </p>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-850 flex items-center justify-between text-[10px] font-bold text-slate-500">
-                    <span>Ended {new Date(comp.deadline).toLocaleDateString()}</span>
-                    <span>View Winners & Rules &rarr;</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
+        )}
+      </section>
 
-        {/* Sponsors & Partners Section */}
-        <section className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-900/40 dark:to-slate-900/10 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 sm:p-10 text-center space-y-8">
-          <div className="max-w-2xl mx-auto space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider rounded-full">
-              Sponsors & Partners
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-              Empowered By Industry Leaders
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Proudly collaborating with {uniqueSponsors.length > 0 ? (
-                <>
-                  <strong className="text-indigo-600 dark:text-indigo-400">{uniqueSponsors.length}</strong> top-tier organizations
-                </>
-              ) : (
-                "top-tier organizations"
-              )} to provide world-class mentoring, platforms, and prize pools.
+      {/* Previous Challenges (Hall of Fame) */}
+      <section className="space-y-5">
+        <div className="flex items-baseline justify-between border-b border-[#1F1B16]/10 dark:border-[#EDEDED]/10 pb-3">
+          <h2 className="font-display text-[26px] text-[#1F1B16] dark:text-[#EDEDED]">Completed challenges</h2>
+          <span className="font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
+            {completedComps.length} archived
+          </span>
+        </div>
+
+        {completedComps.length === 0 ? (
+          <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-8 text-center">
+            <ShieldAlert className="w-6 h-6 text-[#7B7266] dark:text-[#85858B] mx-auto mb-2" strokeWidth={1.5} />
+            <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6]">No completed challenges recorded yet.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {completedComps.map(comp => (
+              <Link
+                key={comp.id}
+                to={`/${comp.id}`}
+                className="group bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-5 hover:border-[#B45309] dark:hover:border-[#D97706] transition-colors flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2 py-0.5 rounded-[4px] bg-[#B45309]/10 dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#D97706]">
+                    <Award className="w-3.5 h-3.5" strokeWidth={1.5} /> Completed
+                  </span>
+                  <h3 className="text-[16px] font-medium text-[#1F1B16] dark:text-[#EDEDED] group-hover:text-[#B45309] dark:group-hover:text-[#D97706] transition-colors">
+                    {comp.title}
+                  </h3>
+                  <p className="text-[13px] text-[#5E554A] dark:text-[#A1A1A6] line-clamp-2 leading-relaxed">
+                    {comp.description}
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[#1F1B16]/10 dark:border-[#EDEDED]/10 flex items-center justify-between text-[12px] text-[#7B7266] dark:text-[#85858B]">
+                  <span className="font-mono tabular">Ended {new Date(comp.deadline).toLocaleDateString()}</span>
+                  <span className="font-medium text-[#1F1B16] dark:text-[#EDEDED]">Winners</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Sponsors & Partners Section */}
+      <section className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[16px] p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-[#1F1B16]/10 dark:border-[#EDEDED]/10 pb-4">
+          <div>
+            <h2 className="font-display text-[24px] text-[#1F1B16] dark:text-[#EDEDED]">Sponsors and partners</h2>
+            <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6] mt-1">
+              Academic departments and partner organizations supporting competition awards and mentoring
             </p>
           </div>
+          {uniqueSponsors.length > 0 && (
+            <span className="font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular shrink-0">
+              {uniqueSponsors.length} partners
+            </span>
+          )}
+        </div>
 
-          {uniqueSponsors.length >= 4 ? (
-            <div className="relative overflow-hidden w-full py-4">
-              {/* Fade overlays on the sides */}
-              <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-slate-50 dark:from-slate-950 to-transparent pointer-events-none z-10" />
-              <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-slate-50 dark:from-slate-950 to-transparent pointer-events-none z-10" />
-              
-              <div className="flex gap-6 animate-marquee whitespace-nowrap">
-                {/* Render multiple sets to ensure seamless infinite looping */}
-                {[...uniqueSponsors, ...uniqueSponsors, ...uniqueSponsors].map((sp, idx) => (
-                  <div key={idx} className="inline-block w-56 sm:w-72 shrink-0">
-                    {sp.website_url ? (
-                      <a
-                        href={sp.website_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex flex-col items-center justify-center p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm hover:shadow-md hover:border-indigo-500 dark:hover:border-indigo-500/50 transition-all duration-300 h-28"
-                      >
-                        {sp.logo_url ? (
-                          <img
-                            src={sp.logo_url}
-                            alt={sp.name}
-                            className="max-h-24 w-auto max-w-[92%] object-contain dark:brightness-95 transition-all duration-300"
-                          />
-                        ) : (
-                          <span className="font-black text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 text-sm tracking-wider uppercase">
-                            {sp.name}
-                          </span>
-                        )}
-                      </a>
+        {uniqueSponsors.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            {uniqueSponsors.map((sp, idx) => (
+              <div key={idx}>
+                {sp.website_url ? (
+                  <a
+                    href={sp.website_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center p-4 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] transition-colors h-24"
+                  >
+                    {sp.logo_url ? (
+                      <img
+                        src={sp.logo_url}
+                        alt={sp.name}
+                        className="max-h-14 w-auto max-w-[90%] object-contain"
+                      />
                     ) : (
-                      <div
-                        className="flex flex-col items-center justify-center p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm h-28 w-full"
-                      >
-                        {sp.logo_url ? (
-                          <img
-                            src={sp.logo_url}
-                            alt={sp.name}
-                            className="max-h-24 w-auto max-w-[92%] object-contain dark:brightness-95"
-                          />
-                        ) : (
-                          <span className="font-black text-slate-800 dark:text-slate-200 text-sm tracking-wider uppercase">
-                            {sp.name}
-                          </span>
-                        )}
-                      </div>
+                      <span className="font-medium text-[14px] text-[#1F1B16] dark:text-[#EDEDED] text-center">
+                        {sp.name}
+                      </span>
+                    )}
+                  </a>
+                ) : (
+                  <div className="flex items-center justify-center p-4 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] h-24">
+                    {sp.logo_url ? (
+                      <img
+                        src={sp.logo_url}
+                        alt={sp.name}
+                        className="max-h-14 w-auto max-w-[90%] object-contain"
+                      />
+                    ) : (
+                      <span className="font-medium text-[14px] text-[#1F1B16] dark:text-[#EDEDED] text-center">
+                        {sp.name}
+                      </span>
                     )}
                   </div>
-                ))}
+                )}
               </div>
-
-              {/* Scoped CSS for hardware accelerated smooth marquee animation */}
-              <style>{`
-                @keyframes marqueeLoop {
-                  0% { transform: translate3d(0, 0, 0); }
-                  100% { transform: translate3d(-33.3333%, 0, 0); }
-                }
-                .animate-marquee {
-                  display: flex;
-                  width: max-content;
-                  animation: marqueeLoop 20s linear infinite;
-                }
-                .animate-marquee:hover {
-                  animation-play-state: paused;
-                }
-              `}</style>
-            </div>
-          ) : uniqueSponsors.length > 0 ? (
-            <div className="flex flex-wrap items-center justify-center gap-6 py-4">
-              {uniqueSponsors.map((sp, idx) => (
-                <div key={idx} className="group relative w-56 sm:w-72 shrink-0">
-                  {sp.website_url ? (
-                    <a
-                      href={sp.website_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex flex-col items-center justify-center p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm hover:shadow-md hover:border-indigo-500 dark:hover:border-indigo-500/50 transition-all duration-300 h-28"
-                    >
-                      {sp.logo_url ? (
-                        <img
-                          src={sp.logo_url}
-                          alt={sp.name}
-                          className="max-h-24 w-auto max-w-[92%] object-contain dark:brightness-95 transition-all duration-300"
-                        />
-                      ) : (
-                        <span className="font-black text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 text-sm tracking-wider uppercase">
-                          {sp.name}
-                        </span>
-                      )}
-                    </a>
-                  ) : (
-                    <div
-                      className="flex flex-col items-center justify-center p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm h-28 w-full"
-                    >
-                      {sp.logo_url ? (
-                        <img
-                          src={sp.logo_url}
-                          alt={sp.name}
-                          className="max-h-24 w-auto max-w-[92%] object-contain dark:brightness-95"
-                        />
-                      ) : (
-                        <span className="font-black text-slate-800 dark:text-slate-200 text-sm tracking-wider uppercase">
-                          {sp.name}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="max-w-md mx-auto p-6 bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl shadow-sm">
-              <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold">
-                No active sponsors or collaborations configured yet. Admin can set up segment sponsors inside the Challenge Console to showcase them on the hub.
-              </p>
-            </div>
-          )}
-        </section>
-      </div>
+            ))}
+          </div>
+        ) : (
+          <div className="p-6 bg-[#F7F4EE] dark:bg-[#141415] border border-dashed border-[#1F1B16]/15 dark:border-[#EDEDED]/15 rounded-[12px] text-center">
+            <p className="text-[13px] text-[#7B7266] dark:text-[#85858B]">
+              No sponsors configured yet. Organizers can add segment sponsors from the Admin Console.
+            </p>
+          </div>
+        )}
+      </section>
 
       {/* Arrange Competition Modal */}
       {showArrangeModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-[#0F0F10]/55 flex items-center justify-center p-4">
+          <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[16px] p-6 sm:p-8 max-w-md w-full space-y-5 shadow-xl relative">
             <button
               onClick={() => setShowArrangeModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-bold"
+              className="absolute top-4 right-4 w-8 h-8 rounded-[6px] hover:bg-[#EFE9DF] dark:hover:bg-[#232325] text-[#7B7266] dark:text-[#85858B] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] flex items-center justify-center cursor-pointer"
               aria-label="Close"
             >
-              ✕
+              <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
-            <div className="w-12 h-12 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center mx-auto">
-              <Trophy className="w-6 h-6" />
+            <div className="w-10 h-10 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-[8px] flex items-center justify-center">
+              <Trophy className="w-5 h-5" strokeWidth={1.5} />
             </div>
-            <div className="space-y-2">
-              <h3 className="text-xl font-bold text-slate-950 dark:text-white">Arrange Competition</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                To arrange a competition, please get in touch with our founder directly.
+            <div className="space-y-1.5">
+              <h3 className="text-[18px] font-medium text-[#1F1B16] dark:text-[#EDEDED]">Host a competition</h3>
+              <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6] leading-relaxed">
+                To organize a university segment or sponsor an academic challenge, contact Arup Bhowmik Pritom directly.
               </p>
             </div>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5 pt-1">
               <a
                 href="https://wa.me/8801737697736"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3 bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition-all"
+                className="w-full h-10 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] font-medium rounded-[8px] text-[14px] flex items-center justify-center gap-2 transition-colors"
               >
-                <svg className="w-4.5 h-4.5 fill-current" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                   <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.859-4.407 9.862-9.83.001-2.628-1.02-5.1-2.875-6.958C16.604 1.97 14.148 1.95 11.53 1.95c-5.438 0-9.863 4.41-9.866 9.833-.001 2.028.528 4.017 1.53 5.781l-.992 3.624 3.73-.978L6.647 19.15z"/>
                 </svg>
-                Chat on WhatsApp
+                Message on WhatsApp
               </a>
               <a
                 href="mailto:pritombhowmik360@gmail.com?subject=Arrange%20Competition%20Inquiry"
-                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition-all"
+                className="w-full h-10 bg-[#F7F4EE] dark:bg-[#232325] hover:bg-[#EFE9DF] dark:hover:bg-[#2C2C30] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 text-[#1F1B16] dark:text-[#EDEDED] font-medium rounded-[8px] text-[14px] flex items-center justify-center gap-2 transition-colors"
               >
-                <Mail className="w-4.5 h-4.5" />
-                Send Email
+                <Mail className="w-4 h-4" strokeWidth={1.5} />
+                Send email
               </a>
             </div>
           </div>

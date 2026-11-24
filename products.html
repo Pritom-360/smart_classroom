@@ -44,12 +44,6 @@
     <meta name="twitter:description" content="Explore free educational tools, student software, and learning apps.">
     <meta name="twitter:image" content="https://www.catalyst-smart-classroom.me/assets/icon/iconi.png">
 
-    <!-- Google Fonts for Professional Typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
-
     <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -64,7 +58,7 @@
     <header id="main-header">
         <div class="container">
             <a href="index.html" class="logo">
-                <img src="assets/icon/iconi.png" alt="SCL">
+                <img src="assets/icon/iconi.png" alt="Smart Classroom mark">
                 <span>Smart Classroom</span>
             </a>
 
@@ -73,22 +67,21 @@
                     <a href="index.html">Home</a>
                     <a href="subjects.html">Subjects</a>
                     <a href="simulators.html">Simulators</a>
-                    
-                    <a href="https://ewu-studentsdesk.vercel.app/" target="_blank">EWU Desk</a>
+                    <a href="https://ewu-studentsdesk.vercel.app/" target="_blank" rel="noopener noreferrer">EWU Desk</a>
                     <a href="products.html" class="active">Products</a>
                     <a href="competition/"><i class="fas fa-trophy"></i> Competition</a>
                     <a href="donation.html">Support Us</a>
-                    <a href="about.html">About</a>
+                    <a href="about.html">About Me</a>
                 </nav>
                 <div class="controls">
-                    <button id="theme-toggle" aria-label="Toggle Theme">
+                    <button id="theme-toggle" aria-label="Toggle theme">
                         <i class="fas fa-moon"></i>
                         <i class="fas fa-sun"></i>
                     </button>
                     <div class="role-switch">
                         <span>Candidate</span>
                         <label class="switch">
-                            <input type="checkbox" id="role-toggle">
+                            <input type="checkbox" id="role-toggle" aria-label="Switch between Candidate and Student view">
                             <span class="slider round"></span>
                         </label>
                         <span>Student</span>
@@ -96,7 +89,7 @@
                 </div>
             </div>
 
-            <button id="menu-toggle" aria-label="Open Menu"><i class="fas fa-ellipsis-v"></i></button>
+            <button id="menu-toggle" aria-label="Open menu"><i class="fas fa-bars"></i></button>
         </div>
     </header>
 
@@ -105,49 +98,45 @@
     <div id="nav-slider" class="nav-slider">
         <div class="slider-header">
             <h3>Menu</h3>
-            <button id="close-nav-button" aria-label="Close Menu">&times;</button>
+            <button id="close-nav-button" aria-label="Close menu">&times;</button>
         </div>
         <div class="slider-content">
-            <!-- Navigation links will be injected here by JS -->
+            <!-- Navigation links injected by js/main.js -->
         </div>
     </div>
 
     <main class="container">
         <div class="page-header reveal">
-            <h2 class="gradient-text">Featured Products</h2>
-            <p class="tagline">Explore our collection of educational tools and applications designed to enhance your
-                learning experience.</p>
+            <h1>Educational tools and software</h1>
+            <p class="tagline">Calculators, language trainers, coding practice tools, and student software</p>
         </div>
 
-        <div class="products-grid reveal" style="animation-delay: 0.1s;">
+        <div class="products-grid reveal">
 
             <!-- Education Tools -->
             <div class="product-category">
-                <h3 class="category-header"><i class="fas fa-graduation-cap"></i> Education Tools</h3>
+                <h3 class="category-header"><i class="fas fa-graduation-cap"></i> Education tools</h3>
                 <div class="product-cards">
 
-                    <a href="https://pritom-360.github.io/ewu_admission-model_test/" target="_blank"
-                        class="product-card">
+                    <a href="https://pritom-360.github.io/ewu_admission-model_test/" target="_blank" rel="noopener noreferrer" class="product-card">
                         <div class="product-icon"><i class="fas fa-file-alt"></i></div>
                         <h4>EWU Admission Exam</h4>
                         <p>Practice with model questions for EWU admission preparation.</p>
-                        <span class="product-link">Visit <i class="fas fa-external-link-alt"></i></span>
+                        <span class="product-link">Open tool <i class="fas fa-external-link-alt"></i></span>
                     </a>
 
-                    <a href="https://pritom-360.github.io/c_problem_solving/c_problem/intro/" target="_blank"
-                        class="product-card">
+                    <a href="https://pritom-360.github.io/c_problem_solving/c_problem/intro/" target="_blank" rel="noopener noreferrer" class="product-card">
                         <div class="product-icon"><i class="fas fa-code"></i></div>
                         <h4>Programming Contest Series</h4>
-                        <p>Sharpen your competitive programming skills with curated problems.</p>
-                        <span class="product-link">Visit <i class="fas fa-external-link-alt"></i></span>
+                        <p>Practice C and algorithmic problem solving with curated sets.</p>
+                        <span class="product-link">Open tool <i class="fas fa-external-link-alt"></i></span>
                     </a>
 
-                    <a href="https://pritom-360.github.io/math-tools/math_tools/Diff%20and%20Int%20calculator.html"
-                        target="_blank" class="product-card">
+                    <a href="https://pritom-360.github.io/math-tools/math_tools/Diff%20and%20Int%20calculator.html" target="_blank" rel="noopener noreferrer" class="product-card">
                         <div class="product-icon"><i class="fas fa-calculator"></i></div>
                         <h4>Calculus Calculator</h4>
-                        <p>Solve differential and integral calculus problems instantly.</p>
-                        <span class="product-link">Visit <i class="fas fa-external-link-alt"></i></span>
+                        <p>Evaluate differential and integral calculus problems step by step.</p>
+                        <span class="product-link">Open tool <i class="fas fa-external-link-alt"></i></span>
                     </a>
 
                 </div>
@@ -155,36 +144,35 @@
 
             <!-- Language Learning -->
             <div class="product-category">
-                <h3 class="category-header"><i class="fas fa-language"></i> Language Learning</h3>
+                <h3 class="category-header"><i class="fas fa-language"></i> Language learning</h3>
                 <div class="product-cards">
 
-                    <a href="https://pritom36.github.io/Comic-Linguist/" target="_blank" class="product-card">
+                    <a href="https://pritom36.github.io/Comic-Linguist/" target="_blank" rel="noopener noreferrer" class="product-card">
                         <div class="product-icon"><i class="fas fa-book-open"></i></div>
                         <h4>Comic Linguist</h4>
-                        <p>Learn languages through engaging comic-style content.</p>
-                        <span class="product-link">Visit <i class="fas fa-external-link-alt"></i></span>
+                        <p>Learn vocabulary and phrasing through illustrated comic strips.</p>
+                        <span class="product-link">Open tool <i class="fas fa-external-link-alt"></i></span>
                     </a>
 
-                    <a href="https://pritom-360.github.io/vocab/" target="_blank" class="product-card">
+                    <a href="https://pritom-360.github.io/vocab/" target="_blank" rel="noopener noreferrer" class="product-card">
                         <div class="product-icon"><i class="fas fa-spell-check"></i></div>
                         <h4>Online Dictionary</h4>
-                        <p>Quick and comprehensive word lookup with definitions.</p>
-                        <span class="product-link">Visit <i class="fas fa-external-link-alt"></i></span>
+                        <p>Quick word lookup with definitions and usage examples.</p>
+                        <span class="product-link">Open tool <i class="fas fa-external-link-alt"></i></span>
                     </a>
 
-                    <a href="https://pritom-360.github.io/vocabulary_ielts/IELTS%20Vocabulary/ielts_vocabulary.html"
-                        target="_blank" class="product-card">
+                    <a href="https://pritom-360.github.io/vocabulary_ielts/IELTS%20Vocabulary/ielts_vocabulary.html" target="_blank" rel="noopener noreferrer" class="product-card">
                         <div class="product-icon"><i class="fas fa-globe"></i></div>
                         <h4>Vocabulary for IELTS</h4>
-                        <p>Build your IELTS vocabulary with targeted word lists.</p>
-                        <span class="product-link">Visit <i class="fas fa-external-link-alt"></i></span>
+                        <p>Targeted academic word lists for IELTS reading and writing.</p>
+                        <span class="product-link">Open tool <i class="fas fa-external-link-alt"></i></span>
                     </a>
 
-                    <a href="https://pritom-360.github.io/Typing-Practice/" target="_blank" class="product-card">
+                    <a href="https://pritom-360.github.io/Typing-Practice/" target="_blank" rel="noopener noreferrer" class="product-card">
                         <div class="product-icon"><i class="fas fa-keyboard"></i></div>
                         <h4>Visual Bengali Typing</h4>
-                        <p>Practice and improve your Bengali typing skills visually.</p>
-                        <span class="product-link">Visit <i class="fas fa-external-link-alt"></i></span>
+                        <p>Practice Bengali keyboard layouts with interactive visual prompts.</p>
+                        <span class="product-link">Open tool <i class="fas fa-external-link-alt"></i></span>
                     </a>
 
                 </div>
@@ -192,16 +180,14 @@
 
             <!-- Student Software -->
             <div class="product-category">
-                <h3 class="category-header"><i class="fas fa-download"></i> Student Software</h3>
-                <p class="category-description">Essential software tools for students - Free educational versions and
-                    cracked software for learning purposes.</p>
+                <h3 class="category-header"><i class="fas fa-download"></i> Student software</h3>
+                <p class="category-description">Essential desktop software packages and learning utilities</p>
 
                 <!-- Search Bar -->
                 <div class="search-container">
                     <i class="fas fa-search search-icon"></i>
-                    <input type="text" id="software-search" class="search-input"
-                        placeholder="Search software by name, category, or description...">
-                    <button id="clear-search" class="clear-search-btn" style="display: none;">
+                    <input type="text" id="software-search" class="search-input" placeholder="Search software">
+                    <button id="clear-search" class="clear-search-btn" style="display: none;" aria-label="Clear search">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -209,39 +195,39 @@
                 <div id="software-count" class="software-count"></div>
 
                 <div class="product-cards" id="software-cards">
-                    <!-- Software items will be loaded dynamically from data/software.json -->
+                    <!-- Software items loaded dynamically from data/software.json -->
                 </div>
 
                 <div id="no-results" class="no-results" style="display: none;">
                     <i class="fas fa-search"></i>
-                    <p>No software found matching your search.</p>
+                    <p>No software matched your search</p>
                 </div>
             </div>
 
             <!-- Kids & Wellness -->
             <div class="product-category">
-                <h3 class="category-header"><i class="fas fa-child"></i> Kids & Wellness</h3>
+                <h3 class="category-header"><i class="fas fa-child"></i> Kids and wellness</h3>
                 <div class="product-cards">
 
-                    <a href="https://pritom-360.github.io/kids_story_book/" target="_blank" class="product-card">
+                    <a href="https://pritom-360.github.io/kids_story_book/" target="_blank" rel="noopener noreferrer" class="product-card">
                         <div class="product-icon"><i class="fas fa-book-reader"></i></div>
                         <h4>Interactive Kids Story Books</h4>
-                        <p>Engaging and interactive stories for young learners.</p>
-                        <span class="product-link">Visit <i class="fas fa-external-link-alt"></i></span>
+                        <p>Illustrated digital storybooks designed for early readers.</p>
+                        <span class="product-link">Open tool <i class="fas fa-external-link-alt"></i></span>
                     </a>
 
-                    <a href="https://sites.google.com/view/biksedu-stu/home" target="_blank" class="product-card">
+                    <a href="https://sites.google.com/view/biksedu-stu/home" target="_blank" rel="noopener noreferrer" class="product-card">
                         <div class="product-icon"><i class="fas fa-shapes"></i></div>
                         <h4>Kids Section</h4>
-                        <p>A dedicated space for kids' educational activities.</p>
-                        <span class="product-link">Visit <i class="fas fa-external-link-alt"></i></span>
+                        <p>Early learning exercises and classroom activities.</p>
+                        <span class="product-link">Open tool <i class="fas fa-external-link-alt"></i></span>
                     </a>
 
-                    <a href="https://codewithpritom.github.io/meditation/home" target="_blank" class="product-card">
+                    <a href="https://codewithpritom.github.io/meditation/home" target="_blank" rel="noopener noreferrer" class="product-card">
                         <div class="product-icon"><i class="fas fa-spa"></i></div>
                         <h4>Meditation</h4>
-                        <p>Find peace and focus with guided meditation sessions.</p>
-                        <span class="product-link">Visit <i class="fas fa-external-link-alt"></i></span>
+                        <p>Quiet guided breathing and study-break focus sessions.</p>
+                        <span class="product-link">Open tool <i class="fas fa-external-link-alt"></i></span>
                     </a>
 
                 </div>
@@ -253,21 +239,52 @@
     <!-- Footer -->
     <footer>
         <div class="container">
-                        <div class="footer-content" style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem;">
-                <div class="footer-links-group" style="text-align: center;">
-                    <h4>Other Projects</h4>
-                    <ul style="list-style: none; padding: 0;">
-                        <li><a href="https://scholarhub-ai.me" target="_blank" title="ScholarHub AI - Universal Research Hub"><i class="fas fa-project-diagram"></i> ScholarHub AI</a></li>
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h3>Smart Classroom</h3>
+                    <p>Open-access university lecture notes, STEM simulators, and academic research competitions.</p>
+                    <div class="footer-social">
+                        <a href="https://www.facebook.com/profile.php?id=61576756049338" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.linkedin.com/in/arup-bhowmik-pritom-a7a7a23a4/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="https://www.youtube.com/@CodeWithPritom-360" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                        <a href="https://github.com/CodeWithPritom" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links-group">
+                    <h4>Library</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="subjects.html">Subjects</a></li>
+                        <li><a href="simulators.html">Simulators</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="competition/">Competition</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links-group">
+                    <h4>Community</h4>
+                    <ul>
+                        <li><a href="donation.html">Support us</a></li>
+                        <li><a href="contributions.html">Contributors</a></li>
+                        <li><a href="appreciation.html">Appreciations</a></li>
+                        <li><a href="about.html">About me</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links-group">
+                    <h4>Projects</h4>
+                    <ul>
+                        <li><a href="https://ewu-studentsdesk.vercel.app/" target="_blank" rel="noopener noreferrer">EWU Desk</a></li>
+                        <li><a href="https://scholarhub-ai.me" target="_blank" rel="noopener noreferrer" title="ScholarHub AI - Universal Research Hub">ScholarHub AI</a></li>
+                        <li><a href="privacy.html">Privacy policy</a></li>
                     </ul>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 Smart Classroom by Arup Bhowmik Pritom. All Rights Reserved.</p>
-                <div class="footer-links" style="margin-top: 1rem; display: flex; gap: 1.5rem; justify-content: center;">
-                    <a href="index.html">Home</a>
-                    <a href="privacy.html">Privacy Policy</a>
-                    <a href="about.html">About Us</a>
-                    <a href="contact.html">Contact Us</a>
+                <p>&copy; 2026 Smart Classroom by <a href="about.html" style="color: inherit; text-decoration: underline;">Arup Bhowmik Pritom</a>. All rights reserved.</p>
+                <div class="footer-links">
+                    <a href="privacy.html">Privacy</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="about.html">Portfolio</a>
                 </div>
             </div>
         </div>
@@ -275,29 +292,25 @@
 
     <!-- INSTRUCTION MANUAL FLOATING ICON & MODAL -->
     <div class="instruction-container">
-        <button id="instruction-button" aria-label="Instructions">
-            <i class="fas fa-question-circle"></i>
+        <button id="instruction-button" aria-label="Site guide">
+            <i class="fas fa-question"></i>
         </button>
     </div>
 
     <div id="instruction-modal" class="modal">
-        <div class="modal-content glass-panel" style="background: white;">
-            <span class="close-button">&times;</span>
-            <h2 class="gradient-text">How to Use This Site</h2>
-            <p>Welcome to the Smart Classroom! Here are a few tips to get you started:</p>
+        <div class="modal-content">
+            <span class="close-button" aria-label="Close">&times;</span>
+            <h2>How to use Smart Classroom</h2>
+            <p>Switch between Admission Candidate and University Student views to match what you are studying.</p>
             <ul>
                 <li>
-                    <strong><i class="fas fa-toggle-on"></i> Role Switcher:</strong> Use the toggle in the top-right
-                    corner to switch between the <strong>Admission Candidate</strong> and <strong>University
-                        Student</strong> view. Each role has access to different resources.
+                    <strong><i class="fas fa-toggle-on"></i> Role switcher</strong> — Use the Candidate / Student toggle in the header to filter subjects and resources.
                 </li>
                 <li>
-                    <strong><i class="fas fa-book"></i> Subjects:</strong> As a candidate, you'll find admission prep
-                    materials. As a student, you'll get full access to lecture notes, videos, and assignments.
+                    <strong><i class="fas fa-book"></i> Subjects</strong> — Candidates see admission prep topics; Students see undergraduate lecture notes, videos, and assignments.
                 </li>
                 <li>
-                    <strong><i class="fas fa-box"></i> Products:</strong> Explore our featured educational tools and
-                    applications.
+                    <strong><i class="fas fa-box"></i> Products</strong> — Open web calculators, language tools, and student software utilities.
                 </li>
             </ul>
         </div>
@@ -306,7 +319,7 @@
     <!-- SCRIPT LOADING -->
     <script src="js/main.js" defer></script>
     <script src="js/products.js" defer></script>
-        <script type="application/ld+json">
+    <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "WebSite",

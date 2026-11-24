@@ -26,11 +26,10 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Validate file upload fields are populated if required
     let hasError = false;
     fields.forEach(f => {
       if (f.type === 'file' && f.required && !files[f.id]) {
-        setFileErrors(prev => ({ ...prev, [f.id]: 'Please upload the required PDF file' }));
+        setFileErrors(prev => ({ ...prev, [f.id]: 'Upload the required PDF file' }));
         hasError = true;
       }
     });
@@ -40,16 +39,16 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
       {fields.map(field => {
         const value = formData[field.id] || '';
         const error = fileErrors[field.id];
 
         return (
-          <div key={field.id} className="space-y-2">
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-              {field.label}
-              {field.required && <span className="text-red-550 dark:text-red-400 font-bold">*</span>}
+          <div key={field.id} className="space-y-1.5">
+            <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] flex items-center gap-1">
+              <span>{field.label}</span>
+              {field.required && <span className="text-[#DC2626] dark:text-[#E5484D]">*</span>}
             </label>
 
             {field.type === 'textarea' && (
@@ -57,8 +56,8 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
                 required={field.required}
                 value={value}
                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-205 dark:border-slate-800 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white min-h-[100px]"
-                placeholder={`Enter ${field.label.toLowerCase()}...`}
+                className="w-full bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 py-2.5 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED] min-h-[96px]"
+                placeholder={field.label}
               />
             )}
 
@@ -67,7 +66,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
                 required={field.required}
                 value={value}
                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-205 dark:border-slate-800 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
               >
                 <option value="" disabled>Select option</option>
                 {field.options?.map(opt => (
@@ -78,9 +77,9 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
 
             {field.type === 'file' && (
               <div className="space-y-2">
-                <div className="flex items-center gap-3">
-                  <label className="flex items-center gap-2 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 font-bold rounded-lg border border-indigo-200 dark:border-indigo-900/50 cursor-pointer transition-colors text-sm">
-                    <Upload className="w-4 h-4" />
+                <div className="flex items-center gap-3 flex-wrap">
+                  <label className="inline-flex items-center gap-2 h-9 px-3.5 bg-[#1E40AF]/10 hover:bg-[#1E40AF]/15 dark:bg-[#60A5FA]/15 dark:hover:bg-[#60A5FA]/20 text-[#1E40AF] dark:text-[#60A5FA] font-medium rounded-[8px] border border-[#1E40AF]/20 dark:border-[#60A5FA]/25 cursor-pointer transition-colors text-[13px]">
+                    <Upload className="w-4 h-4" strokeWidth={1.5} />
                     Choose PDF
                     <input
                       type="file"
@@ -90,15 +89,15 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
                     />
                   </label>
                   {files[field.id] && (
-                    <span className="text-sm font-semibold truncate max-w-[200px] flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                      <FileText className="w-4 h-4 shrink-0" />
+                    <span className="text-[13px] font-medium truncate max-w-[200px] flex items-center gap-1.5 text-[#16A34A] dark:text-[#4CC38A]">
+                      <FileText className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                       {files[field.id].name}
                     </span>
                   )}
                 </div>
                 {error && (
-                  <span className="text-xs text-red-650 dark:text-red-400 flex items-center gap-1 font-medium">
-                    <AlertTriangle className="w-3.5 h-3.5" />
+                  <span className="text-[12px] text-[#DC2626] dark:text-[#E5484D] flex items-center gap-1 font-medium">
+                    <AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.5} />
                     {error}
                   </span>
                 )}
@@ -107,14 +106,14 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
 
             {field.type === 'url' && (
               <div className="relative">
-                <LinkIcon className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-400" />
+                <LinkIcon className="absolute left-3 top-3 w-4 h-4 text-[#7B7266] dark:text-[#85858B]" strokeWidth={1.5} />
                 <input
                   required={field.required}
                   type="url"
                   value={value}
                   onChange={(e) => handleInputChange(field.id, e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-205 dark:border-slate-800 rounded-lg pl-10 pr-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
-                  placeholder="https://..."
+                  className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] pl-9 pr-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+                  placeholder="https://"
                 />
               </div>
             )}
@@ -125,8 +124,8 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
                 type="text"
                 value={value}
                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-205 dark:border-slate-800 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
-                placeholder={`Enter ${field.label.toLowerCase()}...`}
+                className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+                placeholder={field.label}
               />
             )}
           </div>
@@ -136,13 +135,13 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-indigo-600 hover:bg-indigo-750 text-white font-bold py-3 rounded-lg shadow-lg hover:shadow-indigo-500/20 transition-all flex justify-center items-center gap-2 disabled:opacity-75"
+        className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] font-medium rounded-[8px] transition-colors flex justify-center items-center gap-2 text-[14px] disabled:opacity-60 cursor-pointer"
       >
         {loading ? (
-          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
         ) : (
           <>
-            <CheckCircle className="w-5 h-5" /> Submit Entry
+            <CheckCircle className="w-4 h-4" strokeWidth={1.5} /> Submit entry
           </>
         )}
       </button>

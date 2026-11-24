@@ -1,102 +1,85 @@
 /*
 ================================================
-SMART CLASSROOM - INTERACTIVE SIMULATORS STYLES
-Modern Flexbox Grid, Category Filters, Responsive Lab Cards
+SMART CLASSROOM — INTERACTIVE SIMULATORS LAB
 ================================================
 */
 
-/* --- Hero Section & Header --- */
 .simulators-main {
-    padding-top: 1rem;
-    padding-bottom: 4rem;
+    padding-top: 16px;
+    padding-bottom: 64px;
 }
 
 .simulators-hero {
-    text-align: center;
-    max-width: 960px;
-    margin: 0 auto 1.5rem;
-    opacity: 1 !important;
-    transform: none !important;
-}
-
-.hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 12px;
-    background: rgba(79, 70, 229, 0.1);
-    color: var(--primary-color);
-    border: 1px solid rgba(79, 70, 229, 0.2);
-    border-radius: 9999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-    letter-spacing: 0.02em;
+    max-width: 100%;
+    margin: 0 auto 24px;
+    padding-top: 32px;
 }
 
 .simulators-hero h1 {
-    font-size: 2.1rem;
-    font-weight: 800;
-    margin-bottom: 0.4rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.12;
     letter-spacing: -0.02em;
-    line-height: 1.2;
+    color: var(--text-main);
+    margin-bottom: 12px;
 }
 
 .hero-subtext {
-    font-size: 0.95rem;
-    color: var(--text-muted);
-    line-height: 1.5;
-    margin-bottom: 1.25rem;
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 24px;
+    margin-bottom: 24px;
+    max-width: 64ch;
 }
 
-/* --- Search Box Elevated --- */
+/* Search Box */
 .search-filter-wrapper {
-    margin-bottom: 1rem;
+    margin-bottom: 16px;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
 }
 
 .search-box-elevated {
     position: relative;
     width: 100%;
-    max-width: 640px;
+    max-width: 520px;
     display: flex;
     align-items: center;
 }
 
 .search-box-elevated .search-icon {
     position: absolute;
-    left: 16px;
+    left: 14px;
     color: var(--text-muted);
-    font-size: 1rem;
+    font-size: 14px;
     pointer-events: none;
 }
 
 .search-box-elevated input {
     width: 100%;
-    padding: 11px 42px 11px 44px;
-    font-size: 0.95rem;
+    height: 40px;
+    padding: 0 36px 0 40px;
+    font-size: 14px;
     font-family: var(--font-body);
     color: var(--text-main);
     background: var(--bg-surface);
-    border: 2px solid var(--border-color);
-    border-radius: 9999px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
     outline: none;
-    transition: var(--transition);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    transition: border-color var(--transition);
 }
 
 .search-box-elevated input:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15), 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .search-clear {
     position: absolute;
-    right: 12px;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-xs);
     background: var(--bg-subtle);
     border: none;
     color: var(--text-muted);
@@ -104,8 +87,8 @@ Modern Flexbox Grid, Category Filters, Responsive Lab Cards
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 0.8rem;
-    transition: var(--transition);
+    font-size: 12px;
+    transition: background-color var(--transition), color var(--transition);
 }
 
 .search-clear:hover {
@@ -113,104 +96,106 @@ Modern Flexbox Grid, Category Filters, Responsive Lab Cards
     color: var(--text-main);
 }
 
-/* --- Filter Controls --- */
+/* Filter Controls */
 .filter-controls-container {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 12px;
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    padding: 0.9rem 1.25rem;
-    margin-bottom: 0.9rem;
-    box-shadow: var(--shadow-sm);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 16px;
 }
 
 .filter-group {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: 8px;
 }
 
 .filter-label {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    min-width: 85px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    gap: 6px;
+    min-width: 88px;
+}
+
+.filter-label i {
+    font-size: 13px;
+    color: var(--text-muted);
 }
 
 .filter-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     flex: 1;
 }
 
-/* Main Category Filter Pills */
+/* Category Filter Buttons (8px control radius) */
 .filter-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    font-size: 0.84rem;
-    font-weight: 600;
-    font-family: var(--font-body);
-    color: var(--text-muted);
+    gap: 8px;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
     background: var(--bg-subtle);
-    border: 1px solid transparent;
-    border-radius: 9999px;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color var(--transition), color var(--transition), border-color var(--transition);
     user-select: none;
+}
+
+.filter-pill i {
+    font-size: 13px;
+    color: var(--text-muted);
 }
 
 .filter-pill:hover {
     color: var(--text-main);
-    background: var(--border-color);
-    transform: translateY(-1px);
+    border-color: var(--border-strong);
 }
 
 .filter-pill.active {
-    background: var(--primary-color);
-    color: #ffffff;
-    border-color: var(--primary-color);
-    box-shadow: 0 3px 8px rgba(79, 70, 229, 0.25);
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: transparent;
+}
+
+.filter-pill.active i {
+    color: var(--btn-primary-fg);
 }
 
 .filter-pill .pill-count {
-    display: inline-block;
-    padding: 1px 6px;
-    border-radius: 9999px;
-    font-size: 0.72rem;
-    background: rgba(0, 0, 0, 0.08);
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    opacity: 0.75;
 }
 
-.filter-pill.active .pill-count {
-    background: rgba(255, 255, 255, 0.25);
-    color: #ffffff;
-}
-
-/* Secondary Source Pills */
+/* Secondary Source Buttons */
 .filter-pill-sm {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
-    font-size: 0.78rem;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
     font-weight: 500;
-    font-family: var(--font-body);
-    color: var(--text-muted);
+    color: var(--text-secondary);
     background: transparent;
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: var(--transition);
+    transition: background-color var(--transition), color var(--transition), border-color var(--transition);
 }
 
 .filter-pill-sm:hover {
@@ -219,162 +204,131 @@ Modern Flexbox Grid, Category Filters, Responsive Lab Cards
 }
 
 .filter-pill-sm.active {
-    background: var(--bg-subtle);
+    background: var(--accent-soft);
     border-color: var(--primary-color);
     color: var(--primary-color);
-    font-weight: 700;
 }
 
-/* --- Results Summary Bar --- */
+/* Results Summary Bar */
 .results-meta-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.25rem 0.25rem 0.6rem;
-    font-size: 0.88rem;
+    padding: 8px 0 12px;
+    font-size: 13px;
     color: var(--text-muted);
-    border-bottom: 1px solid var(--border-color);
-    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-hairline);
+    margin-bottom: 24px;
 }
 
 .results-count-text span {
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
     color: var(--text-main);
 }
 
 .reset-btn {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 9px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #ef4444;
-    background: rgba(239, 68, 68, 0.08);
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    border-radius: 6px;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--negative);
+    background: var(--negative-soft);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: var(--transition);
+    transition: border-color var(--transition);
 }
 
 .reset-btn:hover {
-    background: rgba(239, 68, 68, 0.16);
+    border-color: var(--negative);
 }
 
-/* Container Guarantee */
-.simulators-flex-container {
-    opacity: 1 !important;
-    visibility: visible !important;
-    display: block !important;
-    transform: none !important;
-}
-
-/* --- Category Sections --- */
+/* Category Sections */
 .category-section {
-    margin-bottom: 3.5rem;
+    margin-bottom: 48px;
 }
 
 .category-header-wrap {
-    margin-bottom: 1.5rem;
+    margin-bottom: 16px;
 }
 
 .category-title {
-    font-size: 1.5rem;
-    font-weight: 800;
+    font-size: 20px;
+    font-weight: 500;
     color: var(--text-main);
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    position: relative;
-    padding-bottom: 0.5rem;
+    gap: 8px;
+    margin: 0;
 }
 
 .category-title i {
+    font-size: 16px;
     color: var(--primary-color);
 }
 
 .category-count {
-    font-size: 1rem;
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 400;
     color: var(--text-muted);
 }
 
-/* --- Responsive Flexbox Simulator Grid --- */
+/* Simulator Grid */
 .simulators-flex-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px;
-    margin: 0 -12px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
 }
 
-/* Simulator Card */
 .simulator-card {
-    flex: 1 1 calc(33.333% - 24px);
-    min-width: 320px;
-    max-width: 100%;
-    margin: 0;
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: var(--shadow-sm);
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    box-sizing: border-box;
+    transition: border-color var(--transition);
 }
 
 .simulator-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(79, 70, 229, 0.4);
-    box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.08), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+    border-color: var(--primary-color);
 }
 
-/* Card Header */
 .card-header {
-    padding: 1rem 1.25rem 0.75rem;
+    padding: 16px 16px 12px;
     background: var(--bg-surface);
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-hairline);
 }
 
 .card-header-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 }
 
 .source-badge {
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
     padding: 2px 8px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-hairline);
 }
 
 .source-phet {
-    background: rgba(14, 165, 233, 0.12);
-    color: #0284c7;
-    border: 1px solid rgba(14, 165, 233, 0.25);
-}
-
-.source-geogebra {
-    background: rgba(16, 185, 129, 0.12);
-    color: #059669;
-    border: 1px solid rgba(16, 185, 129, 0.25);
-}
-
-.source-concord {
-    background: rgba(245, 158, 11, 0.12);
-    color: #d97706;
-    border: 1px solid rgba(245, 158, 11, 0.25);
-}
-
-.source-custom {
-    background: rgba(139, 92, 246, 0.12);
-    color: #7c3aed;
-    border: 1px solid rgba(139, 92, 246, 0.25);
+    color: var(--primary-color);
+    background: var(--accent-soft);
+    border-color: transparent;
 }
 
 .card-controls {
@@ -385,30 +339,27 @@ Modern Flexbox Grid, Category Filters, Responsive Lab Cards
 
 .card-action-btn {
     background: var(--bg-subtle);
-    border: 1px solid var(--border-color);
-    color: var(--text-muted);
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 0.85rem;
-    transition: var(--transition);
-    text-decoration: none;
+    font-size: 12px;
+    transition: color var(--transition), border-color var(--transition);
 }
 
 .card-action-btn:hover {
     color: var(--primary-color);
-    background: rgba(79, 70, 229, 0.1);
     border-color: var(--primary-color);
-    transform: scale(1.05);
 }
 
 .card-title {
-    font-size: 1.08rem;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 500;
     color: var(--text-main);
     line-height: 1.35;
     margin: 0;
@@ -417,8 +368,10 @@ Modern Flexbox Grid, Category Filters, Responsive Lab Cards
 /* Simulation Viewport Container */
 .sim-container {
     width: 100%;
-    height: 260px;
-    background: #0f172a;
+    height: 240px;
+    background: var(--bg-subtle);
+    border-top: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
     position: relative;
     overflow: hidden;
 }
@@ -431,29 +384,26 @@ Modern Flexbox Grid, Category Filters, Responsive Lab Cards
     background: #ffffff;
 }
 
-/* Loading Indicator */
 .loading-indicator {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: #0f172a;
+    inset: 0;
+    background: var(--bg-subtle);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    color: #94a3b8;
-    font-size: 0.85rem;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: 13px;
     z-index: 10;
 }
 
-.spinner-ring-small {
-    width: 28px;
-    height: 28px;
-    border: 3px solid rgba(255, 255, 255, 0.15);
-    border-top-color: #6366f1;
+.spinner-ring-small,
+.spinner-ring {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--border-color);
+    border-top-color: var(--primary-color);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }
@@ -462,9 +412,8 @@ Modern Flexbox Grid, Category Filters, Responsive Lab Cards
     to { transform: rotate(360deg); }
 }
 
-/* Card Body & Tags */
 .card-body {
-    padding: 1rem 1.25rem 1.25rem;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -473,10 +422,10 @@ Modern Flexbox Grid, Category Filters, Responsive Lab Cards
 }
 
 .card-description {
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    line-height: 1.5;
-    margin: 0 0 1rem;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 20px;
+    margin: 0 0 12px;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     line-clamp: 3;
@@ -491,20 +440,20 @@ Modern Flexbox Grid, Category Filters, Responsive Lab Cards
 }
 
 .sim-tag {
-    font-size: 0.74rem;
-    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 6px;
     background: var(--bg-subtle);
     color: var(--text-muted);
-    border-radius: 4px;
-    font-weight: 500;
+    border-radius: var(--radius-xs);
 }
 
-/* Fullscreen Mode (Native) */
+/* Fullscreen Mode */
 .sim-container:fullscreen,
 .sim-container:-webkit-full-screen {
     width: 100vw !important;
     height: 100vh !important;
-    background: #000000;
+    background: #0F0F10;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -513,25 +462,18 @@ Modern Flexbox Grid, Category Filters, Responsive Lab Cards
 
 .close-fs-btn {
     position: absolute;
-    top: 20px;
-    right: 20px;
-    background: rgba(15, 23, 42, 0.85);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 8px 16px;
-    border-radius: 6px;
+    top: 16px;
+    right: 16px;
+    background: #19191B;
+    color: #EDEDED;
+    border: 1px solid rgba(237, 237, 237, 0.18);
+    padding: 8px 14px;
+    border-radius: var(--radius);
     cursor: pointer;
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
     z-index: 2147483647;
     display: none;
-    backdrop-filter: blur(8px);
-    transition: var(--transition);
-}
-
-.close-fs-btn:hover {
-    background: #ef4444;
-    border-color: #ef4444;
 }
 
 .sim-container:fullscreen .close-fs-btn,
@@ -541,154 +483,58 @@ Modern Flexbox Grid, Category Filters, Responsive Lab Cards
     gap: 6px;
 }
 
-/* Empty State */
+/* Empty & Loader States */
 .empty-results-box {
     text-align: center;
-    padding: 4rem 1.5rem;
+    padding: 48px 24px;
     background: var(--bg-surface);
-    border: 2px dashed var(--border-color);
-    border-radius: var(--radius-lg);
-    margin: 2rem 0;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    margin: 24px 0;
 }
 
 .empty-icon {
-    font-size: 3rem;
+    font-size: 28px;
     color: var(--text-muted);
-    margin-bottom: 1rem;
-    opacity: 0.6;
+    margin-bottom: 12px;
 }
 
 .empty-results-box h3 {
-    font-size: 1.4rem;
-    margin-bottom: 0.5rem;
+    font-size: 18px;
+    margin-bottom: 8px;
     color: var(--text-main);
 }
 
 .empty-results-box p {
-    color: var(--text-muted);
-    max-width: 480px;
-    margin: 0 auto 1.5rem;
+    color: var(--text-secondary);
+    margin: 0 auto 16px;
 }
 
-/* Page Loader State */
 .sim-loading-state {
     text-align: center;
-    padding: 5rem 1rem;
+    padding: 64px 16px;
     color: var(--text-muted);
 }
 
-.spinner-ring {
-    width: 44px;
-    height: 44px;
-    border: 4px solid var(--border-color);
-    border-top-color: var(--primary-color);
-    border-radius: 50%;
-    margin: 0 auto 1.25rem;
-    animation: spin 0.8s linear infinite;
+.sim-loading-state .spinner-ring {
+    margin: 0 auto 12px;
+    width: 32px;
+    height: 32px;
 }
 
-/* --- Dark Theme Specific Tweaks --- */
-body.dark-theme .search-box-elevated input {
-    background: var(--bg-surface);
-    border-color: var(--border-color);
-    color: var(--text-main);
-}
-
-body.dark-theme .filter-controls-container {
-    background: var(--bg-surface);
-    border-color: var(--border-color);
-}
-
-body.dark-theme .filter-pill {
-    background: var(--bg-subtle);
-    color: var(--text-muted);
-}
-
-body.dark-theme .filter-pill.active {
-    background: var(--primary-color);
-    color: #ffffff;
-}
-
-body.dark-theme .simulator-card {
-    background: var(--bg-surface);
-    border-color: var(--border-color);
-}
-
-body.dark-theme .simulator-card:hover {
-    border-color: var(--primary-color);
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4);
-}
-
-body.dark-theme .card-header,
-body.dark-theme .card-body {
-    background: var(--bg-surface);
-}
-
-body.dark-theme .source-phet {
-    background: rgba(14, 165, 233, 0.2);
-    color: #38bdf8;
-    border-color: rgba(56, 189, 248, 0.3);
-}
-
-body.dark-theme .source-geogebra {
-    background: rgba(16, 185, 129, 0.2);
-    color: #34d399;
-    border-color: rgba(52, 211, 153, 0.3);
-}
-
-body.dark-theme .source-concord {
-    background: rgba(245, 158, 11, 0.2);
-    color: #fbbf24;
-    border-color: rgba(251, 191, 36, 0.3);
-}
-
-body.dark-theme .source-custom {
-    background: rgba(139, 92, 246, 0.2);
-    color: #a78bfa;
-    border-color: rgba(167, 139, 250, 0.3);
-}
-
-/* --- Media Queries / Responsive Breakpoints --- */
-@media (max-width: 1100px) {
-    .simulator-card {
-        flex: 1 1 calc(50% - 24px);
+@media (max-width: 1080px) {
+    .simulators-flex-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 768px) {
-    .simulators-hero h1 {
-        font-size: 1.85rem;
-    }
-
-    .hero-subtext {
-        font-size: 0.95rem;
-    }
-
-    .filter-controls-container {
-        padding: 1rem;
-    }
-
+@media (max-width: 720px) {
     .filter-group {
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.5rem;
-    }
-
-    .filter-label {
-        min-width: unset;
     }
 
     .simulators-flex-grid {
-        margin: 0;
-        gap: 20px;
-    }
-
-    .simulator-card {
-        flex: 1 1 100%;
-        min-width: 100%;
-    }
-
-    .sim-container {
-        height: 240px;
+        grid-template-columns: 1fr;
     }
 }

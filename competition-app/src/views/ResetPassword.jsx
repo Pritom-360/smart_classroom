@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../utils/supabase';
-import { verifyOtpSafe, resendOtpSafe, parseSupabaseError } from '../utils/supabaseErrorHelper';
+import { verifyOtpSafe, resendOtpSafe } from '../utils/supabaseErrorHelper';
+import { generateOtpCode, sendOtpEmail, verifyOtpCode } from '../utils/otpService';
 import { useNavigate, Link } from 'react-router-dom';
-import { Lock, CheckCircle2, AlertCircle, Key, Mail, ShieldCheck, RotateCcw, ArrowRight, ArrowLeft, Timer } from 'lucide-react';
+import { Lock, CheckCircle2, AlertCircle, Key, Mail, RotateCcw, ArrowRight, ArrowLeft, Timer } from 'lucide-react';
 import useDocumentMetadata from '../hooks/useDocumentMetadata';
 import { getResendStatus, recordResendAttempt, RESEND_COOLDOWN_SECONDS, MAX_DAILY_RESENDS } from '../utils/otpRateLimiter';
 
-const CODE_VALIDITY_DURATION_SEC = 600; // 10 minutes code validity
+const CODE_VALIDITY_DURATION_SEC = 600;
 
 export default function ResetPassword() {
   useDocumentMetadata({
@@ -17,9 +18,7 @@ export default function ResetPassword() {
 
   const navigate = useNavigate();
 
-  // Step 1: 'request' (email) | Step 2: 'verify_and_set' (6-digit code + new password)
   const [step, setStep] = useState('request');
-
   const [email, setEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [password, setPassword] = useState('');
@@ -29,10 +28,7 @@ export default function ResetPassword() {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Live Code Expiration Timer (10 Minutes)
   const [expiresIn, setExpiresIn] = useState(CODE_VALIDITY_DURATION_SEC);
-
-  // Rate Limiting Cooldown State
   const [cooldown, setCooldown] = useState(0);
   const [resendStatus, setResendStatus] = useState(() => getResendStatus(email, 'recovery'));
 
@@ -52,7 +48,6 @@ export default function ResetPassword() {
     return () => clearInterval(timer);
   }, [cooldown]);
 
-  // Code Expiration countdown timer (10 mins)
   useEffect(() => {
     let timer;
     if (step === 'verify_and_set' && expiresIn > 0) {
@@ -69,14 +64,12 @@ export default function ResetPassword() {
     return () => clearInterval(timer);
   }, [step, expiresIn]);
 
-  // Format seconds to MM:SS string
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Step 1: Send 6-Digit Code
   const handleRequestCode = async (e) => {
     e.preventDefault();
     setError('');
@@ -85,22 +78,19 @@ export default function ResetPassword() {
 
     try {
       const safeEmail = email.trim().toLowerCase();
-
-      // 1. Generate real 6-digit OTP and send via EmailJS
       const code = generateOtpCode();
       await sendOtpEmail(safeEmail, '', code, 'recovery');
 
-      // 2. Also trigger Supabase recovery as backup
       try {
         await resendOtpSafe(supabase, safeEmail, 'recovery');
       } catch (e) {
-        // ignore
+        // ignore backup
       }
 
       setStep('verify_and_set');
       setExpiresIn(CODE_VALIDITY_DURATION_SEC);
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      setSuccess(`আপনার ইমেইলে একটি ৬-সংখ্যার রিকভারি কোড পাঠানো হয়েছে! (6-digit recovery code sent to ${safeEmail})`);
+      setSuccess(`আপনার ইমেইলে একটি ৬-সংখ্যার রিকভারি কোড পাঠানো হয়েছে (sent to ${safeEmail})`);
     } catch (err) {
       setError(err.message || 'Failed to send recovery code.');
     } finally {
@@ -108,7 +98,6 @@ export default function ResetPassword() {
     }
   };
 
-  // Step 2: Verify 6-Digit Code & Set New Password
   const handleVerifyAndSet = async (e) => {
     e.preventDefault();
     setError('');
@@ -116,12 +105,12 @@ export default function ResetPassword() {
 
     const cleanToken = otpCode.replace(/\s+/g, '').trim();
     if (!cleanToken || cleanToken.length < 6) {
-      setError('Please enter the full 6-digit reset code.');
+      setError('Enter the full 6-digit reset code.');
       return;
     }
 
     if (expiresIn === 0) {
-      setError('⚠️ This 6-digit code has expired (10 minutes limit). Please click "Resend Code" below to receive a fresh code.');
+      setError('This 6-digit code has expired (10-minute limit). Request a fresh code below.');
       return;
     }
 
@@ -138,8 +127,6 @@ export default function ResetPassword() {
     setLoading(true);
     try {
       const safeEmail = email.trim().toLowerCase();
-
-      // 1. Check custom 6-digit recovery OTP
       const customCheck = verifyOtpCode(safeEmail, cleanToken, 'recovery');
 
       if (customCheck.success) {
@@ -149,27 +136,25 @@ export default function ResetPassword() {
           // ignore
         }
 
-        setSuccess('🎉 পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে! লগইন পেজে নিয়ে যাওয়া হচ্ছে...');
+        setSuccess('পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে। লগইন পেজে নিয়ে যাওয়া হচ্ছে...');
         setTimeout(() => {
           navigate('/login');
         }, 1500);
         return;
       }
 
-      // 2. Backup: Supabase verifyOtpSafe for recovery
-      const { data, error: verifyErr } = await verifyOtpSafe(supabase, safeEmail, cleanToken, 'recovery');
+      const { error: verifyErr } = await verifyOtpSafe(supabase, safeEmail, cleanToken, 'recovery');
 
       if (!verifyErr) {
         await supabase.auth.updateUser({ password: password });
-        setSuccess('🎉 Your password has been reset successfully! Redirecting to login...');
+        setSuccess('Password reset completed. Redirecting to sign in...');
         setTimeout(() => {
           navigate('/login');
         }, 1500);
         return;
       }
 
-      setError(customCheck.message || '❌ ভুল ওটিপি কোড। আপনার ইমেইলে পাওয়া ৬ সংখ্যার কোডটি দিন।');
-
+      setError(customCheck.message || 'ভুল ওটিপি কোড। আপনার ইমেইলে পাওয়া ৬ সংখ্যার কোডটি দিন।');
     } catch (err) {
       setError(err.message || 'Failed to reset password.');
     } finally {
@@ -177,14 +162,13 @@ export default function ResetPassword() {
     }
   };
 
-  // Resend Helper
   const handleResend = async () => {
     if (cooldown > 0) return;
     const safeEmail = email.trim().toLowerCase();
     const status = getResendStatus(safeEmail, 'recovery');
 
     if (status.isMaxed) {
-      setError('⚠️ You have reached the maximum limit of 3 resends for today. Please check your Spam folder or try again tomorrow.');
+      setError('Daily limit of 3 resends reached. Check your Spam folder or try again tomorrow.');
       return;
     }
 
@@ -193,11 +177,9 @@ export default function ResetPassword() {
     setLoading(true);
 
     try {
-      // 1. Generate fresh 6-digit OTP and send via EmailJS
       const code = generateOtpCode();
       await sendOtpEmail(safeEmail, '', code, 'recovery');
 
-      // 2. Also trigger Supabase recovery as backup
       try {
         await resendOtpSafe(supabase, safeEmail, 'recovery');
       } catch (e) {
@@ -210,7 +192,7 @@ export default function ResetPassword() {
       setCooldown(RESEND_COOLDOWN_SECONDS);
       setExpiresIn(CODE_VALIDITY_DURATION_SEC);
 
-      setSuccess(`একটি নতুন ৬ সংখ্যার রিকভারি কোড পাঠানো হয়েছে! (${updatedStatus.remaining} attempts left today)`);
+      setSuccess(`একটি নতুন ৬ সংখ্যার রিকভারি কোড পাঠানো হয়েছে (${updatedStatus.remaining} attempts left today)`);
     } catch (err) {
       setError(err.message || 'Failed to resend code.');
     } finally {
@@ -223,57 +205,47 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-3xl p-6 sm:p-8 space-y-6 transition-colors duration-300">
-        
-        <div className="text-center space-y-2">
-          <div className="w-14 h-14 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center mx-auto shadow-sm">
-            <Key className="w-7 h-7" />
+      <div className="w-full max-w-md bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[16px] p-6 sm:p-8 space-y-5">
+
+        <div className="space-y-2">
+          <div className="w-10 h-10 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-[8px] flex items-center justify-center">
+            <Key className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Reset Password
+          <h2 className="font-display text-[26px] text-[#1F1B16] dark:text-[#EDEDED] leading-tight">
+            Reset password
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+          <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6]">
             {step === 'request'
-              ? 'Enter your email to receive a 6-digit reset code'
-              : `Enter the code sent to ${email} & set new password`}
+              ? 'Enter your email to receive a 6-digit recovery code'
+              : `Enter the code sent to ${email} and set a new password`}
           </p>
         </div>
 
-        {/* Live Expiration Countdown Badge in Step 2 */}
         {step === 'verify_and_set' && (
-          <div className="flex items-center justify-center">
-            <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black border transition-all ${
+          <div className="flex items-center">
+            <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-[6px] font-mono text-[12px] border tabular ${
               isExpired
-                ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border-red-200 dark:border-red-900'
+                ? 'bg-[#DC2626]/10 text-[#DC2626] dark:text-[#E5484D] border-[#DC2626]/25'
                 : isLowTime
-                ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800 animate-pulse'
-                : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800'
+                ? 'bg-[#B45309]/10 text-[#B45309] dark:text-[#D97706] border-[#B45309]/25'
+                : 'bg-[#1E40AF]/10 text-[#1E40AF] dark:text-[#60A5FA] border-[#1E40AF]/20'
             }`}>
-              <Timer className="w-4 h-4" />
-              <span>
-                {isExpired ? 'Code Expired (00:00)' : `Code Valid for: ${formatTime(expiresIn)} min`}
-              </span>
+              <Timer className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>{isExpired ? 'Expired (00:00)' : `Valid for ${formatTime(expiresIn)}`}</span>
             </div>
           </div>
         )}
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-2xl p-4 flex items-start gap-3 text-red-700 dark:text-red-400 text-xs font-bold animate-in fade-in">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <p>{error}</p>
-              {(error.includes('expired') || error.includes('invalid')) && (
-                <p className="text-[11px] font-medium text-red-600/90 dark:text-red-400/90">
-                  💡 If you requested multiple codes, only the <strong>latest code</strong> from your newest email is valid.
-                </p>
-              )}
-            </div>
+          <div className="bg-[#DC2626]/10 dark:bg-[#E5484D]/15 border border-[#DC2626]/25 rounded-[8px] p-3.5 flex items-start gap-2.5 text-[#DC2626] dark:text-[#E5484D] text-[13px]">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+            <span>{error}</span>
           </div>
         )}
 
         {success && (
-          <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl p-4 flex items-start gap-3 text-emerald-700 dark:text-emerald-400 text-xs font-bold animate-in fade-in">
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+          <div className="bg-[#16A34A]/10 dark:bg-[#4CC38A]/15 border border-[#16A34A]/25 rounded-[8px] p-3.5 flex items-start gap-2.5 text-[#16A34A] dark:text-[#4CC38A] text-[13px]">
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
             <span>{success}</span>
           </div>
         )}
@@ -281,15 +253,15 @@ export default function ResetPassword() {
         {step === 'request' ? (
           <form onSubmit={handleRequestCode} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5" /> Account Email Address
+              <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5" strokeWidth={1.5} /> Account email
               </label>
               <input
                 required
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white font-medium"
+                className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
                 placeholder="you@example.com"
                 autoFocus
               />
@@ -298,20 +270,20 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-2xl shadow-lg shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-60 cursor-pointer"
+              className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] font-medium rounded-[8px] transition-colors flex items-center justify-center gap-2 text-[14px] disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
               ) : (
-                <>Send 6-Digit Recovery Code <ArrowRight className="w-4 h-4" /></>
+                <>Send 6-digit recovery code <ArrowRight className="w-4 h-4" strokeWidth={1.5} /></>
               )}
             </button>
           </form>
         ) : (
           <form onSubmit={handleVerifyAndSet} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Recovery Code (OTP)
+              <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] block">
+                Recovery code
               </label>
               <input
                 required
@@ -320,57 +292,56 @@ export default function ResetPassword() {
                 maxLength={10}
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9a-zA-Z]/g, '').trim())}
-                placeholder="e.g. 62524107"
-                className="w-full bg-slate-50 dark:bg-slate-950 border-2 border-indigo-200 dark:border-indigo-900/60 focus:border-indigo-600 rounded-xl px-4 py-2.5 text-center text-lg font-black tracking-[0.2em] outline-none dark:text-white"
+                placeholder="123456"
+                className="w-full h-11 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/15 dark:border-[#EDEDED]/15 focus:border-[#1E40AF] dark:focus:border-[#60A5FA] rounded-[8px] px-4 text-center font-mono text-[18px] tracking-[0.2em] outline-none text-[#1F1B16] dark:text-[#EDEDED] tabular"
                 autoFocus
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5" /> New Password
+              <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" strokeWidth={1.5} /> New password
               </label>
               <input
                 required
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
-                placeholder="•••••••• (min 6 characters)"
+                className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+                placeholder="Minimum 6 characters"
                 minLength={6}
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5" /> Confirm New Password
+              <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" strokeWidth={1.5} /> Confirm new password
               </label>
               <input
                 required
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
-                placeholder="••••••••"
+                className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+                placeholder="Re-enter password"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading || otpCode.length < 6 || isExpired}
-              className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-2xl shadow-lg shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-60 cursor-pointer mt-2"
+              className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] font-medium rounded-[8px] transition-colors flex items-center justify-center gap-2 text-[14px] disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
               ) : (
-                <>Set New Password & Log In <ArrowRight className="w-4 h-4" /></>
+                <>Set new password <ArrowRight className="w-4 h-4" strokeWidth={1.5} /></>
               )}
             </button>
 
-            {/* Resend Section */}
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
-                <span>Resends today: <strong className="text-slate-800 dark:text-slate-200">{resendStatus.count}/{MAX_DAILY_RESENDS}</strong></span>
+            <div className="pt-3 border-t border-[#1F1B16]/10 dark:border-[#EDEDED]/10 space-y-2.5">
+              <div className="flex items-center justify-between font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
+                <span>Resends today: {resendStatus.count}/{MAX_DAILY_RESENDS}</span>
                 <span>{resendStatus.remaining} remaining</span>
               </div>
 
@@ -378,28 +349,17 @@ export default function ResetPassword() {
                 type="button"
                 disabled={cooldown > 0 || resendStatus.isMaxed || loading}
                 onClick={handleResend}
-                className={`w-full py-2.5 px-4 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  isExpired
-                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-700 shadow-md shadow-indigo-600/20'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300'
-                } disabled:opacity-50 disabled:cursor-not-allowed`}
+                className="w-full h-9 px-4 rounded-[8px] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 bg-[#F7F4EE] hover:bg-[#EFE9DF] dark:bg-[#232325] dark:hover:bg-[#2C2C30] text-[13px] font-medium text-[#1F1B16] dark:text-[#EDEDED] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                {resendStatus.isMaxed ? (
-                  'Daily Limit Reached (3/3)'
-                ) : cooldown > 0 ? (
-                  `Resend Code in ${cooldown}s...`
-                ) : isExpired ? (
-                  '🔄 Request Fresh 6-Digit Code'
-                ) : (
-                  `Resend Code (${resendStatus.remaining} left today)`
-                )}
+                <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
+                {resendStatus.isMaxed
+                  ? 'Daily limit reached (3/3)'
+                  : cooldown > 0
+                  ? `Resend code in ${cooldown}s`
+                  : isExpired
+                  ? 'Request fresh 6-digit code'
+                  : `Resend code (${resendStatus.remaining} left today)`}
               </button>
-            </div>
-
-            {/* Spam Reminder */}
-            <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-2xl p-3.5 text-xs text-amber-900 dark:text-amber-300 leading-relaxed">
-              🔍 <strong>Check Spam Folder:</strong> Recovery emails may land in Spam/Junk. Max 3 resend attempts allowed per day.
             </div>
 
             <button
@@ -410,16 +370,16 @@ export default function ResetPassword() {
                 setError('');
                 setSuccess('');
               }}
-              className="w-full text-center text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center justify-center gap-1 cursor-pointer"
+              className="w-full text-center text-[13px] font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline inline-flex items-center justify-center gap-1 cursor-pointer"
             >
-              <ArrowLeft className="w-3 h-3" /> Change email address
+              <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Change email address
             </button>
           </form>
         )}
 
-        <div className="text-center pt-2">
-          <Link to="/login" className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1">
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
+        <div className="text-center pt-1">
+          <Link to="/login" className="text-[13px] font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline inline-flex items-center gap-1">
+            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Back to sign in
           </Link>
         </div>
       </div>

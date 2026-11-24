@@ -6,25 +6,20 @@ import {
   Award,
   Medal,
   ArrowLeft,
-  Check,
-  Trash2,
   Search,
   Filter,
   Users,
+  User,
   FileText,
   ExternalLink,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
   CheckCircle2,
   Clock,
   AlertCircle,
   X,
   RotateCcw,
-  SlidersHorizontal,
-  Eye,
-  UserCheck,
-  ShieldAlert
+  Eye
 } from 'lucide-react';
 
 export default function AdminResults() {
@@ -38,8 +33,8 @@ export default function AdminResults() {
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all'); // all, submitted, ranked, unranked, pending
-  const [sortBy, setSortBy] = useState('default'); // default, placement, name_asc, newest, oldest
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('default');
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -52,7 +47,6 @@ export default function AdminResults() {
     async function fetchData() {
       try {
         setLoading(true);
-        // Competition details
         const { data: compData, error: compErr } = await supabase
           .from('competitions')
           .select('*')
@@ -62,7 +56,6 @@ export default function AdminResults() {
         if (compErr) throw compErr;
         setComp(compData);
 
-        // Fetch submissions/registrations
         const { data: regsData, error: regsErr } = await supabase
           .from('registrations')
           .select(`
@@ -77,7 +70,6 @@ export default function AdminResults() {
 
         if (regsErr) throw regsErr;
         setRegs(regsData || []);
-
       } catch (err) {
         console.error('Error fetching data:', err.message);
         setError('Could not load participants list.');
@@ -114,7 +106,6 @@ export default function AdminResults() {
       const rankObj = getRanks.find(r => r.placement === targetPlacement);
       const statusMap = targetPlacement === 1 ? 'winner' : 'runner_up';
 
-      // Clean up previous registration with same placement in this competition in database
       const { error: resetErr } = await supabase
         .from('registrations')
         .update({
@@ -126,7 +117,6 @@ export default function AdminResults() {
 
       if (resetErr) throw resetErr;
 
-      // Update targeted registration
       const { error: updateErr } = await supabase
         .from('registrations')
         .update({
@@ -137,20 +127,17 @@ export default function AdminResults() {
 
       if (updateErr) throw updateErr;
 
-      // Update local state
       setRegs(prev => prev.map(r => {
         if (r.id === regId) {
           return { ...r, status: statusMap, placement: targetPlacement };
         }
-        // If another reg had the same placement, reset it
         if (r.placement === targetPlacement && r.id !== regId) {
           return { ...r, status: 'submitted', placement: null };
         }
         return r;
       }));
 
-      showToast(`Assigned ${rankObj?.title || `Rank #${targetPlacement}`} successfully!`);
-
+      showToast(`Assigned ${rankObj?.title || `Rank #${targetPlacement}`}`);
     } catch (err) {
       showToast(err.message || 'Failed to update result.', 'error');
     } finally {
@@ -171,7 +158,7 @@ export default function AdminResults() {
 
       if (error) throw error;
       setRegs(prev => prev.map(r => r.id === regId ? { ...r, status: 'submitted', placement: null } : r));
-      showToast('Rank removed successfully.');
+      showToast('Rank removed.');
     } catch (err) {
       showToast(err.message || 'Failed to reset result.', 'error');
     } finally {
@@ -179,23 +166,19 @@ export default function AdminResults() {
     }
   };
 
-  // Metrics calculations
   const totalCount = regs.length;
   const submittedCount = regs.filter(r => Boolean(r.submission_url)).length;
   const rankedCount = regs.filter(r => r.placement != null).length;
   const unrankedCount = totalCount - rankedCount;
   const pendingCount = totalCount - submittedCount;
 
-  // Filtered and Sorted Registrations
   const filteredRegs = useMemo(() => {
     return regs.filter(reg => {
-      // Status filter
       if (statusFilter === 'submitted' && !reg.submission_url) return false;
       if (statusFilter === 'ranked' && reg.placement == null) return false;
       if (statusFilter === 'unranked' && reg.placement != null) return false;
       if (statusFilter === 'pending' && Boolean(reg.submission_url)) return false;
 
-      // Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const teamName = (reg.team_name || '').toLowerCase();
@@ -228,7 +211,6 @@ export default function AdminResults() {
       if (sortBy === 'oldest') {
         return new Date(a.created_at || 0) - new Date(b.created_at || 0);
       }
-      // Default: Ranked first, then by placement, then newest
       if (a.placement != null && b.placement != null) return a.placement - b.placement;
       if (a.placement != null) return -1;
       if (b.placement != null) return 1;
@@ -236,7 +218,6 @@ export default function AdminResults() {
     });
   }, [regs, statusFilter, searchQuery, sortBy, comp]);
 
-  // Pagination calculation
   const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(filteredRegs.length / (typeof pageSize === 'number' ? pageSize : 10)));
   const paginatedRegs = useMemo(() => {
     if (pageSize === 'all') return filteredRegs;
@@ -254,196 +235,204 @@ export default function AdminResults() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
-        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-xs font-semibold text-slate-400">Loading challenge entries...</p>
+        <div className="w-8 h-8 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs font-medium text-[#7B7266] dark:text-[#85858B]">Loading challenge entries...</p>
       </div>
     );
   }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      
       {/* Toast Notification */}
       {toastMessage && (
-        <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-sm font-bold animate-in fade-in slide-in-from-bottom-4 duration-200 ${
+        <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-2.5 rounded-lg shadow-lg border text-xs font-medium ${
           toastMessage.type === 'error'
-            ? 'bg-red-500 text-white border-red-600 shadow-red-500/20'
-            : 'bg-emerald-600 text-white border-emerald-700 shadow-emerald-600/20'
+            ? 'bg-red-600 text-white border-red-700'
+            : 'bg-[#1F1B16] text-[#FDFBF7] dark:bg-[#EDEDED] dark:text-[#141415] border-transparent'
         }`}>
-          {toastMessage.type === 'error' ? <AlertCircle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
+          {toastMessage.type === 'error'
+            ? <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+            : <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400 dark:text-emerald-600" strokeWidth={1.5} />}
           <span>{toastMessage.msg}</span>
         </div>
       )}
 
       {/* Header & Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1F1B16]/12 dark:border-white/10 pb-6">
         <div className="space-y-1.5">
           <Link
             to="/admin"
-            className="inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline mb-1"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline mb-1"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Admin Console
+            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Back to console
           </Link>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Declare Challenge Results
+            <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1F1B16] dark:text-[#EDEDED] tracking-tight">
+              Declare challenge results
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
-              {comp?.type === 'team' ? '👥 Team Challenge' : '👤 Solo Challenge'}
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium bg-[#EFE9DF] dark:bg-[#232325] text-[#1F1B16] dark:text-[#EDEDED]">
+              {comp?.type === 'team' ? <Users className="w-3.5 h-3.5" strokeWidth={1.5} /> : <User className="w-3.5 h-3.5" strokeWidth={1.5} />}
+              {comp?.type === 'team' ? 'Team challenge' : 'Solo challenge'}
             </span>
-            <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
+            <span className={`px-2.5 py-0.5 rounded-md text-xs font-medium capitalize ${
               comp?.status === 'completed'
-                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
-                : 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
+                ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400'
+                : 'bg-amber-50 dark:bg-amber-950/30 text-[#B45309] dark:text-[#FBBF24]'
             }`}>
-              ● {comp?.status || 'Active'}
+              {comp?.status || 'active'}
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
-            Review submitted project PDF files, dynamic registration responses, and assign final standings for <strong className="text-slate-800 dark:text-slate-200">{comp?.title}</strong>.
+          <p className="text-xs sm:text-sm text-[#5E554A] dark:text-[#A1A1A6]">
+            Review submitted project PDF files and assign final standings for <strong className="text-[#1F1B16] dark:text-[#EDEDED] font-semibold">{comp?.title}</strong>.
           </p>
         </div>
 
         <Link
           to={`/${id}`}
           target="_blank"
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 shadow-sm transition-all shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/15 dark:border-white/12 hover:border-[#1E40AF] dark:hover:border-[#60A5FA] rounded-lg text-xs font-medium text-[#1F1B16] dark:text-[#EDEDED] transition-colors shrink-0"
         >
-          <ExternalLink className="w-3.5 h-3.5 text-indigo-600" /> Public Challenge Page
+          <ExternalLink className="w-3.5 h-3.5 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
+          <span>Public challenge page</span>
         </Link>
       </div>
 
+      {error && (
+        <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-400 rounded-lg p-3.5 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Overview Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-bold uppercase tracking-wider">Total Enrolled</span>
-            <Users className="w-4 h-4 text-indigo-500" />
+        <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl p-4 sm:p-5 space-y-1.5">
+          <div className="flex items-center justify-between text-[#7B7266] dark:text-[#85858B]">
+            <span className="text-xs font-medium">Total enrolled</span>
+            <Users className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
           </div>
-          <p className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">{totalCount}</p>
-          <p className="text-[11px] text-slate-400 font-medium">Registered participants & teams</p>
+          <p className="text-2xl sm:text-3xl font-semibold tabular text-[#1F1B16] dark:text-[#EDEDED]">{totalCount}</p>
+          <p className="text-xs text-[#7B7266] dark:text-[#85858B]">Participants & teams</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-bold uppercase tracking-wider">Reports Submitted</span>
-            <FileText className="w-4 h-4 text-emerald-500" />
+        <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl p-4 sm:p-5 space-y-1.5">
+          <div className="flex items-center justify-between text-[#7B7266] dark:text-[#85858B]">
+            <span className="text-xs font-medium">Reports submitted</span>
+            <FileText className="w-4 h-4 text-emerald-700 dark:text-emerald-400" strokeWidth={1.5} />
           </div>
-          <p className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
-            {submittedCount} <span className="text-xs text-slate-400 font-normal">({totalCount > 0 ? Math.round((submittedCount / totalCount) * 100) : 0}%)</span>
+          <p className="text-2xl sm:text-3xl font-semibold tabular text-emerald-700 dark:text-emerald-400">
+            {submittedCount}{' '}
+            <span className="text-xs text-[#7B7266] dark:text-[#85858B] font-mono">
+              ({totalCount > 0 ? Math.round((submittedCount / totalCount) * 100) : 0}%)
+            </span>
           </p>
-          <p className="text-[11px] text-slate-400 font-medium">{pendingCount} pending submission</p>
+          <p className="text-xs text-[#7B7266] dark:text-[#85858B] tabular">{pendingCount} pending submission</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-bold uppercase tracking-wider">Ranks Assigned</span>
-            <Trophy className="w-4 h-4 text-amber-500" />
+        <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl p-4 sm:p-5 space-y-1.5">
+          <div className="flex items-center justify-between text-[#7B7266] dark:text-[#85858B]">
+            <span className="text-xs font-medium">Ranks assigned</span>
+            <Trophy className="w-4 h-4 text-[#B45309] dark:text-[#D97706]" strokeWidth={1.5} />
           </div>
-          <p className="text-2xl sm:text-3xl font-black text-amber-500">
-            {rankedCount} <span className="text-xs text-slate-400 font-normal">/ {getRanks.length} Ranks</span>
+          <p className="text-2xl sm:text-3xl font-semibold tabular text-[#B45309] dark:text-[#FBBF24]">
+            {rankedCount} <span className="text-xs text-[#7B7266] dark:text-[#85858B] font-mono">/ {getRanks.length}</span>
           </p>
-          <p className="text-[11px] text-slate-400 font-medium">
-            {getRanks.length - rankedCount > 0 ? `${getRanks.length - rankedCount} ranks remaining` : 'All ranks declared!'}
+          <p className="text-xs text-[#7B7266] dark:text-[#85858B] tabular">
+            {getRanks.length - rankedCount > 0 ? `${getRanks.length - rankedCount} ranks remaining` : 'All ranks assigned'}
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-bold uppercase tracking-wider">Unranked Pool</span>
-            <Medal className="w-4 h-4 text-purple-500" />
+        <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl p-4 sm:p-5 space-y-1.5">
+          <div className="flex items-center justify-between text-[#7B7266] dark:text-[#85858B]">
+            <span className="text-xs font-medium">Unranked pool</span>
+            <Medal className="w-4 h-4 text-[#5E554A] dark:text-[#A1A1A6]" strokeWidth={1.5} />
           </div>
-          <p className="text-2xl sm:text-3xl font-black text-slate-700 dark:text-slate-300">{unrankedCount}</p>
-          <p className="text-[11px] text-slate-400 font-medium">Available to be awarded</p>
+          <p className="text-2xl sm:text-3xl font-semibold tabular text-[#1F1B16] dark:text-[#EDEDED]">{unrankedCount}</p>
+          <p className="text-xs text-[#7B7266] dark:text-[#85858B]">Eligible for placement</p>
         </div>
       </div>
 
       {/* Main Split Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        {/* Left Sticky Sidebar: Ranking Structure & Current Winners */}
+        {/* Left Sticky Sidebar */}
         <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3.5">
+          <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl p-5 sm:p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#1F1B16]/10 dark:border-white/10 pb-3.5">
               <div className="flex items-center gap-2">
-                <Trophy className="w-5 h-5 text-amber-500" />
-                <h2 className="font-extrabold text-base text-slate-900 dark:text-white">Rankings Standings</h2>
+                <Trophy className="w-4 h-4 text-[#B45309] dark:text-[#D97706]" strokeWidth={1.5} />
+                <h2 className="font-semibold text-sm text-[#1F1B16] dark:text-[#EDEDED]">Rankings standings</h2>
               </div>
-              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="font-mono text-xs font-medium px-2 py-0.5 rounded bg-[#EFE9DF] dark:bg-[#232325] text-[#5E554A] dark:text-[#A1A1A6] tabular">
                 {rankedCount}/{getRanks.length}
               </span>
             </div>
 
-            {/* Rank Progress Bar */}
-            <div className="space-y-1">
-              <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+            <div className="space-y-1.5">
+              <div className="w-full bg-[#EFE9DF] dark:bg-[#232325] rounded-full h-1.5 overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-amber-500 to-indigo-600 h-2 rounded-full transition-all duration-500"
+                  className="bg-[#1E40AF] dark:bg-[#60A5FA] h-full transition-all duration-500"
                   style={{ width: `${getRanks.length > 0 ? (rankedCount / getRanks.length) * 100 : 0}%` }}
                 />
               </div>
-              <p className="text-[10px] text-slate-400 text-right font-medium">
+              <p className="text-[11px] font-mono text-[#7B7266] dark:text-[#85858B] text-right tabular">
                 {Math.round(getRanks.length > 0 ? (rankedCount / getRanks.length) * 100 : 0)}% completed
               </p>
             </div>
 
-            {/* Scrollable Rank Slot List */}
-            <div className="space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
+            <div className="space-y-2.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar">
               {getRanks.map((rank) => {
                 const winner = regs.find(r => r.placement === rank.placement);
                 const isChampion = rank.placement === 1;
-                const isRunnerUp = rank.placement === 2 || rank.placement === 3;
 
                 return (
                   <div
                     key={rank.placement}
-                    className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                    className={`p-3 rounded-lg border transition-colors flex items-center justify-between gap-3 ${
                       winner
                         ? isChampion
-                          ? 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-300 dark:border-amber-700/50 shadow-sm'
-                          : 'bg-indigo-50/40 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-800/50'
-                        : 'bg-slate-50/70 dark:bg-slate-950/30 border-slate-200/80 dark:border-slate-800/60 border-dashed'
+                          ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-300/70 dark:border-amber-800/50'
+                          : 'bg-[#1E40AF]/[0.04] dark:bg-[#60A5FA]/[0.06] border-[#1E40AF]/25 dark:border-[#60A5FA]/25'
+                        : 'bg-[#F7F4EE] dark:bg-[#141415] border-[#1F1B16]/15 dark:border-white/10 border-dashed'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
+                      <div className={`w-7 h-7 rounded-md flex items-center justify-center font-mono font-semibold text-xs shrink-0 tabular ${
                         winner
                           ? isChampion
-                            ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/30'
-                            : isRunnerUp
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-700 text-white'
-                          : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                            ? 'bg-[#B45309] text-white'
+                            : 'bg-[#1E40AF] dark:bg-[#60A5FA] text-white dark:text-[#141415]'
+                          : 'bg-[#EFE9DF] dark:bg-[#232325] text-[#7B7266] dark:text-[#85858B]'
                       }`}>
-                        {rank.placement}
+                        #{rank.placement}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 truncate">
+                          <span className="text-xs font-semibold text-[#1F1B16] dark:text-[#EDEDED] truncate">
                             {rank.title}
                           </span>
-                          <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-200/60 dark:bg-slate-800 text-slate-500">
+                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#EFE9DF] dark:bg-[#232325] text-[#5E554A] dark:text-[#A1A1A6] tabular">
                             +{rank.points} pts
                           </span>
                         </div>
-                        <p className={`text-xs font-bold truncate mt-0.5 ${
-                          winner ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500 italic'
+                        <p className={`text-xs truncate mt-0.5 ${
+                          winner ? 'font-medium text-[#1F1B16] dark:text-[#EDEDED]' : 'text-[#7B7266] dark:text-[#85858B]'
                         }`}>
                           {winner
                             ? (comp?.type === 'team' ? winner.team_name : winner.profiles?.full_name || 'Participant')
-                            : 'Not Declared'}
+                            : 'Not declared'}
                         </p>
                       </div>
                     </div>
 
                     {winner && (
                       <button
+                        type="button"
                         disabled={updatingId === winner.id}
                         onClick={() => resetResult(winner.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors cursor-pointer shrink-0"
+                        className="p-1.5 text-[#7B7266] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors cursor-pointer shrink-0"
                         title="Unassign rank"
                       >
-                        <RotateCcw className="w-3.5 h-3.5" />
+                        <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
                       </button>
                     )}
                   </div>
@@ -451,27 +440,21 @@ export default function AdminResults() {
               })}
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-950/40 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
-              <p className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                💡 Tip for Organizers:
-              </p>
+            <div className="p-3 bg-[#F7F4EE] dark:bg-[#141415] rounded-lg border border-[#1F1B16]/10 dark:border-white/10 text-xs text-[#5E554A] dark:text-[#A1A1A6] space-y-1">
+              <p className="font-semibold text-[#1F1B16] dark:text-[#EDEDED]">Standing updates</p>
               <p>
-                Selecting a rank on any participant card automatically updates the global leaderboard and certificate verification records.
+                Assigning a rank immediately updates the public leaderboard and participant certificate records.
               </p>
             </div>
           </div>
         </aside>
 
-        {/* Right Section: Search, Filters, Participants List & Pagination */}
+        {/* Right Section: Toolbar, Participants List & Pagination */}
         <main className="lg:col-span-8 space-y-6">
-          
-          {/* Search and Filters Toolbar */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
-            
-            {/* Search and Sort Row */}
+          <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#7B7266] dark:text-[#85858B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
                 <input
                   type="text"
                   value={searchQuery}
@@ -479,15 +462,16 @@ export default function AdminResults() {
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  placeholder="Search by participant name, team name, or member..."
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-8 py-2.5 text-xs sm:text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:text-white transition-all"
+                  placeholder="Search participant, team, or member..."
+                  className="w-full bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/15 dark:border-white/12 rounded-lg pl-9 pr-8 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
                 />
                 {searchQuery && (
                   <button
+                    type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7B7266] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4" strokeWidth={1.5} />
                   </button>
                 )}
               </div>
@@ -499,13 +483,13 @@ export default function AdminResults() {
                     setSortBy(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500 dark:text-slate-200 cursor-pointer"
+                  className="bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED] cursor-pointer"
                 >
-                  <option value="default">Sort: Default (Ranked First)</option>
-                  <option value="placement">Sort: Placement (1st &rarr; Last)</option>
-                  <option value="name_asc">Sort: Name (A &rarr; Z)</option>
-                  <option value="newest">Sort: Newest First</option>
-                  <option value="oldest">Sort: Oldest First</option>
+                  <option value="default">Sort: Ranked first</option>
+                  <option value="placement">Sort: Placement</option>
+                  <option value="name_asc">Sort: Name (A-Z)</option>
+                  <option value="newest">Sort: Newest first</option>
+                  <option value="oldest">Sort: Oldest first</option>
                 </select>
 
                 <select
@@ -515,45 +499,45 @@ export default function AdminResults() {
                     setPageSize(val);
                     setCurrentPage(1);
                   }}
-                  className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500 dark:text-slate-200 cursor-pointer"
+                  className="bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED] cursor-pointer"
                 >
                   <option value={10}>10 per page</option>
                   <option value={25}>25 per page</option>
                   <option value={50}>50 per page</option>
-                  <option value="all">Show All</option>
+                  <option value="all">Show all</option>
                 </select>
               </div>
             </div>
 
-            {/* Quick Status Filter Pills */}
-            <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-slate-100 dark:border-slate-800/80">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1">
-                <Filter className="w-3 h-3" /> Filter:
+            <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-[#1F1B16]/10 dark:border-white/10">
+              <span className="text-xs font-medium text-[#7B7266] dark:text-[#85858B] mr-1 flex items-center gap-1">
+                <Filter className="w-3.5 h-3.5" strokeWidth={1.5} /> Filter:
               </span>
               {[
                 { id: 'all', label: 'All', count: totalCount },
-                { id: 'submitted', label: 'Report Submitted', count: submittedCount },
-                { id: 'ranked', label: 'Ranked / Winners', count: rankedCount },
+                { id: 'submitted', label: 'Submitted', count: submittedCount },
+                { id: 'ranked', label: 'Ranked', count: rankedCount },
                 { id: 'unranked', label: 'Unranked', count: unrankedCount },
-                { id: 'pending', label: 'Pending Report', count: pendingCount }
+                { id: 'pending', label: 'Pending report', count: pendingCount }
               ].map(f => (
                 <button
                   key={f.id}
+                  type="button"
                   onClick={() => {
                     setStatusFilter(f.id);
                     setCurrentPage(1);
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
                     statusFilter === f.id
-                      ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
-                      : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
+                      ? 'bg-[#1E40AF] dark:bg-[#EDEDED] text-[#FDFBF7] dark:text-[#141415]'
+                      : 'bg-[#EFE9DF]/70 hover:bg-[#EFE9DF] dark:bg-[#232325] dark:hover:bg-[#2E2E32] text-[#5E554A] dark:text-[#A1A1A6]'
                   }`}
                 >
                   <span>{f.label}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
+                  <span className={`font-mono text-[11px] px-1.5 py-0.5 rounded tabular ${
                     statusFilter === f.id
-                      ? 'bg-white/20 text-white'
-                      : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
+                      ? 'bg-white/20 dark:bg-black/15'
+                      : 'bg-[#FDFBF7] dark:bg-[#19191B] text-[#5E554A] dark:text-[#A1A1A6]'
                   }`}>
                     {f.count}
                   </span>
@@ -562,45 +546,45 @@ export default function AdminResults() {
             </div>
           </div>
 
-          {/* Results Counter Summary */}
-          <div className="flex items-center justify-between px-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-            <span>
+          <div className="flex items-center justify-between px-1 text-xs font-medium text-[#5E554A] dark:text-[#A1A1A6]">
+            <span className="font-mono tabular">
               Showing {filteredRegs.length === 0 ? 0 : (currentPage - 1) * (typeof pageSize === 'number' ? pageSize : filteredRegs.length) + 1} -{' '}
-              {pageSize === 'all' ? filteredRegs.length : Math.min(currentPage * pageSize, filteredRegs.length)} of {filteredRegs.length} matching participants
+              {pageSize === 'all' ? filteredRegs.length : Math.min(currentPage * pageSize, filteredRegs.length)} of {filteredRegs.length} matching entries
             </span>
             {(searchQuery || statusFilter !== 'all') && (
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery('');
                   setStatusFilter('all');
                   setCurrentPage(1);
                 }}
-                className="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-[#1E40AF] dark:text-[#60A5FA] hover:underline flex items-center gap-1 cursor-pointer"
               >
-                <RotateCcw className="w-3 h-3" /> Reset Filters
+                <RotateCcw className="w-3 h-3" strokeWidth={1.5} /> Reset filters
               </button>
             )}
           </div>
 
-          {/* Participant Cards List */}
           {filteredRegs.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center shadow-sm space-y-3">
-              <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
-                <Search className="w-6 h-6" />
+            <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl p-12 text-center space-y-3">
+              <div className="w-11 h-11 rounded-lg bg-[#EFE9DF] dark:bg-[#232325] flex items-center justify-center mx-auto text-[#7B7266] dark:text-[#85858B]">
+                <Search className="w-5 h-5" strokeWidth={1.5} />
               </div>
-              <h3 className="text-base font-extrabold text-slate-800 dark:text-slate-200">No matching participants found</h3>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto font-medium">
-                Try searching with a different term or clearing the active filters.
+              <h3 className="font-display text-lg font-medium text-[#1F1B16] dark:text-[#EDEDED]">No matching participants</h3>
+              <p className="text-xs text-[#5E554A] dark:text-[#A1A1A6] max-w-sm mx-auto">
+                Try another search term or clear active filters.
               </p>
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery('');
                   setStatusFilter('all');
                   setCurrentPage(1);
                 }}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md transition-all inline-block"
+                className="px-4 py-2 bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FDFBF7] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#141415] rounded-lg text-xs font-medium transition-colors cursor-pointer"
               >
-                View All Participants
+                View all participants
               </button>
             </div>
           ) : (
@@ -613,28 +597,27 @@ export default function AdminResults() {
                 return (
                   <div
                     key={reg.id}
-                    className={`bg-white dark:bg-slate-900 border rounded-3xl p-5 sm:p-6 shadow-sm transition-all duration-200 space-y-4 ${
+                    className={`bg-[#FDFBF7] dark:bg-[#19191B] border rounded-xl p-5 sm:p-6 transition-colors space-y-4 ${
                       isRanked
                         ? isChampion
-                          ? 'border-amber-300 dark:border-amber-600/50 ring-1 ring-amber-400/20'
-                          : 'border-indigo-300 dark:border-indigo-600/40 ring-1 ring-indigo-400/20'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                          ? 'border-amber-300 dark:border-amber-700/60'
+                          : 'border-[#1E40AF]/35 dark:border-[#60A5FA]/35'
+                        : 'border-[#1F1B16]/12 dark:border-white/10'
                     }`}
                   >
-                    {/* Top Row: Participant / Team Header + Status Badges */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 pb-3.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1F1B16]/10 dark:border-white/10 pb-3.5">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-black text-sm shrink-0 ${
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-mono font-semibold text-sm shrink-0 tabular ${
                           isRanked
                             ? isChampion
-                              ? 'bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md shadow-amber-500/20'
-                              : 'bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-md shadow-indigo-500/20'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                              ? 'bg-[#B45309] text-white'
+                              : 'bg-[#1E40AF] dark:bg-[#60A5FA] text-white dark:text-[#141415]'
+                            : 'bg-[#EFE9DF] dark:bg-[#232325] text-[#5E554A] dark:text-[#A1A1A6]'
                         }`}>
                           {isRanked ? (
                             `#${reg.placement}`
                           ) : comp?.type === 'team' ? (
-                            <Users className="w-5 h-5" />
+                            <Users className="w-4 h-4" strokeWidth={1.5} />
                           ) : (
                             reg.profiles?.full_name?.charAt(0)?.toUpperCase() || 'P'
                           )}
@@ -642,18 +625,19 @@ export default function AdminResults() {
 
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white truncate">
+                            <h3 className="text-base font-semibold text-[#1F1B16] dark:text-[#EDEDED] truncate">
                               {comp?.type === 'team' ? reg.team_name : reg.profiles?.full_name}
                             </h3>
                             {isRanked && (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
-                                🏆 {assignedRankObj?.title || `Rank #${reg.placement}`} (+{assignedRankObj?.points || 0} pts)
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono text-[11px] font-semibold bg-[#B45309]/15 dark:bg-[#D97706]/20 text-[#92400E] dark:text-[#FBBF24] tabular">
+                                <Trophy className="w-3 h-3" strokeWidth={1.5} />
+                                {assignedRankObj?.title || `Rank #${reg.placement}`} (+{assignedRankObj?.points || 0} pts)
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
+                          <p className="text-xs text-[#5E554A] dark:text-[#A1A1A6] truncate mt-0.5">
                             {comp?.type === 'team' ? (
-                              <>Lead: <strong className="text-slate-700 dark:text-slate-300">{reg.profiles?.full_name}</strong></>
+                              <>Lead: <strong className="text-[#1F1B16] dark:text-[#EDEDED] font-medium">{reg.profiles?.full_name}</strong></>
                             ) : (
                               reg.profiles?.full_name || 'Participant'
                             )}
@@ -661,31 +645,31 @@ export default function AdminResults() {
                         </div>
                       </div>
 
-                      {/* Submission Status Pill */}
                       <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
                         {reg.submission_url ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Report Submitted
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400">
+                            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Report submitted
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
-                            <Clock className="w-3.5 h-3.5" /> No Report Yet
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[#EFE9DF] dark:bg-[#232325] text-[#7B7266] dark:text-[#85858B]">
+                            <Clock className="w-3.5 h-3.5" strokeWidth={1.5} /> No report yet
                           </span>
                         )}
                       </div>
                     </div>
 
-                    {/* Middle Row: Team Members (if team) & Project PDF Link */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       {comp?.type === 'team' && reg.team_members && Array.isArray(reg.team_members) && reg.team_members.length > 0 && (
-                        <div className="space-y-1">
-                          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Team Roster ({reg.team_members.length + 1} members):</span>
-                          <div className="flex flex-wrap gap-1">
-                            <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                              👑 {reg.profiles?.full_name} (Lead)
+                        <div className="space-y-1.5">
+                          <span className="text-xs font-medium text-[#7B7266] dark:text-[#85858B]">
+                            Team roster ({reg.team_members.length + 1} members):
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            <span className="px-2 py-0.5 bg-[#EFE9DF] dark:bg-[#232325] rounded text-xs font-medium text-[#1F1B16] dark:text-[#EDEDED]">
+                              {reg.profiles?.full_name} (Lead)
                             </span>
                             {reg.team_members.map((m, idx) => (
-                              <span key={idx} className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                              <span key={idx} className="px-2 py-0.5 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-white/10 rounded text-xs text-[#5E554A] dark:text-[#A1A1A6]">
                                 {m.name || `Member #${idx + 2}`}
                               </span>
                             ))}
@@ -693,50 +677,48 @@ export default function AdminResults() {
                         </div>
                       )}
 
-                      <div className="flex items-center gap-2 flex-wrap self-center">
+                      <div className="flex items-center gap-3 flex-wrap self-center">
                         {reg.submission_url ? (
                           <a
                             href={reg.submission_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-bold border border-indigo-200 dark:border-indigo-800/60 transition-all shadow-sm"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1E40AF]/10 hover:bg-[#1E40AF]/15 dark:bg-[#60A5FA]/15 dark:hover:bg-[#60A5FA]/20 text-[#1E40AF] dark:text-[#60A5FA] rounded-lg text-xs font-medium transition-colors"
                           >
-                            <FileText className="w-3.5 h-3.5 text-indigo-600" />
-                            <span>View Submitted PDF Report</span>
-                            <ExternalLink className="w-3 h-3 ml-0.5 opacity-70" />
+                            <FileText className="w-3.5 h-3.5" strokeWidth={1.5} />
+                            <span>View submitted PDF</span>
+                            <ExternalLink className="w-3 h-3 opacity-75" strokeWidth={1.5} />
                           </a>
                         ) : (
-                          <span className="text-xs text-slate-400 italic">No report file uploaded.</span>
+                          <span className="text-xs text-[#7B7266] dark:text-[#85858B]">No report file uploaded.</span>
                         )}
 
                         <button
+                          type="button"
                           onClick={() => setActiveInspectReg(reg)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-bold hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[#5E554A] dark:text-[#A1A1A6] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] font-medium hover:underline cursor-pointer"
                         >
-                          <Eye className="w-3.5 h-3.5" /> Inspect Answers
+                          <Eye className="w-3.5 h-3.5" strokeWidth={1.5} /> Inspect answers
                         </button>
                       </div>
                     </div>
 
-                    {/* Bottom Action Bar: Sleek Dropdown & Quick Assign Controls */}
-                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-950/20 p-3 rounded-2xl">
-                      
+                    <div className="pt-3 border-t border-[#1F1B16]/10 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F7F4EE] dark:bg-[#141415] p-3 rounded-lg">
                       <div className="flex items-center gap-2">
-                        <Award className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                        <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300">
-                          {isRanked ? 'Award Action:' : 'Assign Winner Placement:'}
+                        <Award className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA] shrink-0" strokeWidth={1.5} />
+                        <span className="text-xs font-semibold text-[#1F1B16] dark:text-[#EDEDED]">
+                          {isRanked ? 'Standing action:' : 'Assign placement:'}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-2 flex-wrap">
                         {isRanked ? (
                           <>
-                            {/* Dropdown to change rank */}
                             <select
                               disabled={updatingId === reg.id}
                               value={reg.placement}
                               onChange={(e) => declareWinner(reg.id, e.target.value)}
-                              className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-sm"
+                              className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/15 dark:border-white/12 rounded-lg px-3 py-1.5 text-xs font-medium text-[#1F1B16] dark:text-[#EDEDED] outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] cursor-pointer"
                             >
                               {getRanks.map(rank => {
                                 const currentOccupant = regs.find(r => r.placement === rank.placement && r.id !== reg.id);
@@ -749,16 +731,16 @@ export default function AdminResults() {
                             </select>
 
                             <button
+                              type="button"
                               disabled={updatingId === reg.id}
                               onClick={() => resetResult(reg.id)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-950/30 text-red-600 dark:text-red-400 rounded-xl text-xs font-extrabold border border-red-200 dark:border-red-900/40 transition-all cursor-pointer shadow-sm"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-950/30 dark:hover:bg-red-950/50 text-red-700 dark:text-red-400 rounded-lg text-xs font-medium border border-red-200 dark:border-red-900/40 transition-colors cursor-pointer"
                             >
-                              <RotateCcw className="w-3.5 h-3.5" /> Remove Rank
+                              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} /> Remove rank
                             </button>
                           </>
                         ) : (
                           <>
-                            {/* Clean Dropdown Selector for All Available Ranks */}
                             <select
                               disabled={updatingId === reg.id}
                               defaultValue=""
@@ -767,36 +749,36 @@ export default function AdminResults() {
                                   declareWinner(reg.id, e.target.value);
                                 }
                               }}
-                              className="bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800/80 hover:border-indigo-500 rounded-xl px-3.5 py-1.5 text-xs font-extrabold text-indigo-700 dark:text-indigo-300 outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-sm"
+                              className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/15 dark:border-white/12 hover:border-[#1E40AF] dark:hover:border-[#60A5FA] rounded-lg px-3 py-1.5 text-xs font-medium text-[#1E40AF] dark:text-[#60A5FA] outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] cursor-pointer"
                             >
-                              <option value="" disabled>🏆 Select Placement to Award ▼</option>
+                              <option value="" disabled>Select placement to award</option>
                               {getRanks.map(rank => {
                                 const currentOccupant = regs.find(r => r.placement === rank.placement);
                                 return (
                                   <option key={rank.placement} value={rank.placement}>
-                                    #{rank.placement} {rank.title} (+{rank.points} pts) {currentOccupant ? `[⚠️ assigned to: ${comp?.type === 'team' ? currentOccupant.team_name : currentOccupant.profiles?.full_name}]` : '✨ Available'}
+                                    #{rank.placement} {rank.title} (+{rank.points} pts) {currentOccupant ? `[replaces ${comp?.type === 'team' ? currentOccupant.team_name : currentOccupant.profiles?.full_name}]` : '(available)'}
                                   </option>
                                 );
                               })}
                             </select>
 
-                            {/* Quick Top-3 Buttons for Super-Fast 1-Click Awarding */}
-                            <div className="hidden sm:flex items-center gap-1">
+                            <div className="hidden sm:flex items-center gap-1.5">
                               {getRanks.slice(0, 3).map((rank) => {
                                 const isTaken = regs.some(r => r.placement === rank.placement);
                                 return (
                                   <button
                                     key={rank.placement}
+                                    type="button"
                                     disabled={updatingId === reg.id}
                                     onClick={() => declareWinner(reg.id, rank.placement)}
-                                    className={`px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
+                                    className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                                       rank.placement === 1
-                                        ? 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700'
-                                        : 'bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+                                        ? 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 text-[#92400E] dark:text-[#FBBF24] border-amber-300/70 dark:border-amber-800/50'
+                                        : 'bg-[#FDFBF7] hover:bg-[#EFE9DF] dark:bg-[#19191B] dark:hover:bg-[#232325] text-[#1E40AF] dark:text-[#60A5FA] border-[#1F1B16]/15 dark:border-white/12'
                                     }`}
-                                    title={isTaken ? `Assign ${rank.title} (will replace current occupant)` : `Assign ${rank.title}`}
+                                    title={isTaken ? `Assign ${rank.title} (replaces current holder)` : `Assign ${rank.title}`}
                                   >
-                                    {rank.placement === 1 ? '🥇' : rank.placement === 2 ? '🥈' : '🥉'} {rank.title}
+                                    #{rank.placement} {rank.title}
                                   </button>
                                 );
                               })}
@@ -811,20 +793,20 @@ export default function AdminResults() {
             </div>
           )}
 
-          {/* Pagination Controls */}
           {pageSize !== 'all' && totalPages > 1 && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+            <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/12 dark:border-white/10 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <span className="font-mono text-xs text-[#5E554A] dark:text-[#A1A1A6] tabular">
                 Page {currentPage} of {totalPages}
               </span>
 
               <div className="flex items-center gap-1.5">
                 <button
+                  type="button"
                   disabled={currentPage === 1}
                   onClick={() => handlePageChange(currentPage - 1)}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-lg border border-[#1F1B16]/12 dark:border-white/10 bg-[#F7F4EE] hover:bg-[#EFE9DF] dark:bg-[#141415] dark:hover:bg-[#232325] text-xs font-medium text-[#1F1B16] dark:text-[#EDEDED] disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-1 cursor-pointer"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" /> Previous
+                  <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Previous
                 </button>
 
                 {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -832,14 +814,15 @@ export default function AdminResults() {
                   .map((p, idx, arr) => (
                     <React.Fragment key={p}>
                       {idx > 0 && arr[idx - 1] !== p - 1 && (
-                        <span className="text-xs text-slate-400 px-1 font-bold">...</span>
+                        <span className="text-xs text-[#7B7266] px-1">...</span>
                       )}
                       <button
+                        type="button"
                         onClick={() => handlePageChange(p)}
-                        className={`w-8 h-8 rounded-xl text-xs font-extrabold transition-all ${
+                        className={`w-8 h-8 rounded-lg font-mono text-xs font-medium transition-colors cursor-pointer tabular ${
                           currentPage === p
-                            ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
-                            : 'bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
+                            ? 'bg-[#1E40AF] dark:bg-[#EDEDED] text-[#FDFBF7] dark:text-[#141415]'
+                            : 'bg-[#F7F4EE] hover:bg-[#EFE9DF] dark:bg-[#141415] dark:hover:bg-[#232325] text-[#5E554A] dark:text-[#A1A1A6] border border-[#1F1B16]/12 dark:border-white/10'
                         }`}
                       >
                         {p}
@@ -848,11 +831,12 @@ export default function AdminResults() {
                   ))}
 
                 <button
+                  type="button"
                   disabled={currentPage === totalPages}
                   onClick={() => handlePageChange(currentPage + 1)}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-lg border border-[#1F1B16]/12 dark:border-white/10 bg-[#F7F4EE] hover:bg-[#EFE9DF] dark:bg-[#141415] dark:hover:bg-[#232325] text-xs font-medium text-[#1F1B16] dark:text-[#EDEDED] disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-1 cursor-pointer"
                 >
-                  Next <ChevronRight className="w-3.5 h-3.5" />
+                  Next <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </button>
               </div>
             </div>
@@ -863,79 +847,77 @@ export default function AdminResults() {
       {/* Inspect Registration Details Modal */}
       {activeInspectReg && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-            
+          <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/15 dark:border-white/12 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button
+              type="button"
               onClick={() => setActiveInspectReg(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="absolute top-5 right-5 p-2 rounded-lg text-[#7B7266] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] hover:bg-[#EFE9DF] dark:hover:bg-[#232325] transition-colors cursor-pointer"
               aria-label="Close"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.5} />
             </button>
 
             <div className="space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400">
-                Entry Inspection
+              <span className="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-[#EFE9DF] dark:bg-[#232325] text-[#1E40AF] dark:text-[#60A5FA]">
+                Entry inspection
               </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+              <h2 className="font-display text-2xl font-medium text-[#1F1B16] dark:text-[#EDEDED]">
                 {comp?.type === 'team' ? activeInspectReg.team_name : activeInspectReg.profiles?.full_name}
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs font-mono text-[#7B7266] dark:text-[#85858B] tabular">
                 Enrolled on {new Date(activeInspectReg.created_at).toLocaleString()}
               </p>
             </div>
 
-            {/* Profile & Contact Details */}
-            <div className="bg-slate-50 dark:bg-slate-950/40 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 space-y-2 text-xs">
-              <h4 className="font-extrabold uppercase tracking-wider text-slate-500">Leader / Participant Details</h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700 dark:text-slate-300">
+            <div className="bg-[#F7F4EE] dark:bg-[#141415] p-4 rounded-xl border border-[#1F1B16]/10 dark:border-white/10 space-y-1.5 text-xs">
+              <h3 className="font-semibold text-[#5E554A] dark:text-[#A1A1A6]">Leader / participant details</h3>
+              <div className="text-[#1F1B16] dark:text-[#EDEDED]">
                 <p><strong>Name:</strong> {activeInspectReg.profiles?.full_name}</p>
               </div>
             </div>
 
-            {/* Team Members List */}
             {comp?.type === 'team' && activeInspectReg.team_members && Array.isArray(activeInspectReg.team_members) && activeInspectReg.team_members.length > 0 && (
               <div className="space-y-2">
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Team Members</h4>
+                <h3 className="text-xs font-semibold text-[#5E554A] dark:text-[#A1A1A6]">Team members</h3>
                 <div className="space-y-1.5">
                   {activeInspectReg.team_members.map((m, idx) => (
-                    <div key={idx} className="p-2.5 bg-slate-50 dark:bg-slate-950/30 rounded-xl border border-slate-200/50 dark:border-slate-800/50 flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-800 dark:text-slate-200">#{idx + 2}: {m.name || 'Unnamed'}</span>
-                      <span className="text-slate-500">{m.email || 'No email'}</span>
+                    <div key={idx} className="p-2.5 bg-[#F7F4EE] dark:bg-[#141415] rounded-lg border border-[#1F1B16]/10 dark:border-white/10 flex items-center justify-between text-xs">
+                      <span className="font-medium text-[#1F1B16] dark:text-[#EDEDED]">#{idx + 2}: {m.name || 'Unnamed'}</span>
+                      <span className="text-[#7B7266] dark:text-[#85858B]">{m.email || 'No email'}</span>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Dynamic Custom Form Answers */}
             {activeInspectReg.form_data && typeof activeInspectReg.form_data === 'object' && Object.keys(activeInspectReg.form_data).length > 0 && (
               <div className="space-y-2">
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Custom Form Answers</h4>
-                <div className="bg-slate-50 dark:bg-slate-950/40 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 space-y-2 text-xs">
+                <h3 className="text-xs font-semibold text-[#5E554A] dark:text-[#A1A1A6]">Custom form answers</h3>
+                <div className="bg-[#F7F4EE] dark:bg-[#141415] p-4 rounded-xl border border-[#1F1B16]/10 dark:border-white/10 space-y-2 text-xs">
                   {Object.entries(activeInspectReg.form_data).map(([k, v]) => (
-                    <div key={k} className="border-b border-slate-200/40 dark:border-slate-800/40 pb-1.5 last:border-b-0 last:pb-0">
-                      <span className="font-extrabold text-slate-500 capitalize">{k.replace(/_/g, ' ')}: </span>
-                      <span className="font-semibold text-slate-800 dark:text-slate-200 break-words">{String(v)}</span>
+                    <div key={k} className="border-b border-[#1F1B16]/10 dark:border-white/10 pb-1.5 last:border-b-0 last:pb-0">
+                      <span className="font-semibold text-[#5E554A] dark:text-[#A1A1A6] capitalize">{k.replace(/_/g, ' ')}: </span>
+                      <span className="text-[#1F1B16] dark:text-[#EDEDED] break-words">{String(v)}</span>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Submission File */}
             <div className="pt-2">
               {activeInspectReg.submission_url ? (
                 <a
                   href={activeInspectReg.submission_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-600/20 transition-all"
+                  className="w-full py-2.5 bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FDFBF7] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#141415] font-medium rounded-lg text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
                 >
-                  <FileText className="w-4 h-4" /> Open Submitted PDF Document <ExternalLink className="w-3.5 h-3.5" />
+                  <FileText className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Open submitted PDF document</span>
+                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </a>
               ) : (
-                <div className="p-3 bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 rounded-2xl text-xs font-bold text-center border border-amber-200 dark:border-amber-800">
+                <div className="p-3 bg-amber-50 dark:bg-amber-950/20 text-[#92400E] dark:text-[#FBBF24] rounded-lg text-xs font-medium text-center border border-amber-200 dark:border-amber-800">
                   No project PDF submission uploaded yet.
                 </div>
               )}
@@ -943,7 +925,6 @@ export default function AdminResults() {
           </div>
         </div>
       )}
-
     </div>
   );
 }

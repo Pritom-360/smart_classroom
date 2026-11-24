@@ -15,10 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
         element.parentNode.replaceChild(iframe, element);
     };
 
-
-
-
-    // *** ADD THIS NEW FUNCTION ***
     const initializeInstructionModal = () => {
         const modal = document.getElementById('instruction-modal');
         const btn = document.getElementById('instruction-button');
@@ -27,46 +23,36 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!modal || !btn || !span) return;
 
         btn.onclick = function () {
-            modal.style.display = 'flex'; // Use flex to center content
-            setTimeout(() => modal.classList.add('show'), 10); // For transition
+            modal.classList.add('show');
         }
 
         span.onclick = function () {
             modal.classList.remove('show');
-            setTimeout(() => modal.style.display = 'none', 300); // Wait for transition to finish
         }
 
         window.onclick = function (event) {
             if (event.target == modal) {
                 modal.classList.remove('show');
-                setTimeout(() => modal.style.display = 'none', 300);
             }
         }
     };
 
-    initializeInstructionModal(); // Call the new function to set up the modal
+    initializeInstructionModal();
 
-    // Load subjects metadata and the separated materials files in parallel,
-    // then attach materials to their matching course by course code.
-    // Load all data
     Promise.all([
         fetch('data/subjects.json').then(r => r.json()),
         fetch('data/subjects_students.json').then(r => r.json()).catch(() => ({ students: [] })),
         fetch('data/subjects_candidates.json').then(r => r.json()).catch(() => ({ candidates: [] })),
     ])
-        .then(([subjectsData, studentsData, candidatesData]) => {
+        .then(([_subjectsData, studentsData, candidatesData]) => {
 
-            // 1. Prepare Data Sets
             const studentCourses = studentsData.students || [];
             const candidateCourses = candidatesData.candidates || [];
 
-            // 2. Helper to build the renderable structure from the self-contained lists
             const buildStructure = (roleCourses) => {
                 const grouped = {};
 
                 roleCourses.forEach(roleCourse => {
-                    // Use the subject and title directly from the role file
-                    // Fallback to defaults if missing (though they should be there now)
                     const subjectName = roleCourse.subject || 'Other Subjects';
                     const title = roleCourse.title || roleCourse.courseCode;
 
@@ -81,50 +67,32 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 });
 
-                // Convert object to array
                 return Object.values(grouped);
             };
 
-            // 3. Store pre-built structures
             const studentStructure = buildStructure(studentCourses);
             const candidateStructure = buildStructure(candidateCourses);
-
-            // 5. Override renderSubjects to select the correct structure
-            // We modify the global renderSubjects to take the full set but pick based on role
-            // actually, let's just update the global variable and let render handle it?
-            // No, simpler: We save these independent structures.
 
             allSubjectsData = {
                 student: studentStructure,
                 candidate: candidateStructure
             };
 
-            // Redefine render function to use the new data shape
             const renderCurrentRole = () => {
                 const userRole = localStorage.getItem('userRole') || 'candidate';
                 const dataToRender = (userRole === 'student') ? allSubjectsData.student : allSubjectsData.candidate;
-
-                // We need to re-use the render logic. 
-                // The existing renderSubjects expects an array of subjects.
-                // But it tries to access 'studentMaterials' etc. 
-                // We need to update renderSubjects to be simpler now that data is normalized.
                 renderNormalizedSubjects(dataToRender);
             };
 
-            // New Render Function for Normalized Data
             const renderNormalizedSubjects = (data) => {
-                console.log('Rendering Layer 1 (Subjects) with data:', data);
                 if (!data || data.length === 0) {
-                    console.warn('No data found for rendering.');
                     container.innerHTML = '<p class="info-text">No courses available for your selected role.</p>';
                     return;
                 }
                 container.innerHTML = '';
 
-                // Extract unique subjects from the pre-grouped data
-                // In our current buildStructure, data is already grouped by subject name
                 data.forEach(item => {
-                    console.log('Processing subject group:', item.name);
+                    const count = item.courses ? item.courses.length : 0;
                     const subjectCard = document.createElement('div');
                     subjectCard.className = 'subject-picker-card';
                     subjectCard.innerHTML = `
@@ -134,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                             <div class="subject-info">
                                 <h3>${item.name}</h3>
-                                <p>Explore courses and materials</p>
+                                <p>${count} ${count === 1 ? 'course' : 'courses'}</p>
                             </div>
                             <i class="fas fa-chevron-right"></i>
                         </a>
@@ -143,7 +111,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             };
 
-            // Re-bind events (if any thumbnails are rendered, though unlikely in Layer 1)
             const bindEvents = () => {
                 document.querySelectorAll('.youtube-thumbnail').forEach(thumb => {
                     if (!thumb.classList.contains('coming-soon')) {
@@ -152,7 +119,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             };
 
-            // Expose for search
             window.renderFinal = (data) => {
                 renderNormalizedSubjects(data);
                 bindEvents();
@@ -163,19 +129,16 @@ document.addEventListener('DOMContentLoaded', () => {
             window.addEventListener('roleChanged', renderCurrentRole);
         })
         .catch(error => {
-            container.innerHTML = '<p class="error-text">Error loading data.</p>';
+            container.innerHTML = '<p class="error-text">Error loading subjects data.</p>';
             console.error(error);
         });
 
     searchInput.addEventListener('input', (e) => {
         const searchTerm = e.target.value.toLowerCase().trim();
-
-        // 1. Get current role and data
         const userRole = localStorage.getItem('userRole') || 'candidate';
-        // Check if allSubjectsData is the new structure (object) or empty
         const currentData = (userRole === 'student') ? allSubjectsData.student : allSubjectsData.candidate;
 
-        if (!currentData) return; // Data not ready
+        if (!currentData) return;
 
         if (!searchTerm) {
             window.renderFinal(currentData);
@@ -183,32 +146,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const filteredData = currentData.map(subject => {
-            // Deep copy not strictly necessary if we just filter courses, but safer to avoid mutating master list structure in some implementations, 
-            // though map returns new array, the objects inside are ref. 
-            // We'll just map and filter carefully.
-
-            // Check if subject name matches
             const subjectMatch = subject.name.toLowerCase().includes(searchTerm);
+            if (subjectMatch) {
+                return subject;
+            }
 
-            // Filter courses
             const filteredCourses = subject.courses.filter(course =>
-                subjectMatch || // If subject matches, keep all courses? Or still filter? usually search refines. Let's say if subject matches, we show all? Or just those matching? 
-                // Let's standardise: Show courses that match OR if subject name matches, show all courses? 
-                // Previous logic: `if (subject.name...includes) return subject` (all courses).
-                // Let's stick to that.
-
-                (subject.name.toLowerCase().includes(searchTerm)) ||
                 (course.title.toLowerCase().includes(searchTerm)) ||
                 (course.code.toLowerCase().includes(searchTerm))
             );
-
-            // If subject matched, we might have filteredCourses equal to all. 
-            // But actually the previous logic was: if subject matches, return WHOLE subject.
-            // If not, filter courses.
-
-            if (subject.name.toLowerCase().includes(searchTerm)) {
-                return subject;
-            }
 
             if (filteredCourses.length > 0) {
                 return { ...subject, courses: filteredCourses };
@@ -219,4 +165,3 @@ document.addEventListener('DOMContentLoaded', () => {
         window.renderFinal(filteredData);
     });
 });
-

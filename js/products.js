@@ -177,9 +177,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!softwareCount) return;
 
         if (searchInput && searchInput.value.trim().length > 0) {
-            softwareCount.textContent = `Found ${count} software${count !== 1 ? 's' : ''}`;
+            softwareCount.textContent = `${count} matching ${count === 1 ? 'package' : 'packages'}`;
         } else {
-            softwareCount.textContent = `Showing all ${count} software${count !== 1 ? 's' : ''}`;
+            softwareCount.textContent = `${count} ${count === 1 ? 'package' : 'packages'} available`;
         }
     }
 
@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const observerOptions = {
             threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
+            rootMargin: '0px 0px -30px 0px'
         };
 
         const observer = new IntersectionObserver(function (entries) {
@@ -201,11 +201,11 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }, observerOptions);
 
-        // Observe all software items
         softwareItems.forEach((item, index) => {
+            const delay = Math.min(index, 5) * 45;
             item.style.opacity = '0';
-            item.style.transform = 'translateY(20px)';
-            item.style.transition = `opacity 0.5s ease ${index * 0.05}s, transform 0.5s ease ${index * 0.05}s`;
+            item.style.transform = 'translateY(8px)';
+            item.style.transition = `opacity 300ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 300ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
             observer.observe(item);
         });
     }

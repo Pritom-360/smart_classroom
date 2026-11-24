@@ -28,13 +28,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Active Nav Link ---
     const setActiveLink = () => {
-        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-        // Select links in both desktop nav and slider nav
+        const normalizePath = (pathname) => {
+            let p = pathname.replace(/\/+$/, '') || '/';
+            if (p === '/index.html') p = '/';
+            return p;
+        };
+        const currentPath = normalizePath(window.location.pathname);
         const navLinks = document.querySelectorAll('.desktop-nav nav a, .slider-content nav a');
         navLinks.forEach(link => {
-            const linkPage = link.getAttribute('href').split('/').pop() || 'index.html';
-            if (linkPage === currentPage) {
+            const href = link.getAttribute('href') || '';
+            if (!href || href.startsWith('#') || href.startsWith('http://') || href.startsWith('https://')) {
+                link.classList.remove('active');
+                return;
+            }
+            const resolved = new URL(href, window.location.href);
+            if (resolved.origin !== window.location.origin) {
+                link.classList.remove('active');
+                return;
+            }
+            if (normalizePath(resolved.pathname) === currentPath) {
                 link.classList.add('active');
+            } else {
+                link.classList.remove('active');
             }
         });
     };

@@ -10,9 +10,7 @@ import {
   ShieldCheck,
   ArrowRight,
   RotateCcw,
-  Clock,
   ArrowLeft,
-  Sparkles,
   Timer
 } from 'lucide-react';
 import { supabase } from '../utils/supabase';
@@ -25,7 +23,7 @@ import {
   MAX_DAILY_RESENDS
 } from '../utils/otpRateLimiter';
 
-const CODE_VALIDITY_DURATION_SEC = 600; // 10 minutes code validity
+const CODE_VALIDITY_DURATION_SEC = 600;
 
 export default function Register() {
   useDocumentMetadata({
@@ -37,25 +35,18 @@ export default function Register() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
 
-  // Registration Form State
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState(() => {
-    return sessionStorage.getItem('catalyst_pending_verify_email') || '';
-  });
+  const [email, setEmail] = useState(() => sessionStorage.getItem('catalyst_pending_verify_email') || '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // OTP Verification State (persisted across refreshes)
-  const [isVerifying, setIsVerifying] = useState(() => {
-    return Boolean(sessionStorage.getItem('catalyst_pending_verify_email'));
-  });
+  const [isVerifying, setIsVerifying] = useState(() => Boolean(sessionStorage.getItem('catalyst_pending_verify_email')));
   const [otpCode, setOtpCode] = useState('');
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpError, setOtpError] = useState('');
   const [otpSuccess, setOtpSuccess] = useState('');
 
-  // Live Code Expiration Timer (10 Minutes)
   const [expiresIn, setExpiresIn] = useState(() => {
     const savedExpire = sessionStorage.getItem('catalyst_otp_expires_at');
     if (savedExpire) {
@@ -65,18 +56,15 @@ export default function Register() {
     return CODE_VALIDITY_DURATION_SEC;
   });
 
-  // Resend Cooldown & Daily Limit State
   const [cooldown, setCooldown] = useState(0);
   const [resendStatus, setResendStatus] = useState(() => getResendStatus(email, 'signup'));
 
-  // Sync resend status when email changes
   useEffect(() => {
     if (email) {
       setResendStatus(getResendStatus(email, 'signup'));
     }
   }, [email]);
 
-  // Cooldown countdown timer (60s)
   useEffect(() => {
     let timer;
     if (cooldown > 0) {
@@ -87,7 +75,6 @@ export default function Register() {
     return () => clearInterval(timer);
   }, [cooldown]);
 
-  // Code Expiration countdown timer (10 mins)
   useEffect(() => {
     let timer;
     if (isVerifying && expiresIn > 0) {
@@ -104,7 +91,6 @@ export default function Register() {
     return () => clearInterval(timer);
   }, [isVerifying, expiresIn]);
 
-  // Live Auto-Detection: Polls every 3 seconds to check if user clicked the email confirmation link
   useEffect(() => {
     let pollInterval;
     if (isVerifying && email && password) {
@@ -117,7 +103,7 @@ export default function Register() {
           });
           if (!error && data?.session) {
             clearInterval(pollInterval);
-            setOtpSuccess('🎉 ইমেইল নিশ্চিতকরণ সফল হয়েছে! Dashboard-এ নিয়ে যাওয়া হচ্ছে...');
+            setOtpSuccess('ইমেইল নিশ্চিতকরণ সফল হয়েছে। Dashboard-এ নিয়ে যাওয়া হচ্ছে...');
             sessionStorage.removeItem('catalyst_pending_verify_email');
             sessionStorage.removeItem('catalyst_pending_verify_name');
             sessionStorage.removeItem('catalyst_otp_expires_at');
@@ -126,7 +112,7 @@ export default function Register() {
             }, 800);
           }
         } catch (e) {
-          // silently wait for next tick
+          // silently wait
         }
       }, 3000);
     }
@@ -135,7 +121,6 @@ export default function Register() {
     };
   }, [isVerifying, email, password, navigate]);
 
-  // Format seconds to MM:SS string
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -158,8 +143,7 @@ export default function Register() {
 
     try {
       const data = await signUp(safeEmail, password, safeName);
-      
-      // If email confirmation is disabled in Supabase, session is created instantly!
+
       if (data?.session) {
         navigate('/dashboard');
         return;
@@ -173,7 +157,7 @@ export default function Register() {
       setIsVerifying(true);
       setExpiresIn(CODE_VALIDITY_DURATION_SEC);
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      setOtpSuccess(`আপনার ইমেইলে একটি ৬-সংখ্যার ওটিপি কোড পাঠানো হয়েছে! (6-digit confirmation code sent to ${safeEmail})`);
+      setOtpSuccess(`আপনার ইমেইলে একটি ৬-সংখ্যার ওটিপি কোড পাঠানো হয়েছে (sent to ${safeEmail})`);
     } catch (err) {
       setError(err.message || 'Failed to register account.');
     } finally {
@@ -188,12 +172,12 @@ export default function Register() {
 
     const cleanToken = otpCode.replace(/\s+/g, '').trim();
     if (!cleanToken || cleanToken.length < 6) {
-      setOtpError('Please enter the full 6-digit confirmation code.');
+      setOtpError('Enter the full 6-digit confirmation code.');
       return;
     }
 
     if (expiresIn === 0) {
-      setOtpError('⚠️ This 6-digit code has expired (10 minutes limit). Please click "Resend Confirmation Code" below to receive a fresh code.');
+      setOtpError('This 6-digit code has expired (10-minute limit). Request a fresh code below.');
       return;
     }
 
@@ -201,12 +185,10 @@ export default function Register() {
 
     try {
       const safeEmail = email.toLowerCase().trim();
-
-      // Verify 6-digit OTP code directly with Supabase
-      const { data, error: verifyErr } = await verifyOtpSafe(supabase, safeEmail, cleanToken, 'signup');
+      const { error: verifyErr } = await verifyOtpSafe(supabase, safeEmail, cleanToken, 'signup');
 
       if (!verifyErr) {
-        setOtpSuccess('🎉 একাউন্ট সফলভাবে ভেরিফাই হয়েছে! Dashboard-এ পাঠানো হচ্ছে...');
+        setOtpSuccess('একাউন্ট সফলভাবে ভেরিফাই হয়েছে। Dashboard-এ পাঠানো হচ্ছে...');
         sessionStorage.removeItem('catalyst_pending_verify_email');
         sessionStorage.removeItem('catalyst_pending_verify_name');
         sessionStorage.removeItem('catalyst_otp_expires_at');
@@ -216,7 +198,6 @@ export default function Register() {
         return;
       }
 
-      // If user already clicked the email link, sign in automatically
       if (password) {
         try {
           const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
@@ -224,7 +205,7 @@ export default function Register() {
             password: password,
           });
           if (!signInErr && signInData?.session) {
-            setOtpSuccess('🎉 অ্যাকাউন্টটি ইতিমধ্যেই ভেরিফাইড হয়েছে! Dashboard-এ পাঠানো হচ্ছে...');
+            setOtpSuccess('অ্যাকাউন্টটি ইতিমধ্যেই ভেরিফাইড হয়েছে। Dashboard-এ পাঠানো হচ্ছে...');
             sessionStorage.removeItem('catalyst_pending_verify_email');
             sessionStorage.removeItem('catalyst_pending_verify_name');
             sessionStorage.removeItem('catalyst_otp_expires_at');
@@ -239,8 +220,7 @@ export default function Register() {
       }
 
       const parsed = parseSupabaseError(verifyErr);
-      setOtpError(parsed.message || '❌ ভুল ওটিপি কোড। আপনার ইমেইলে পাওয়া ৬ সংখ্যার কোডটি দিন।');
-
+      setOtpError(parsed.message || 'ভুল ওটিপি কোড। আপনার ইমেইলে পাওয়া ৬ সংখ্যার কোডটি দিন।');
     } catch (err) {
       setOtpError(err.message || 'Failed to verify code.');
     } finally {
@@ -256,7 +236,7 @@ export default function Register() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
-        setOtpSuccess('🎉 অ্যাকাউন্টটি সফলভাবে ভেরিফাই হয়েছে! Dashboard-এ পাঠানো হচ্ছে...');
+        setOtpSuccess('অ্যাকাউন্টটি সফলভাবে ভেরিফাই হয়েছে। Dashboard-এ পাঠানো হচ্ছে...');
         sessionStorage.removeItem('catalyst_pending_verify_email');
         sessionStorage.removeItem('catalyst_pending_verify_name');
         sessionStorage.removeItem('catalyst_otp_expires_at');
@@ -271,7 +251,7 @@ export default function Register() {
           password: password,
         });
         if (!error && data?.session) {
-          setOtpSuccess('🎉 অ্যাকাউন্টটি সফলভাবে ভেরিফাই হয়েছে! Dashboard-এ পাঠানো হচ্ছে...');
+          setOtpSuccess('অ্যাকাউন্টটি সফলভাবে ভেরিফাই হয়েছে। Dashboard-এ পাঠানো হচ্ছে...');
           sessionStorage.removeItem('catalyst_pending_verify_email');
           sessionStorage.removeItem('catalyst_pending_verify_name');
           sessionStorage.removeItem('catalyst_otp_expires_at');
@@ -280,7 +260,7 @@ export default function Register() {
         }
       }
 
-      setOtpError('⚠️ ইমেইলটি এখনো ভেরিফাই হয়নি। আপনার ইনবক্সে পাঠানো "Confirm My Email" লিঙ্কে ক্লিক করুন অথবা ৬ সংখ্যার কোডটি দিন।');
+      setOtpError('ইমেইলটি এখনো ভেরিফাই হয়নি। আপনার ইনবক্সে পাঠানো "Confirm My Email" লিঙ্কে ক্লিক করুন অথবা ৬ সংখ্যার কোডটি দিন।');
     } catch (err) {
       setOtpError(err.message || 'Verification check failed.');
     } finally {
@@ -294,7 +274,7 @@ export default function Register() {
     const status = getResendStatus(safeEmail, 'signup');
 
     if (status.isMaxed) {
-      setOtpError('⚠️ You have reached the maximum limit of 3 resends for today. Please check your Spam folder or try again tomorrow.');
+      setOtpError('Daily limit of 3 resends reached. Check your Spam folder or try again tomorrow.');
       return;
     }
 
@@ -320,7 +300,7 @@ export default function Register() {
       sessionStorage.setItem('catalyst_otp_expires_at', String(expireTime));
       setExpiresIn(CODE_VALIDITY_DURATION_SEC);
 
-      setOtpSuccess(`একটি নতুন ৬ সংখ্যার ওটিপি কোড পাঠানো হয়েছে! (${updatedStatus.remaining} attempts left today)`);
+      setOtpSuccess(`একটি নতুন ৬ সংখ্যার ওটিপি কোড পাঠানো হয়েছে (${updatedStatus.remaining} attempts left today)`);
     } catch (err) {
       setOtpError(err.message || 'Failed to resend confirmation code.');
     } finally {
@@ -338,80 +318,67 @@ export default function Register() {
     setOtpSuccess('');
   };
 
-  // -------------------------------------------------------------
-  // VIEW: 6-Digit OTP Verification Screen with Live Validity Timer
-  // -------------------------------------------------------------
   if (isVerifying) {
     const isExpired = expiresIn === 0;
-    const isLowTime = expiresIn > 0 && expiresIn < 120; // less than 2 mins
+    const isLowTime = expiresIn > 0 && expiresIn < 120;
 
     return (
       <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-3xl p-6 sm:p-8 space-y-6 transition-colors duration-300">
-          
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center mx-auto shadow-sm">
-              <ShieldCheck className="w-7 h-7" />
+        <div className="w-full max-w-md bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[16px] p-6 sm:p-8 space-y-5">
+
+          <div className="space-y-2">
+            <div className="w-10 h-10 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-[8px] flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5" strokeWidth={1.5} />
             </div>
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              Enter Confirmation Code
+            <h2 className="font-display text-[26px] text-[#1F1B16] dark:text-[#EDEDED] leading-tight">
+              Confirm your email
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
-              We sent a 6-digit confirmation code to <br />
-              <strong className="text-slate-800 dark:text-slate-200">{email}</strong>
+            <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6]">
+              Enter the 6-digit code sent to <strong className="text-[#1F1B16] dark:text-[#EDEDED] font-medium">{email}</strong>
             </p>
           </div>
 
-          {/* Live Expiration Countdown Badge */}
-          <div className="flex items-center justify-center">
-            <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black border transition-all ${
+          <div className="flex items-center">
+            <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-[6px] font-mono text-[12px] border tabular ${
               isExpired
-                ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border-red-200 dark:border-red-900'
+                ? 'bg-[#DC2626]/10 text-[#DC2626] dark:text-[#E5484D] border-[#DC2626]/25'
                 : isLowTime
-                ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800 animate-pulse'
-                : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800'
+                ? 'bg-[#B45309]/10 text-[#B45309] dark:text-[#D97706] border-[#B45309]/25'
+                : 'bg-[#1E40AF]/10 text-[#1E40AF] dark:text-[#60A5FA] border-[#1E40AF]/20'
             }`}>
-              <Timer className="w-4 h-4" />
-              <span>
-                {isExpired ? (
-                  'Code Expired (00:00)'
-                ) : (
-                  `Code Valid for: ${formatTime(expiresIn)} min`
-                )}
-              </span>
+              <Timer className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>{isExpired ? 'Expired (00:00)' : `Valid for ${formatTime(expiresIn)}`}</span>
             </div>
           </div>
 
-          {/* Feedback Alerts */}
           {otpError && (
-            <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-2xl p-3.5 flex items-start gap-2.5 text-red-700 dark:text-red-400 text-xs font-bold animate-in fade-in">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="bg-[#DC2626]/10 dark:bg-[#E5484D]/15 border border-[#DC2626]/25 rounded-[8px] p-3.5 flex items-start gap-2.5 text-[#DC2626] dark:text-[#E5484D] text-[13px]">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
               <div className="space-y-1">
                 <p>{otpError}</p>
-                {otpError.includes('expired') || otpError.includes('invalid') ? (
-                  <p className="text-[11px] font-medium text-red-600/90 dark:text-red-400/90">
-                    💡 If you requested multiple codes, only the <strong>latest code</strong> from your newest email is valid.
+                {(otpError.includes('expired') || otpError.includes('invalid')) && (
+                  <p className="text-[12px] opacity-90">
+                    Only the latest code from your newest email is valid.
                   </p>
-                ) : null}
+                )}
               </div>
             </div>
           )}
 
           {otpSuccess && (
-            <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl p-3.5 flex items-start gap-2.5 text-emerald-700 dark:text-emerald-400 text-xs font-bold animate-in fade-in">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="bg-[#16A34A]/10 dark:bg-[#4CC38A]/15 border border-[#16A34A]/25 rounded-[8px] p-3.5 flex items-start gap-2.5 text-[#16A34A] dark:text-[#4CC38A] text-[13px]">
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
               <span>{otpSuccess}</span>
             </div>
           )}
 
-          {/* OTP Verification Form */}
-          <form onSubmit={handleVerifyOtp} className="space-y-5">
-            <div className="space-y-2">
-              <label className="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between">
-                <span>Confirmation Code (OTP)</span>
-                <span className="text-[10px] text-indigo-600 font-bold lowercase">from email</span>
+          <form onSubmit={handleVerifyOtp} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] flex items-center justify-between">
+                <span>Confirmation code</span>
+                <span className="font-mono text-[12px] text-[#7B7266] dark:text-[#85858B]">from email</span>
               </label>
-              
+
               <input
                 required
                 type="text"
@@ -419,8 +386,8 @@ export default function Register() {
                 maxLength={10}
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9a-zA-Z]/g, '').trim())}
-                placeholder="e.g. 62524107"
-                className="w-full bg-slate-50 dark:bg-slate-950 border-2 border-indigo-200 dark:border-indigo-900/60 focus:border-indigo-600 rounded-2xl px-4 py-3.5 text-center text-xl sm:text-2xl font-black tracking-[0.25em] outline-none transition-all dark:text-white"
+                placeholder="123456"
+                className="w-full h-12 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/15 dark:border-[#EDEDED]/15 focus:border-[#1E40AF] dark:focus:border-[#60A5FA] rounded-[8px] px-4 text-center font-mono text-[20px] tracking-[0.2em] outline-none text-[#1F1B16] dark:text-[#EDEDED] tabular"
                 autoFocus
               />
             </div>
@@ -428,20 +395,19 @@ export default function Register() {
             <button
               type="submit"
               disabled={otpLoading || otpCode.trim().length < 6 || isExpired}
-              className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-2xl shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/30 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] font-medium rounded-[8px] transition-colors flex items-center justify-center gap-2 text-[14px] disabled:opacity-50 cursor-pointer"
             >
               {otpLoading ? (
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
               ) : (
-                <>Confirm & Activate Account <ArrowRight className="w-4 h-4" /></>
+                <>Confirm and activate account <ArrowRight className="w-4 h-4" strokeWidth={1.5} /></>
               )}
             </button>
           </form>
 
-          {/* Resend Code Section with Daily Rate Limit & Cooldown */}
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
-              <span>Resends today: <strong className="text-slate-800 dark:text-slate-200">{resendStatus.count}/{MAX_DAILY_RESENDS}</strong></span>
+          <div className="pt-3 border-t border-[#1F1B16]/10 dark:border-[#EDEDED]/10 space-y-2.5">
+            <div className="flex items-center justify-between font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
+              <span>Resends today: {resendStatus.count}/{MAX_DAILY_RESENDS}</span>
               <span>{resendStatus.remaining} remaining</span>
             </div>
 
@@ -449,60 +415,40 @@ export default function Register() {
               type="button"
               disabled={cooldown > 0 || resendStatus.isMaxed || otpLoading}
               onClick={handleResendCode}
-              className={`w-full py-2.5 px-4 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                isExpired
-                  ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-700 shadow-md shadow-indigo-600/20'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
-              } disabled:opacity-50 disabled:cursor-not-allowed`}
+              className="w-full h-9 px-4 rounded-[8px] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 bg-[#F7F4EE] hover:bg-[#EFE9DF] dark:bg-[#232325] dark:hover:bg-[#2C2C30] text-[13px] font-medium text-[#1F1B16] dark:text-[#EDEDED] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              {resendStatus.isMaxed ? (
-                'Daily Resend Limit Reached (3/3)'
-              ) : cooldown > 0 ? (
-                `Resend Code in ${cooldown}s...`
-              ) : isExpired ? (
-                '🔄 Request Fresh 6-Digit Code'
-              ) : (
-                `Resend Confirmation Code (${resendStatus.remaining} left today)`
-              )}
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
+              {resendStatus.isMaxed
+                ? 'Daily resend limit reached (3/3)'
+                : cooldown > 0
+                ? `Resend code in ${cooldown}s`
+                : isExpired
+                ? 'Request fresh 6-digit code'
+                : `Resend code (${resendStatus.remaining} left today)`}
             </button>
-          </div>
 
-          {/* Alternative: Link Verification Check Button */}
-          <div className="pt-2">
             <button
               type="button"
               disabled={otpLoading}
               onClick={handleCheckEmailLink}
-              className="w-full py-2.5 px-4 rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/50 hover:bg-indigo-50 dark:bg-indigo-950/20 dark:hover:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full h-9 px-4 rounded-[8px] border border-[#1E40AF]/25 dark:border-[#60A5FA]/25 bg-[#1E40AF]/5 dark:bg-[#60A5FA]/10 text-[#1E40AF] dark:text-[#60A5FA] text-[13px] font-medium transition-colors flex items-center justify-center cursor-pointer"
             >
-              <span>🔗 Clicked the link in email? Click here to continue</span>
+              Clicked the email link? Continue
             </button>
           </div>
 
-          {/* Prominent Notice */}
-          <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-2xl p-4 text-xs text-amber-900 dark:text-amber-300 space-y-2 leading-relaxed">
-            <div className="flex items-center gap-1.5 font-black uppercase tracking-wider text-amber-800 dark:text-amber-400">
-              <AlertCircle className="w-4 h-4 shrink-0" /> Important Notice:
-            </div>
-            <p>
-              📧 <strong>Two Ways to Verify:</strong> Enter the <strong>6-digit code</strong> from your email, OR simply click the <strong>"Confirm My Email"</strong> link inside your email.
-            </p>
-            <p>
-              🔍 <strong>Check Spam / Promotions:</strong> If you don't find the email in your inbox, please check your <strong>Spam</strong>, <strong>Junk</strong>, or <strong>Promotions</strong> folder.
-            </p>
-            <p className="text-[11px] text-amber-800/80 dark:text-amber-400/80">
-              ⏰ Code is valid for 10 minutes. Maximum 3 daily resend attempts allowed.
-            </p>
+          <div className="bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] p-3.5 text-[12px] text-[#5E554A] dark:text-[#A1A1A6] space-y-1 leading-relaxed">
+            <p>Enter the 6-digit code or click "Confirm My Email" inside your email.</p>
+            <p>If missing from Inbox, check Spam, Junk, or Promotions. Valid for 10 minutes.</p>
           </div>
 
-          <div className="text-center pt-1">
+          <div className="text-center">
             <button
               type="button"
               onClick={handleSwitchAccount}
-              className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-[13px] font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
-              <ArrowLeft className="w-3 h-3" /> Change email address or register again
+              <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Change email address
             </button>
           </div>
         </div>
@@ -510,92 +456,89 @@ export default function Register() {
     );
   }
 
-  // -------------------------------------------------------------
-  // VIEW: Registration Input Form
-  // -------------------------------------------------------------
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-3xl p-6 sm:p-8 space-y-6 transition-colors duration-300">
-        
-        <div className="text-center space-y-2">
-          <div className="w-14 h-14 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center mx-auto shadow-sm">
-            <UserPlus className="w-7 h-7" />
+      <div className="w-full max-w-md bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[16px] p-6 sm:p-8 space-y-5">
+
+        <div className="space-y-2">
+          <div className="w-10 h-10 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-[8px] flex items-center justify-center">
+            <UserPlus className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Create Account
+          <h2 className="font-display text-[28px] text-[#1F1B16] dark:text-[#EDEDED] leading-tight">
+            Create account
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
-            Join Catalyst research & robotics competitions
+          <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6]">
+            Join Catalyst research and robotics competitions
           </p>
         </div>
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-2xl p-4 flex items-start gap-3 text-red-700 dark:text-red-400 text-xs font-bold">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <div className="bg-[#DC2626]/10 dark:bg-[#E5484D]/15 border border-[#DC2626]/25 rounded-[8px] p-3.5 flex items-start gap-2.5 text-[#DC2626] dark:text-[#E5484D] text-[13px]">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleRegisterSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Full Name
+            <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] block">
+              Full name
             </label>
             <input
               required
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white font-medium"
-              placeholder="e.g. Arup Bhowmik Pritom"
+              className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+              placeholder="Arup Bhowmik Pritom"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5" /> Email Address
+            <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] flex items-center gap-1.5">
+              <Mail className="w-3.5 h-3.5" strokeWidth={1.5} /> Email address
             </label>
             <input
               required
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white font-medium"
+              className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
               placeholder="you@example.com"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5" /> Password
+            <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5" strokeWidth={1.5} /> Password
             </label>
             <input
               required
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white font-medium"
-              placeholder="•••••••• (min 6 characters)"
+              className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+              placeholder="Minimum 6 characters"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-2xl shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/30 transition-all flex justify-center items-center gap-2 text-sm disabled:opacity-75 cursor-pointer mt-2"
+            className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] font-medium rounded-[8px] transition-colors flex justify-center items-center gap-2 text-[14px] disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
             ) : (
-              <>Register & Get 6-Digit Code <ArrowRight className="w-4 h-4" /></>
+              <>Register and get code <ArrowRight className="w-4 h-4" strokeWidth={1.5} /></>
             )}
           </button>
         </form>
 
-        <div className="text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
+        <div className="text-center text-[13px] text-[#5E554A] dark:text-[#A1A1A6]">
           Already registered?{' '}
-          <Link to="/login" className="text-indigo-600 dark:text-indigo-400 font-extrabold hover:underline">
-            Sign in here
+          <Link to="/login" className="text-[#1E40AF] dark:text-[#60A5FA] font-medium hover:underline">
+            Sign in
           </Link>
         </div>
       </div>

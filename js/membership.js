@@ -6,6 +6,7 @@
   const AUTH_REGISTER = 'app/#/register';
   const AUTH_LOGIN = 'app/#/login';
   const AUTH_LIBRARY = 'app/#/library';
+  const AUTH_DASHBOARD = 'app/#/dashboard';
   const AUTH_ADMIN = 'app/#/admin';
   const ENDPOINT = 'https://sgp.cloud.appwrite.io/v1';
   const PROJECT = '6b1be164000c1e461f95';
@@ -71,7 +72,7 @@
       document.querySelectorAll('a[href*="#/register"]').forEach((link) => {
         if (account) {
           link.textContent = 'Dashboard';
-          link.setAttribute('href', href(AUTH_LIBRARY));
+          link.setAttribute('href', href(AUTH_DASHBOARD));
         }
       });
       if (!account) {
@@ -86,7 +87,7 @@
       wrap.innerHTML = `
         <span class="auth-name" title="${name}">${name}</span>
         ${admin ? `<a class="auth-link" href="${href(AUTH_ADMIN)}">Admin</a>` : ''}
-        <a class="auth-btn" href="${href(AUTH_LIBRARY)}">Dashboard</a>
+        <a class="auth-btn" href="${href(AUTH_DASHBOARD)}">Dashboard</a>
         <button type="button" class="auth-link" data-sign-out>Sign out</button>
       `;
     });

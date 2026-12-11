@@ -187,7 +187,7 @@ export default function Header() {
                 )}
 
                 <Link
-                  to="/library"
+                  to="/dashboard"
                   className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-[8px] bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] text-[13px] font-medium transition-colors"
                 >
                   <LayoutDashboard className="w-4 h-4" strokeWidth={1.5} />
@@ -256,7 +256,7 @@ export default function Header() {
                     <Shield className="w-4 h-4" strokeWidth={1.5} /> Admin
                   </Link>
                 )}
-                <Link to="/library" className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[8px] bg-[#0F766E] dark:bg-[#EDEDED] text-[#FFFFFF] dark:text-[#0B1614] text-[13px] font-medium">
+                <Link to="/dashboard" className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[8px] bg-[#0F766E] dark:bg-[#EDEDED] text-[#FFFFFF] dark:text-[#0B1614] text-[13px] font-medium">
                   <LayoutDashboard className="w-4 h-4" strokeWidth={1.5} /> Dashboard
                 </Link>
                 <button onClick={handleLogout} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[13px] text-[#DC2626] dark:text-[#E5484D]">

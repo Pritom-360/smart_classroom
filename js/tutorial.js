@@ -17,8 +17,8 @@ class Tutorial {
         this.steps = [
             {
                 target: '.logo',
-                title: 'Smart Classroom guide',
-                text: 'This quick walkthrough covers navigation and the Candidate / Student role switcher.',
+                title: 'NoteLab guide',
+                text: 'This short walkthrough covers Courses, Labs, Compete, and the Candidate / Student switch.',
                 iconClass: 'fas fa-compass',
                 position: 'bottom',
                 highlight: true
@@ -27,8 +27,8 @@ class Tutorial {
                 target: this.isMobile ? '#menu-toggle' : 'nav',
                 title: 'Navigation menu',
                 text: this.isMobile
-                    ? 'Open the menu to reach Subjects, Simulators, Products, and Competitions.'
-                    : 'Use the top navigation bar to switch between Subjects, Simulators, Products, and Competitions.',
+                    ? 'Open the menu for Courses, Labs, and Compete. More holds Tools, Support, and About.'
+                    : 'Use Courses, Labs, and Compete in the top bar. More holds Tools, Support, and About.',
                 iconClass: 'fas fa-bars',
                 position: 'bottom',
                 highlight: true
@@ -58,8 +58,8 @@ class Tutorial {
             {
                 target: 'nav a[href="subjects.html"]',
                 fallbackTarget: '.slider-content nav a[href="subjects.html"]',
-                title: 'Subjects and courses',
-                text: 'Candidates see admission prep topics; Students see undergraduate lecture notes, videos, and assignments.',
+                title: 'Courses',
+                text: 'Admission view shows prep topics. University view shows lecture notes, videos, and assignments.',
                 iconClass: 'fas fa-book-open',
                 position: 'bottom',
                 highlight: true,
@@ -68,8 +68,8 @@ class Tutorial {
             {
                 target: 'nav a[href="simulators.html"]',
                 fallbackTarget: '.slider-content nav a[href="simulators.html"]',
-                title: 'Interactive simulators',
-                text: 'Run physics, chemistry, biology, and math labs directly in the browser.',
+                title: 'Labs',
+                text: 'Run physics, chemistry, biology, and math practice in the browser.',
                 iconClass: 'fas fa-flask-vial',
                 position: 'bottom',
                 highlight: true,
@@ -113,8 +113,8 @@ class Tutorial {
             <div class="tutorial-welcome-icon">
                 <i class="fas fa-graduation-cap"></i>
             </div>
-            <h2>Quick tour of Smart Classroom</h2>
-            <p>Smart Classroom is an open-access platform for university lecture notes, STEM simulators, and research competitions.</p>
+            <h2>Quick tour of NoteLab</h2>
+            <p>Free notes, labs, and competitions for Bangladesh students. This short tour shows where to start.</p>
             <p class="tutorial-welcome-meta">Takes about 30 seconds</p>
             <div class="tutorial-welcome-buttons">
                 <button class="tutorial-btn tutorial-btn-skip" onclick="tutorial.skipTutorial()">

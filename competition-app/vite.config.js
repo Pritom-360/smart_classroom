@@ -4,13 +4,13 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/competition/',
+  base: '/app/',
   plugins: [
     react(),
     tailwindcss()
   ],
   build: {
-    outDir: '../competition',
+    outDir: '../app',
     emptyOutDir: true
   },
   server: {

@@ -14,6 +14,7 @@ import {
   Timer
 } from 'lucide-react';
 import { supabase } from '../utils/supabase';
+import { consumeReturn } from '../portal/returnTo';
 import { verifyOtpSafe, resendOtpSafe, parseSupabaseError } from '../utils/supabaseErrorHelper';
 import useDocumentMetadata from '../hooks/useDocumentMetadata';
 import {
@@ -27,9 +28,9 @@ const CODE_VALIDITY_DURATION_SEC = 600;
 
 export default function Register() {
   useDocumentMetadata({
-    title: 'Sign Up & Email Confirmation - Catalyst Competitions',
-    description: 'Create and verify your Smart Classroom competition account to join research and robotics challenges, build badges, and upload project files.',
-    canonicalUrl: 'https://www.catalyst-smart-classroom.me/competition.html#/register'
+    title: 'Join SRLeague',
+    description: 'Join SRLeague (SRL, Student Rise League) free to save study materials, contribute resources, register for competitions, and download participant badges.',
+    canonicalUrl: 'https://www.catalyst-smart-classroom.me/app/#/register'
   });
 
   const { signUp } = useAuth();
@@ -40,6 +41,20 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [userCount, setUserCount] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/stats')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (alive && data && typeof data.users === 'number') setUserCount(data.users);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const [isVerifying, setIsVerifying] = useState(() => Boolean(sessionStorage.getItem('catalyst_pending_verify_email')));
   const [otpCode, setOtpCode] = useState('');
@@ -108,7 +123,7 @@ export default function Register() {
             sessionStorage.removeItem('catalyst_pending_verify_name');
             sessionStorage.removeItem('catalyst_otp_expires_at');
             setTimeout(() => {
-              navigate('/dashboard');
+              navigate(consumeReturn('/welcome'));
             }, 800);
           }
         } catch (e) {
@@ -145,7 +160,7 @@ export default function Register() {
       const data = await signUp(safeEmail, password, safeName);
 
       if (data?.session) {
-        navigate('/dashboard');
+        navigate(consumeReturn('/welcome'));
         return;
       }
 
@@ -193,7 +208,7 @@ export default function Register() {
         sessionStorage.removeItem('catalyst_pending_verify_name');
         sessionStorage.removeItem('catalyst_otp_expires_at');
         setTimeout(() => {
-          navigate('/dashboard');
+          navigate(consumeReturn('/welcome'));
         }, 1000);
         return;
       }
@@ -210,7 +225,7 @@ export default function Register() {
             sessionStorage.removeItem('catalyst_pending_verify_name');
             sessionStorage.removeItem('catalyst_otp_expires_at');
             setTimeout(() => {
-              navigate('/dashboard');
+              navigate(consumeReturn('/welcome'));
             }, 1000);
             return;
           }
@@ -240,7 +255,7 @@ export default function Register() {
         sessionStorage.removeItem('catalyst_pending_verify_email');
         sessionStorage.removeItem('catalyst_pending_verify_name');
         sessionStorage.removeItem('catalyst_otp_expires_at');
-        setTimeout(() => navigate('/dashboard'), 1000);
+        setTimeout(() => navigate(consumeReturn('/welcome')), 1000);
         return;
       }
 
@@ -255,7 +270,7 @@ export default function Register() {
           sessionStorage.removeItem('catalyst_pending_verify_email');
           sessionStorage.removeItem('catalyst_pending_verify_name');
           sessionStorage.removeItem('catalyst_otp_expires_at');
-          setTimeout(() => navigate('/dashboard'), 1000);
+          setTimeout(() => navigate(consumeReturn('/welcome')), 1000);
           return;
         }
       }
@@ -465,11 +480,22 @@ export default function Register() {
             <UserPlus className="w-5 h-5" strokeWidth={1.5} />
           </div>
           <h2 className="font-display text-[28px] text-[#1F1B16] dark:text-[#EDEDED] leading-tight">
-            Create account
+            Join SRLeague
           </h2>
+          {userCount != null && userCount > 0 && (
+            <p className="font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
+              {userCount} learners already in SRLeague
+            </p>
+          )}
           <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6]">
-            Join Catalyst research and robotics competitions
+            Save materials, contribute resources, and join competitions. Courses stay free to browse without an account.
           </p>
+          <ul className="text-[13px] text-[#5E554A] dark:text-[#A1A1A6] space-y-1 list-disc pl-4">
+            <li>Study library &amp; sandbox viewer</li>
+            <li>Contribute notes for admin review</li>
+            <li>Competition badges &amp; certificates</li>
+            <li>Optional weekly digests of new courses</li>
+          </ul>
         </div>
 
         {error && (

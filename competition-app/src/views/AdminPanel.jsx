@@ -304,13 +304,63 @@ export default function AdminPanel() {
             Organize competition segments, inspect team rosters, edit custom forms, and publish winners.
           </p>
         </div>
-        <Link
-          to="/admin/create"
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FDFBF7] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#141415] text-xs font-medium rounded-lg transition-colors self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" strokeWidth={1.5} />
-          <span>Create challenge</span>
-        </Link>
+        <div className="flex flex-wrap gap-2 self-start sm:self-auto">
+          <Link
+            to="/admin/portal"
+            className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-[#0F766E] text-[#FDFBF7] dark:bg-[#EDEDED] dark:text-[#141415] text-xs font-medium rounded-lg"
+          >
+            Courses & workshops
+          </Link>
+          <Link
+            to="/admin/courses"
+            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#1F1B16]/15 text-xs font-medium rounded-lg"
+          >
+            Courses CMS
+          </Link>
+          <Link
+            to="/admin/contributions"
+            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#1F1B16]/15 text-xs font-medium rounded-lg"
+          >
+            Contributions
+          </Link>
+          <Link
+            to="/admin/security"
+            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#1F1B16]/15 text-xs font-medium rounded-lg"
+          >
+            Security
+          </Link>
+          <Link
+            to="/admin/mentor"
+            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#1F1B16]/15 text-xs font-medium rounded-lg"
+          >
+            Mentor
+          </Link>
+          <Link
+            to="/admin/seo"
+            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#1F1B16]/15 text-xs font-medium rounded-lg"
+          >
+            Keywords
+          </Link>
+          <Link
+            to="/admin/broadcasts"
+            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#1F1B16]/15 text-xs font-medium rounded-lg"
+          >
+            Broadcasts
+          </Link>
+          <Link
+            to="/admin/mail"
+            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#1F1B16]/15 text-xs font-medium rounded-lg"
+          >
+            Mail center
+          </Link>
+          <Link
+            to="/admin/create"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0F766E] hover:bg-[#0D9488] text-[#FDFBF7] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#141415] text-xs font-medium rounded-lg transition-colors"
+          >
+            <Plus className="w-4 h-4" strokeWidth={1.5} />
+            <span>Create challenge</span>
+          </Link>
+        </div>
       </div>
 
       {/* Admin stats */}

@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import emailjs from '@emailjs/browser';
 import { supabase } from '../utils/supabase';
 import { useAuth } from '../context/AuthContext';
 import FormRenderer from '../components/FormRenderer';
 import { Trophy, Calendar, Users, Award, FileText, ArrowLeft, Plus, Minus, UserCheck, ShieldAlert } from 'lucide-react';
 import useDocumentMetadata from '../hooks/useDocumentMetadata';
 import { compressImage } from '../utils/imageCompressor';
+import { sendAdminMail } from '../lib/mail';
 
 const renderClickableText = (text) => {
   if (!text) return null;
@@ -294,53 +294,34 @@ export default function CompetitionDetails() {
       setRegData(regInsert);
 
       try {
-        const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_myloo04';
-        const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_default';
-        const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '';
+        const participantName = profile?.full_name || user?.email?.split('@')[0] || 'Participant';
+        const regId = `C-${String(regInsert.id).padStart(4, '0')}`;
+        const deadline = new Date(comp?.deadline).toLocaleDateString();
+        const dash = 'https://www.catalyst-smart-classroom.me/app/#/dashboard';
 
-        const motivationalMsg = `Every great researcher and engineer started exactly where you are today. The courage to compete, design, and share your ideas is your first step toward changing the status quo. Push your boundaries, stay curious, and make us proud!`;
+        sendAdminMail({
+          toEmail: user?.email,
+          subject: `Registered: ${comp?.title}`,
+          kind: 'competition_registration',
+          bodyHtml: `<p>Hi ${participantName},</p>
+            <p>You are registered for <strong>${comp?.title}</strong> (ID ${regId}). Deadline: ${deadline}.</p>
+            <p><a href="${dash}">Open your NoteLab dashboard</a></p>
+            <p>Every great researcher started where you are today—stay curious and make us proud.</p>`,
+        }).catch((err) => console.error('Registration mail error:', err));
 
-        const emailParams = {
-          to_name: profile?.full_name || user?.email?.split('@')[0] || 'Participant',
-          name: profile?.full_name || user?.email?.split('@')[0] || 'Participant',
-          to_email: user?.email,
-          email: user?.email,
-          competition_title: comp?.title,
-          registration_id: `C-${String(regInsert.id).padStart(4, '0')}`,
-          deadline: new Date(comp?.deadline).toLocaleDateString(),
-          message: motivationalMsg,
-          dashboard_url: 'https://www.catalyst-smart-classroom.me/competition.html#/dashboard'
-        };
-
-        if (publicKey) {
-          emailjs.send(serviceId, templateId, emailParams, publicKey).catch(err => console.error('EmailJS error:', err));
-        } else {
-          emailjs.send(serviceId, templateId, emailParams).catch(err => console.warn('EmailJS warning:', err));
-        }
-
-        if (comp.type === 'team' && teamMembers.filter(m => m.email && m.name).length > 0) {
+        if (comp.type === 'team' && teamMembers.filter((m) => m.email && m.name).length > 0) {
           teamMembers
-            .filter(m => m.email && m.name)
-            .forEach(member => {
-              const inviteMsg = `Hi ${member.name},\n\nYou have been added as a team member of team "${teamName}" by your team leader ${profile?.full_name || user.email} for the competition "${comp.title}".\n\nPlease create an account or sign in using this email address (${member.email}) at Catalyst Challenges to check your participant badge and stay updated on the submission status!`;
-
-              const inviteParams = {
-                to_name: member.name,
-                name: member.name,
-                to_email: member.email,
-                email: member.email,
-                competition_title: comp?.title,
-                registration_id: `C-${String(regInsert.id).padStart(4, '0')}`,
-                deadline: new Date(comp?.deadline).toLocaleDateString(),
-                message: inviteMsg,
-                dashboard_url: 'https://www.catalyst-smart-classroom.me/competition.html#/dashboard'
-              };
-
-              if (publicKey) {
-                emailjs.send(serviceId, templateId, inviteParams, publicKey).catch(err => console.error('Invite email error:', err));
-              } else {
-                emailjs.send(serviceId, templateId, inviteParams).catch(err => console.error('Invite email error:', err));
-              }
+            .filter((m) => m.email && m.name)
+            .forEach((member) => {
+              sendAdminMail({
+                toEmail: member.email,
+                subject: `Team invite: ${comp?.title}`,
+                kind: 'competition_invite',
+                bodyHtml: `<p>Hi ${member.name},</p>
+                  <p>You were added to team <strong>${teamName}</strong> by ${participantName} for <strong>${comp.title}</strong> (ID ${regId}).</p>
+                  <p>Sign in at NoteLab with ${member.email} to see your badge and submission status.</p>
+                  <p><a href="${dash}">Open dashboard</a> · Deadline: ${deadline}</p>`,
+              }).catch((err) => console.error('Invite mail error:', err));
             });
         }
       } catch (emailErr) {

@@ -29,8 +29,10 @@ out/
 *.sw?
 *.workspace
 
-# Environment files and credentials
+# Environment files and credentials. Real values stay on this machine and in Vercel.
 .env
+scripts/.env
+competition-app/.env
 .env.local
 .env.development.local
 .env.test.local
@@ -44,6 +46,15 @@ out/
 *.key
 *.cert
 *.pfx
+
+# Local database dumps and one-off exports. These can contain student emails.
+backups/
+*.dump
+*.sql
+
+# Old build output. The live portal is built into /app.
+competition-app/dist/
+.vercel/
 
 # Temporary/scratch files
 scratch/

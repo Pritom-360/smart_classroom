@@ -15,6 +15,7 @@ import {
   Timer
 } from 'lucide-react';
 import { supabase } from '../utils/supabase';
+import { consumeReturn } from '../portal/returnTo';
 import { verifyOtpSafe, resendOtpSafe, parseSupabaseError } from '../utils/supabaseErrorHelper';
 import useDocumentMetadata from '../hooks/useDocumentMetadata';
 import { getResendStatus, recordResendAttempt, RESEND_COOLDOWN_SECONDS, MAX_DAILY_RESENDS } from '../utils/otpRateLimiter';
@@ -23,9 +24,9 @@ const CODE_VALIDITY_DURATION_SEC = 600;
 
 export default function Login() {
   useDocumentMetadata({
-    title: 'Sign In & Verify - Catalyst Competitions',
-    description: 'Log in to your Smart Classroom competition account to access dashboards, build badges, and submit project files.',
-    canonicalUrl: 'https://www.catalyst-smart-classroom.me/competition.html#/login'
+    title: 'Sign in to SRLeague',
+    description: 'Sign in to SRLeague (SRL) for saved materials, contributions, competition badges, and certificates.',
+    canonicalUrl: 'https://www.catalyst-smart-classroom.me/app/#/login'
   });
 
   const { signIn } = useAuth();
@@ -98,7 +99,7 @@ export default function Login() {
             clearInterval(pollInterval);
             setOtpSuccess('ইমেইল নিশ্চিতকরণ সফল হয়েছে। Dashboard-এ নিয়ে যাওয়া হচ্ছে...');
             setTimeout(() => {
-              navigate('/dashboard');
+              navigate(consumeReturn());
             }, 800);
           }
         } catch (e) {
@@ -124,7 +125,7 @@ export default function Login() {
 
     try {
       await signIn(email.trim().toLowerCase(), password);
-      navigate('/dashboard');
+      navigate(consumeReturn());
     } catch (err) {
       const msg = err.message || '';
       if (msg.toLowerCase().includes('confirm') || msg.toLowerCase().includes('verified') || msg.toLowerCase().includes('not confirmed')) {
@@ -168,7 +169,7 @@ export default function Login() {
       if (!verifyErr) {
         setOtpSuccess('Email verified. Redirecting to your dashboard...');
         setTimeout(() => {
-          navigate('/dashboard');
+          navigate(consumeReturn());
         }, 1000);
         return;
       }
@@ -182,7 +183,7 @@ export default function Login() {
           if (!signInErr && signInData?.session) {
             setOtpSuccess('অ্যাকাউন্টটি ইতিমধ্যেই ভেরিফাইড হয়েছে। Dashboard-এ পাঠানো হচ্ছে...');
             setTimeout(() => {
-              navigate('/dashboard');
+              navigate(consumeReturn());
             }, 1000);
             return;
           }
@@ -209,7 +210,7 @@ export default function Login() {
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
         setOtpSuccess('অ্যাকাউন্টটি সফলভাবে ভেরিফাই হয়েছে। Dashboard-এ পাঠানো হচ্ছে...');
-        setTimeout(() => navigate('/dashboard'), 1000);
+        setTimeout(() => navigate(consumeReturn()), 1000);
         return;
       }
 
@@ -221,7 +222,7 @@ export default function Login() {
         });
         if (!error && data?.session) {
           setOtpSuccess('অ্যাকাউন্টটি সফলভাবে ভেরিফাই হয়েছে। Dashboard-এ পাঠানো হচ্ছে...');
-          setTimeout(() => navigate('/dashboard'), 1000);
+          setTimeout(() => navigate(consumeReturn()), 1000);
           return;
         }
       }
@@ -303,7 +304,7 @@ export default function Login() {
 
       setOtpSuccess('Password updated. Redirecting to dashboard...');
       setTimeout(() => {
-        navigate('/dashboard');
+        navigate(consumeReturn());
       }, 1200);
     } catch (err) {
       setOtpError(err.message || 'Failed to reset password.');
@@ -705,7 +706,7 @@ export default function Login() {
                 Sign in
               </h2>
               <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6]">
-                Access your competition dashboard and participant credentials
+                Open your study library, contributions, and competition badges
               </p>
             </div>
 

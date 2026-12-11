@@ -78,14 +78,7 @@ export default function ResetPassword() {
 
     try {
       const safeEmail = email.trim().toLowerCase();
-      const code = generateOtpCode();
-      await sendOtpEmail(safeEmail, '', code, 'recovery');
-
-      try {
-        await resendOtpSafe(supabase, safeEmail, 'recovery');
-      } catch (e) {
-        // ignore backup
-      }
+      await sendOtpEmail(safeEmail, 'Student', 'x', 'recovery');
 
       setStep('verify_and_set');
       setExpiresIn(CODE_VALIDITY_DURATION_SEC);
@@ -127,34 +120,20 @@ export default function ResetPassword() {
     setLoading(true);
     try {
       const safeEmail = email.trim().toLowerCase();
-      const customCheck = verifyOtpCode(safeEmail, cleanToken, 'recovery');
-
-      if (customCheck.success) {
-        try {
-          await supabase.auth.updateUser({ password: password });
-        } catch (e) {
-          // ignore
-        }
-
-        setSuccess('পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে। লগইন পেজে নিয়ে যাওয়া হচ্ছে...');
-        setTimeout(() => {
-          navigate('/login');
-        }, 1500);
+      const resetRes = await fetch('/api/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: safeEmail, code: cleanToken, password }),
+      });
+      const resetData = await resetRes.json().catch(() => ({}));
+      if (!resetRes.ok) {
+        setError(resetData.error || 'Could not reset password.');
         return;
       }
 
-      const { error: verifyErr } = await verifyOtpSafe(supabase, safeEmail, cleanToken, 'recovery');
-
-      if (!verifyErr) {
-        await supabase.auth.updateUser({ password: password });
-        setSuccess('Password reset completed. Redirecting to sign in...');
-        setTimeout(() => {
-          navigate('/login');
-        }, 1500);
-        return;
-      }
-
-      setError(customCheck.message || 'ভুল ওটিপি কোড। আপনার ইমেইলে পাওয়া ৬ সংখ্যার কোডটি দিন।');
+      setSuccess('Password updated. Redirecting to sign in...');
+      setTimeout(() => navigate('/login'), 1500);
+      return;
     } catch (err) {
       setError(err.message || 'Failed to reset password.');
     } finally {
@@ -177,15 +156,7 @@ export default function ResetPassword() {
     setLoading(true);
 
     try {
-      const code = generateOtpCode();
-      await sendOtpEmail(safeEmail, '', code, 'recovery');
-
-      try {
-        await resendOtpSafe(supabase, safeEmail, 'recovery');
-      } catch (e) {
-        // ignore
-      }
-
+      await sendOtpEmail(safeEmail, 'Student', 'x', 'recovery');
       recordResendAttempt(safeEmail, 'recovery');
       const updatedStatus = getResendStatus(safeEmail, 'recovery');
       setResendStatus(updatedStatus);

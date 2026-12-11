@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const setActiveLink = () => {
         const normalizePath = (pathname) => {
             let p = pathname.replace(/\/+$/, '') || '/';
-            if (p === '/index.html') p = '/';
+            p = p.replace(/\/index\.html$/, '') || '/';
             return p;
         };
         const currentPath = normalizePath(window.location.pathname);
@@ -51,6 +51,10 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 link.classList.remove('active');
             }
+        });
+
+        document.querySelectorAll('.nav-more').forEach((menu) => {
+            menu.classList.toggle('has-active', Boolean(menu.querySelector('a.active')));
         });
     };
 
@@ -277,14 +281,161 @@ document.addEventListener('DOMContentLoaded', () => {
         onScroll();
     };
 
+    const siteRoot = () => {
+        const script = document.querySelector('script[src*="js/main.js"]');
+        if (!script) return '';
+        return script.getAttribute('src').replace(/js\/main\.js(?:\?.*)?$/, '');
+    };
+
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[char]));
+
+    // One navigation source for every static page. Primary links stay visible.
+    // Secondary pages live under More so the header does not crowd the screen.
+    const renderSiteNav = () => {
+        const navs = document.querySelectorAll('.desktop-nav nav');
+        if (!navs.length) return;
+
+        const root = siteRoot();
+        const item = (href, label, attrs = '') => `<a href="${root}${href}"${attrs}>${label}</a>`;
+        const html = `
+            ${item('index.html', 'Home')}
+            ${item('subjects.html', 'Courses')}
+            ${item('simulators.html', 'Labs')}
+            ${item('app/#/compete', 'Compete')}
+            ${item('app/#/courses', 'Learn')}
+            ${item('app/#/workshops', 'Workshops')}
+            <div class="nav-more">
+                <button type="button" class="nav-more-toggle" aria-expanded="false" aria-haspopup="true">More</button>
+                <div class="nav-more-panel">
+                    ${item('products.html', 'Tools')}
+                    ${item('donation.html', 'Support')}
+                    ${item('about.html', 'About')}
+                    ${item('contact.html', 'Contact')}
+                    ${item('contributions.html', 'Contributors')}
+                    ${item('appreciation.html', 'Feedback')}
+                    <a href="https://ewu-studentsdesk.vercel.app/" target="_blank" rel="noopener noreferrer">EWU Desk</a>
+                </div>
+            </div>
+        `;
+
+        navs.forEach((nav) => {
+            nav.setAttribute('aria-label', 'Primary');
+            nav.innerHTML = html;
+        });
+    };
+
+    const bindMoreMenu = () => {
+        if (document.body.dataset.moreMenuBound === 'true') return;
+        document.body.dataset.moreMenuBound = 'true';
+
+        document.addEventListener('click', (event) => {
+            const toggle = event.target.closest('.nav-more-toggle');
+            if (toggle) {
+                const wrap = toggle.closest('.nav-more');
+                const willOpen = !wrap.classList.contains('open');
+                document.querySelectorAll('.nav-more.open').forEach((openMenu) => {
+                    openMenu.classList.remove('open');
+                    const openToggle = openMenu.querySelector('.nav-more-toggle');
+                    if (openToggle) openToggle.setAttribute('aria-expanded', 'false');
+                });
+                if (willOpen) {
+                    wrap.classList.add('open');
+                    toggle.setAttribute('aria-expanded', 'true');
+                }
+                return;
+            }
+
+            if (!event.target.closest('.nav-more')) {
+                document.querySelectorAll('.nav-more.open').forEach((openMenu) => {
+                    openMenu.classList.remove('open');
+                    const openToggle = openMenu.querySelector('.nav-more-toggle');
+                    if (openToggle) openToggle.setAttribute('aria-expanded', 'false');
+                });
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            document.querySelectorAll('.nav-more.open').forEach((openMenu) => {
+                openMenu.classList.remove('open');
+                const openToggle = openMenu.querySelector('.nav-more-toggle');
+                if (openToggle) openToggle.setAttribute('aria-expanded', 'false');
+            });
+        });
+    };
+
+    const CRUMB_LABELS = {
+        'subjects.html': 'Courses',
+        'simulators.html': 'Labs',
+        'products.html': 'Tools',
+        'donation.html': 'Support',
+        'about.html': 'About',
+        'contact.html': 'Contact',
+        'contributions.html': 'Contributors',
+        'appreciation.html': 'Feedback',
+        'privacy.html': 'Privacy',
+        'download-buffer.html': 'Download'
+    };
+
+    const renderCrumbs = () => {
+        if (document.querySelector('.breadcrumb, .site-crumbs')) return;
+        const main = document.querySelector('main');
+        if (!main) return;
+
+        const file = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+        if (!file || file === 'index.html') return;
+
+        const root = siteRoot();
+        const nav = document.createElement('nav');
+        nav.className = 'site-crumbs';
+        nav.setAttribute('aria-label', 'Breadcrumb');
+
+        if (file === 'subject-view.html') {
+            const subject = new URLSearchParams(window.location.search).get('subject') || 'Subject';
+            nav.innerHTML = `<a href="${root}index.html">Home</a><span aria-hidden="true">/</span><a href="${root}subjects.html">Courses</a><span aria-hidden="true">/</span><span>${escapeHtml(subject)}</span>`;
+        } else if (CRUMB_LABELS[file]) {
+            nav.innerHTML = `<a href="${root}index.html">Home</a><span aria-hidden="true">/</span><span>${CRUMB_LABELS[file]}</span>`;
+        } else {
+            return;
+        }
+
+        main.prepend(nav);
+    };
+
+    const applyBrandChrome = () => {
+        document.querySelectorAll('.logo span').forEach((el) => {
+            el.classList.add('logo-mark');
+            el.textContent = 'SRLeague';
+        });
+        document.querySelectorAll('.footer-brand h3').forEach((el) => {
+            el.textContent = 'SRLeague';
+        });
+        document.querySelectorAll('.logo img').forEach((img) => {
+            img.setAttribute('alt', 'SRLeague');
+        });
+    };
+
     // --- Initialize All Header-Dependent Scripts ---
     const initializeHeaderControls = () => {
+        applyBrandChrome();
+        renderSiteNav();
+        bindMoreMenu();
+        renderCrumbs();
+        document.querySelectorAll('.role-switch').forEach((el) => {
+            el.setAttribute('title', 'Admission prep or university courses');
+        });
         initializeNavSlider();
         handleRoleSwitch();
         handleThemeToggle();
         updateCartCount();
         setActiveLink();
-        handleStickyHeader(); // Add this
+        handleStickyHeader();
     };
 
     // --- Initialize Non-Header Scripts ---
@@ -296,6 +447,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // role switch (which reads from localStorage) is applied immediately on
     // load so the student view doesn't disappear after a refresh.
     initializeHeaderControls();
+
+    // Soft membership CTAs + live user count (non-blocking)
+    const ensureScript = (src) => {
+        if (document.querySelector(`script[src="${src}"]`)) return;
+        const s = document.createElement('script');
+        s.src = src;
+        s.defer = true;
+        document.body.appendChild(s);
+    };
+    const assetRoot = siteRoot();
+    ensureScript(`${assetRoot}js/appwrite-data.js`);
+    ensureScript(`${assetRoot}js/membership.js`);
+    ensureScript(`${assetRoot}js/broadcast.js`);
+    ensureScript(`${assetRoot}js/seo.js`);
+    ensureScript(`${assetRoot}js/mentor.js?v=emo3`);
 });
 
 

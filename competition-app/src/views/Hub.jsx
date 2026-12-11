@@ -12,46 +12,30 @@ export default function Hub() {
     ogImage: 'https://www.catalyst-smart-classroom.me/assets/icon/iconi.png'
   });
 
-  const [competitions, setCompetitions] = useState(() => {
-    try {
-      const cached = localStorage.getItem('catalyst_cached_competitions');
-      return cached ? JSON.parse(cached) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [loading, setLoading] = useState(() => {
-    try {
-      const cached = localStorage.getItem('catalyst_cached_competitions');
-      return !(cached && JSON.parse(cached).length > 0);
-    } catch {
-      return true;
-    }
-  });
+  const [competitions, setCompetitions] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [showArrangeModal, setShowArrangeModal] = useState(false);
+  const [userCount, setUserCount] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
+    // Drop stale Supabase-era cache (wrong document ids broke detail pages)
+    try {
+      localStorage.removeItem('catalyst_cached_competitions');
+    } catch {
+      /* ignore */
+    }
 
     async function fetchCompetitions() {
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Fetch timeout')), 4500)
-      );
-
       try {
-        const fetchPromise = supabase
+        const { data, error } = await supabase
           .from('competitions')
           .select('*')
           .order('created_at', { ascending: false });
 
-        const { data, error } = await Promise.race([fetchPromise, timeoutPromise]);
-
         if (error) throw error;
         if (isMounted && data) {
           setCompetitions(data);
-          try {
-            localStorage.setItem('catalyst_cached_competitions', JSON.stringify(data));
-          } catch {}
         }
       } catch (err) {
         console.warn('Competitions fetch fallback:', err.message);
@@ -63,6 +47,13 @@ export default function Hub() {
     }
 
     fetchCompetitions();
+
+    fetch('/api/stats')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (isMounted && data && typeof data.users === 'number') setUserCount(data.users);
+      })
+      .catch(() => {});
 
     return () => {
       isMounted = false;
@@ -99,14 +90,19 @@ export default function Hub() {
         <div className="space-y-4 max-w-2xl">
           <div className="inline-flex items-center gap-2 font-mono text-[12px] text-[#7B7266] dark:text-[#85858B]">
             <span className="w-4 h-[2px] bg-[#1E40AF] dark:bg-[#60A5FA]" aria-hidden="true"></span>
-            <span>Catalyst Competitions</span>
+            <span>SRLeague Compete</span>
           </div>
           <h1 className="font-display text-[36px] sm:text-[48px] leading-[1.08] tracking-[-0.025em] text-[#1F1B16] dark:text-[#EDEDED]">
             Research and robotics challenges
           </h1>
           <p className="text-[16px] leading-[24px] text-[#5E554A] dark:text-[#A1A1A6] max-w-xl">
-            Register solo or in teams, download verified participant credential cards, submit project reports, and view challenge standings.
+            A free SRLeague account unlocks registration, participant badges, team invites, and certificates. Browse challenges below anytime.
           </p>
+          {userCount != null && userCount > 0 && (
+            <p className="font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
+              {userCount} learners in SRLeague
+            </p>
+          )}
           {uniqueSponsors.length > 0 && (
             <p className="font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
               Supported by {uniqueSponsors.length} academic and industry partners
@@ -119,6 +115,12 @@ export default function Hub() {
             >
               View active challenges
             </a>
+            <Link
+              to="/register"
+              className="inline-flex items-center h-10 px-4 rounded-[8px] bg-[#F7F4EE] dark:bg-[#232325] hover:bg-[#EFE9DF] dark:hover:bg-[#2C2C30] text-[#1F1B16] dark:text-[#EDEDED] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 text-[14px] font-medium transition-colors"
+            >
+              Join free
+            </Link>
             <button
               onClick={() => setShowArrangeModal(true)}
               className="inline-flex items-center gap-2 h-10 px-4 rounded-[8px] bg-[#F7F4EE] dark:bg-[#232325] hover:bg-[#EFE9DF] dark:hover:bg-[#2C2C30] text-[#1F1B16] dark:text-[#EDEDED] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 text-[14px] font-medium transition-colors cursor-pointer"
@@ -170,7 +172,7 @@ export default function Hub() {
             {activeComps.map(comp => (
               <Link
                 key={comp.id}
-                to={`/${comp.id}`}
+                to={`/compete/${comp.id}`}
                 className="group bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-5 hover:border-[#1E40AF] dark:hover:border-[#60A5FA] transition-colors flex flex-col justify-between"
               >
                 <div className="space-y-3">
@@ -225,7 +227,7 @@ export default function Hub() {
             {completedComps.map(comp => (
               <Link
                 key={comp.id}
-                to={`/${comp.id}`}
+                to={`/compete/${comp.id}`}
                 className="group bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-5 hover:border-[#B45309] dark:hover:border-[#D97706] transition-colors flex flex-col justify-between"
               >
                 <div className="space-y-3">

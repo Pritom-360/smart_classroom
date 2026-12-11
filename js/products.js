@@ -12,29 +12,33 @@ document.addEventListener('DOMContentLoaded', function () {
     // Load software data from JSON
     loadSoftwareData();
 
-    // Load software from JSON file
     async function loadSoftwareData() {
         try {
-            // Show loading state
             if (softwareCards) {
-                softwareCards.innerHTML = '<div class="loading-message"><i class="fas fa-spinner fa-spin"></i> Loading software...</div>';
+                softwareCards.innerHTML =
+                    '<div class="loading-message"><i class="fas fa-spinner fa-spin"></i> Loading software...</div>';
+            }
+
+            if (window.NoteLabData && window.NoteLabData.fetchSoftware) {
+                try {
+                    const fromAw = await window.NoteLabData.fetchSoftware();
+                    if (fromAw && fromAw.length) {
+                        allSoftwareData = fromAw;
+                        renderSoftwareCards(allSoftwareData);
+                        initializeSearch();
+                        return;
+                    }
+                } catch (awErr) {
+                    console.warn('Appwrite software unavailable, using JSON', awErr);
+                }
             }
 
             const response = await fetch('data/software.json');
-
-            if (!response.ok) {
-                throw new Error('Failed to load software data');
-            }
-
+            if (!response.ok) throw new Error('Failed to load software data');
             const data = await response.json();
             allSoftwareData = data.software;
-
-            // Render software cards
             renderSoftwareCards(allSoftwareData);
-
-            // Initialize search functionality after rendering
             initializeSearch();
-
         } catch (error) {
             console.error('Error loading software data:', error);
             if (softwareCards) {

@@ -50,14 +50,14 @@ function weekAgoIso() {
 }
 
 export default async function handler(req, res) {
-  const { guardRequest } = await import('./_lib/shield.js');
+  const { guardRequest } = await import('../lib/shield.js');
   if (!(await guardRequest(req, res))) return;
   if (req.method !== 'GET' && req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
 
-  const { cronAuthorized, requireAdmin } = await import('./_lib/guard.js');
+  const { cronAuthorized, requireAdmin } = await import('../lib/guard.js');
   const allowed = cronAuthorized(req) || (await requireAdmin(req)).ok;
   if (!allowed) {
     res.status(401).json({ error: 'Unauthorized' });

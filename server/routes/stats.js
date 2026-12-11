@@ -1,5 +1,5 @@
-import { aw, DB, q, rateLimit, clientIp, fail } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
+import { aw, DB, q, rateLimit, clientIp, fail } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
 
 let cache = { at: 0, users: 0 };
 

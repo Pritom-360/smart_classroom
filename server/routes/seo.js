@@ -1,7 +1,7 @@
-import { fail, q, requireAdmin } from './_lib/guard.js';
-import { aw, DB } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
-import { groqJson } from './_lib/groq.js';
+import { fail, q, requireAdmin } from '../lib/guard.js';
+import { aw, DB } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
+import { groqJson } from '../lib/groq.js';
 
 const COL = 'seo_entries';
 

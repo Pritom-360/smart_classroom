@@ -1,5 +1,5 @@
-import { aw, DB, KEY, q, rateLimit, clientIp, hashCode, fail } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
+import { aw, DB, KEY, q, rateLimit, clientIp, hashCode, fail } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
 
 export default async function handler(req, res) {
   if (!(await guardRequest(req, res))) return;

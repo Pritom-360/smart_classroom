@@ -1,7 +1,7 @@
-import { cronAuthorized, fail } from '../_lib/guard.js';
-import { guardRequest } from '../_lib/shield.js';
-import { C, getSettings, listAll, sendMail } from '../_lib/portal-data.js';
-import { aw, DB } from '../_lib/guard.js';
+import { cronAuthorized, fail } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
+import { C, getSettings, listAll, sendMail } from '../lib/portal-data.js';
+import { aw, DB } from '../lib/guard.js';
 
 export default async function handler(req, res) {
   if (!(await guardRequest(req, res))) return;

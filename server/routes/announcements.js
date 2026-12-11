@@ -1,6 +1,6 @@
-import { fail } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
-import { C, listAll } from './_lib/portal-data.js';
+import { fail } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
+import { C, listAll } from '../lib/portal-data.js';
 
 export default async function handler(req, res) {
   if (!(await guardRequest(req, res))) return;

@@ -1,6 +1,6 @@
-import { fail, requireUser, rateLimit } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
-import { C, getSettings, listAll, publicWorkshop, sendMail, upsertDoc } from './_lib/portal-data.js';
+import { fail, requireUser, rateLimit } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
+import { C, getSettings, listAll, publicWorkshop, sendMail, upsertDoc } from '../lib/portal-data.js';
 
 export default async function handler(req, res) {
   if (!(await guardRequest(req, res))) return;

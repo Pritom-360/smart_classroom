@@ -1,6 +1,6 @@
-import { fail, requireAdmin } from './_lib/guard.js';
-import { aw, DB } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
+import { fail, requireAdmin } from '../lib/guard.js';
+import { aw, DB } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
 
 async function read() {
   try {

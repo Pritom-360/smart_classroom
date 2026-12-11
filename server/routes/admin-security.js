@@ -1,5 +1,5 @@
-import { fail, requireAdmin } from './_lib/guard.js';
-import { clearShieldCache, listLogs, readSettings, writeSettings } from './_lib/shield.js';
+import { fail, requireAdmin } from '../lib/guard.js';
+import { clearShieldCache, listLogs, readSettings, writeSettings } from '../lib/shield.js';
 
 export default async function handler(req, res) {
   const admin = await requireAdmin(req);

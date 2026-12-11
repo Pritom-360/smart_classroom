@@ -1,6 +1,6 @@
-import { fail, q, requireUser } from './_lib/guard.js';
-import { aw, DB } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
+import { fail, q, requireUser } from '../lib/guard.js';
+import { aw, DB } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
 
 const COL = 'learner_goals';
 const PROBLEMS = new Set(['admission', 'notes', 'labs', 'exam', 'certificate', 'budget', 'bangla', 'phone']);

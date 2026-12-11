@@ -1,7 +1,7 @@
-import { fail, requireAdmin } from './_lib/guard.js';
-import { aw, DB, q } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
-import { formatEmail, isValidEmail, renderEmail } from '../lib/email/template.js';
+import { fail, requireAdmin } from '../lib/guard.js';
+import { aw, DB, q } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
+import { formatEmail, isValidEmail, renderEmail } from '../../lib/email/template.js';
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const RESEND_FROM = process.env.RESEND_FROM || 'NoteLab <onboarding@resend.dev>';

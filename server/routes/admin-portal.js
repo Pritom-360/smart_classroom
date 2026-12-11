@@ -1,5 +1,5 @@
-import { aw, DB, fail, requireAdmin } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
+import { aw, DB, fail, requireAdmin } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
 import {
   C,
   courseByCode,
@@ -15,7 +15,7 @@ import {
   saveSettings,
   sendMail,
   upsertDoc,
-} from './_lib/portal-data.js';
+} from '../lib/portal-data.js';
 
 function cleanCourse(body) {
   return {

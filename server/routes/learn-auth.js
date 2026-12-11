@@ -1,5 +1,5 @@
-import { fail, requireUser, rateLimit, clientIp } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
+import { fail, requireUser, rateLimit, clientIp } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
 import {
   bumpCoupon,
   courseByCode,
@@ -18,7 +18,7 @@ import {
   sendMail,
   validateCoupon,
   youtubeId,
-} from './_lib/portal-data.js';
+} from '../lib/portal-data.js';
 
 function lessonPayload(doc) {
   return {
@@ -241,7 +241,7 @@ export default async function handler(req, res) {
         fail(res, 400, 'Finish the course before reviewing');
         return;
       }
-      const { listAll, C, upsertDoc } = await import('./_lib/portal-data.js');
+      const { listAll, C, upsertDoc } = await import('../lib/portal-data.js');
       const existing = await listAll(C.reviews, [
         { method: 'equal', attribute: 'userEmail', values: [user.email] },
         { method: 'equal', attribute: 'courseCode', values: [code] },

@@ -1,6 +1,6 @@
 import { randomInt } from 'crypto';
-import { aw, DB, KEY, q, rateLimit, clientIp, escapeHtml, hashCode, fail } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
+import { aw, DB, KEY, q, rateLimit, clientIp, escapeHtml, hashCode, fail } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const RESEND_FROM = process.env.RESEND_FROM || 'NoteLab <onboarding@resend.dev>';

@@ -1,7 +1,7 @@
-import { fail, requireUser } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
-import { C, listAll, removeDoc } from './_lib/portal-data.js';
-import { aw, DB } from './_lib/guard.js';
+import { fail, requireUser } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
+import { C, listAll, removeDoc } from '../lib/portal-data.js';
+import { aw, DB } from '../lib/guard.js';
 
 export default async function handler(req, res) {
   if (!(await guardRequest(req, res))) return;

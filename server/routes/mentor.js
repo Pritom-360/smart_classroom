@@ -1,7 +1,7 @@
-import { clientIp, fail, rateLimit } from './_lib/guard.js';
-import { aw, DB } from './_lib/guard.js';
-import { guardRequest } from './_lib/shield.js';
-import { groqText } from './_lib/groq.js';
+import { clientIp, fail, rateLimit } from '../lib/guard.js';
+import { aw, DB } from '../lib/guard.js';
+import { guardRequest } from '../lib/shield.js';
+import { groqText } from '../lib/groq.js';
 
 const MAP = `SRLeague (SRL, Student Rise League) pages:
 - Home: /

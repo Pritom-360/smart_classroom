@@ -92,12 +92,9 @@
       listAll('materials', []),
     ]);
     const students = courses
-      .filter((c) => c.role === 'student')
+      .filter((c) => c.role !== 'candidate')
       .map((c) => courseFromDoc(c, materials));
-    const candidates = courses
-      .filter((c) => c.role === 'candidate')
-      .map((c) => courseFromDoc(c, materials));
-    return { students, candidates };
+    return { students, candidates: [] };
   }
 
   async function fetchCourseByCode(courseCode) {
@@ -106,7 +103,7 @@
       qLimit(1),
     ]);
     const course = (page.documents || [])[0];
-    if (!course) return null;
+    if (!course || course.role === 'candidate') return null;
     const materials = await listAll('materials', [qEqual('courseId', course.$id)]);
     return courseFromDoc(course, materials);
   }

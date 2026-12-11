@@ -293,8 +293,7 @@ export default function AdminCourses() {
             {subjects.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
           <select className={field} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-            <option value="student">University (student)</option>
-            <option value="candidate">Admission (candidate)</option>
+            <option value="student">University</option>
           </select>
         </div>
         <textarea className={field} placeholder="Description" value={form.longDescription} onChange={(e) => setForm({ ...form, longDescription: e.target.value })} />

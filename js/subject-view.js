@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const newTitle = `${selectedSubject} Courses & Notes | NoteLab`;
-    const newDesc = `Free ${selectedSubject} lecture notes and course materials for Bangladesh university students and admission candidates on NoteLab.`;
+    const newDesc = `Free ${selectedSubject} lecture notes and course materials for Bangladesh university students on SRLeague.`;
 
     document.title = newTitle;
     const metaDesc = document.getElementById('meta-description');
@@ -20,34 +20,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     subjectTitle.textContent = selectedSubject + ' courses';
 
-    const loadFromJson = () => {
-        const userRole = localStorage.getItem('userRole') || 'candidate';
-        const dataUrl =
-            userRole === 'student' ? 'data/subjects_students.json' : 'data/subjects_candidates.json';
-
-        return fetch(dataUrl)
+    const loadFromJson = () =>
+        fetch('data/subjects_students.json')
             .then((r) => r.json())
             .then((data) => {
-                const allCourses = userRole === 'student' ? data.students : data.candidates;
-                const filteredCourses = allCourses.filter((c) => c.subject === selectedSubject);
-
+                const filteredCourses = (data.students || []).filter((c) => c.subject === selectedSubject);
                 if (filteredCourses.length === 0) {
-                    container.innerHTML =
-                        '<p class="info-text">No courses in this subject for the current view. Switch Candidate / Student in the header.</p>';
+                    container.innerHTML = '<p class="info-text">No university courses in this subject yet.</p>';
                     return;
                 }
-
                 renderCourses(filteredCourses);
             });
-    };
 
     const loadCourses = async () => {
         try {
             if (window.NoteLabData && window.NoteLabData.fetchCoursesBundle) {
                 const bundle = await window.NoteLabData.fetchCoursesBundle();
-                const userRole = localStorage.getItem('userRole') || 'candidate';
-                const allCourses =
-                    userRole === 'student' ? bundle.students || [] : bundle.candidates || [];
+                const allCourses = bundle.students || [];
                 const filteredCourses = allCourses.filter((c) => c.subject === selectedSubject);
                 if (filteredCourses.length) {
                     renderCourses(filteredCourses);

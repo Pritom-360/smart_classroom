@@ -161,7 +161,6 @@ export default function Contribute() {
           </select>
           <select className="border rounded-lg px-3 py-2" value={proposal.role} onChange={(e) => setProposal({ ...proposal, role: e.target.value })}>
             <option value="student">University course</option>
-            <option value="candidate">Admission prep</option>
           </select>
         </div>
         {proposal.subject === '__other' && (

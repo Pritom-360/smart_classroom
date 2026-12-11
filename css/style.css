@@ -467,18 +467,25 @@ header#main-header .container {
     font-weight: 500;
 }
 
+header#main-header,
+header#main-header .container,
+.desktop-nav,
+.nav-more {
+    overflow: visible;
+}
+
 .nav-more-panel {
     display: none;
     position: absolute;
-    top: calc(100% + 10px);
+    top: calc(100% + 8px);
     right: 0;
-    min-width: 188px;
+    min-width: 200px;
     padding: 6px;
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
     box-shadow: var(--shadow-md);
-    z-index: 30;
+    z-index: 80;
 }
 
 .nav-more.open .nav-more-panel {
@@ -1877,11 +1884,8 @@ footer {
     transform: translateY(0);
 }
 
-body.role-candidate .student-only {
-    display: none !important;
-}
-
-body.role-student .candidate-only {
+.role-switch,
+.candidate-only {
     display: none !important;
 }
 

@@ -79,6 +79,15 @@ export default function Viewer() {
     );
   }
 
+  if (!materialId) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-10 space-y-3">
+        <p>This button has no file attached yet.</p>
+        <Link to="/courses" className="text-[#0F766E]">Back to courses</Link>
+      </div>
+    );
+  }
+
   if (!material) {
     return <div className="p-10 text-center text-sm">Loading sandbox…</div>;
   }

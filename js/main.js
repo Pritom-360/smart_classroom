@@ -133,37 +133,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Role Switch Logic ---
     const handleRoleSwitch = () => {
-        const body = document.body;
-
-        const setRole = (role) => {
-            if (role === 'student') {
-                body.classList.add('role-student');
-                body.classList.remove('role-candidate');
-            } else {
-                body.classList.add('role-candidate');
-                body.classList.remove('role-student');
-            }
-            localStorage.setItem('userRole', role);
-            updateRoleToggles(role);
-            window.dispatchEvent(new CustomEvent('roleChanged', { detail: { role: role } }));
-        };
-
-        const updateRoleToggles = (role) => {
-            // Update both desktop and mobile toggles
-            const roleToggles = document.querySelectorAll('#role-toggle');
-            roleToggles.forEach(toggle => {
-                toggle.checked = (role === 'student');
-            });
-        };
-
-        document.body.addEventListener('change', (e) => {
-            if (e.target && e.target.id === 'role-toggle') {
-                setRole(e.target.checked ? 'student' : 'candidate');
-            }
-        });
-
-        const currentRole = localStorage.getItem('userRole') || 'student';
-        setRole(currentRole);
+        document.body.classList.add('role-student');
+        document.body.classList.remove('role-candidate');
+        try {
+            localStorage.removeItem('userRole');
+        } catch {
+            /* ignore */
+        }
     };
 
     // --- Theme Toggle Logic ---
@@ -195,7 +171,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Listen for theme toggle button clicks
         document.body.addEventListener('click', (e) => {
-            if (e.target && (e.target.id === 'theme-toggle' || e.target.closest('#theme-toggle'))) {
+            const dead = e.target.closest && e.target.closest('a[href="#"], a[href=""]');
+            if (dead && !dead.id) e.preventDefault();
+            if (e.target && (e.target.id === 'theme-toggle' || e.target.closest('#theme-toggle') || e.target.closest('[aria-label="Toggle theme"]'))) {
                 const isDark = body.classList.contains('dark-theme');
                 setTheme(isDark ? 'light' : 'dark');
             }
@@ -302,7 +280,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!navs.length) return;
 
         const root = siteRoot();
-        const item = (href, label, attrs = '') => `<a href="${root}${href}"${attrs}>${label}</a>`;
+        const item = (href, label, attrs = '') => {
+            const atSiteRoot = !root || root === './';
+            const url = atSiteRoot ? (href === 'index.html' ? '/' : `/${href}`) : `${root}${href}`;
+            return `<a href="${url}"${attrs}>${label}</a>`;
+        };
         const html = `
             ${item('index.html', 'Home')}
             ${item('subjects.html', 'Courses')}
@@ -348,6 +330,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     wrap.classList.add('open');
                     toggle.setAttribute('aria-expanded', 'true');
                 }
+                event.preventDefault();
+                event.stopPropagation();
                 return;
             }
 
@@ -431,9 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderSiteNav();
         bindMoreMenu();
         renderCrumbs();
-        document.querySelectorAll('.role-switch').forEach((el) => {
-            el.setAttribute('title', 'Admission prep or university courses');
-        });
+        document.querySelectorAll('.role-switch').forEach((el) => el.remove());
         initializeNavSlider();
         handleRoleSwitch();
         handleThemeToggle();

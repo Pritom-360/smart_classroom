@@ -15,50 +15,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const findCourse = (list) =>
         (list || []).find((c) => c.courseCode === courseId || c.code === courseId);
 
-    const loadFromJson = () => {
-        const userRole = localStorage.getItem('userRole') || 'candidate';
-        const dataUrl =
-            userRole === 'student' ? 'data/subjects_students.json' : 'data/subjects_candidates.json';
-        const otherUrl =
-            userRole === 'student' ? 'data/subjects_candidates.json' : 'data/subjects_students.json';
-        const otherLabel = userRole === 'student' ? 'Admission' : 'University';
-
-        return fetch(dataUrl)
+    const loadFromJson = () =>
+        fetch('data/subjects_students.json')
             .then((response) => response.json())
             .then((data) => {
-                const courses = userRole === 'student' ? data.students : data.candidates;
-                const course = findCourse(courses);
-
+                const course = findCourse(data.students);
                 if (course) {
                     renderCourse(course);
                     return;
                 }
-
-                return fetch(otherUrl)
-                    .then((response) => response.json())
-                    .then((otherData) => {
-                        const otherCourses =
-                            userRole === 'student' ? otherData.candidates : otherData.students;
-                        if (findCourse(otherCourses)) {
-                            courseDetails.innerHTML = `<p class="info-text">This course is in the ${otherLabel} view. Switch Candidate / Student in the header.</p>`;
-                            materialsContainer.innerHTML = '';
-                            return;
-                        }
-                        courseDetails.innerHTML = `<p class="error-text">Course ${courseId} was not found.</p>`;
-                        materialsContainer.innerHTML = '';
-                    });
+                courseDetails.innerHTML = `<p class="error-text">Course ${courseId} was not found.</p>`;
+                materialsContainer.innerHTML = '';
             });
-    };
 
     const loadCourse = async () => {
         try {
             if (window.NoteLabData && window.NoteLabData.fetchCourseByCode) {
                 const course = await window.NoteLabData.fetchCourseByCode(courseId);
                 if (course) {
-                    const userRole = localStorage.getItem('userRole') || 'candidate';
-                    if (course.role && course.role !== userRole) {
-                        const otherLabel = userRole === 'student' ? 'Admission' : 'University';
-                        courseDetails.innerHTML = `<p class="info-text">This course is in the ${otherLabel} view. Switch Candidate / Student in the header.</p>`;
+                    if (course.role === 'candidate') {
+                        courseDetails.innerHTML = `<p class="error-text">Course ${courseId} was not found.</p>`;
                         materialsContainer.innerHTML = '';
                         return;
                     }
@@ -89,7 +65,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (material.url) {
             return `download-buffer.html?url=${encodeURIComponent(material.url)}`;
         }
-        return '#';
+        return '';
+    }
+
+    function youtubeEmbed(raw) {
+        const value = String(raw || '').trim();
+        const list = value.match(/[?&]list=([A-Za-z0-9_-]+)/);
+        if (list) return `https://www.youtube.com/embed/videoseries?list=${list[1]}&autoplay=1`;
+        const fromUrl = value.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+        if (fromUrl) return `https://www.youtube.com/embed/${fromUrl[1]}?autoplay=1`;
+        if (/^[A-Za-z0-9_-]{11}$/.test(value)) return `https://www.youtube.com/embed/${value}?autoplay=1`;
+        if (value) return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(value)}&autoplay=1`;
+        return '';
     }
 
     function renderCourse(course) {
@@ -188,14 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else {
                 const url = sandboxUrl(material);
-
-                materialsHTML += `
-                    <li>
-                        <a href="${url}">
-                            <i class="${icon}"></i>
-                            <span>${label}</span>
-                        </a>
-                    </li>`;
+                materialsHTML += url
+                    ? `<li><a href="${url}"><i class="${icon}"></i><span>${label}</span></a></li>`
+                    : `<li><span class="material-title"><i class="${icon}"></i> ${label} — link not added yet</span></li>`;
             }
         });
         materialsHTML += '</ul>';
@@ -214,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const iframe = document.createElement('iframe');
                 iframe.width = '100%';
                 iframe.height = '100%';
-                iframe.src = `https://www.youtube.com/embed/videoseries?list=${playlistId}&autoplay=1`;
+                iframe.src = youtubeEmbed(playlistId);
                 iframe.title = 'YouTube video player';
                 iframe.frameBorder = '0';
                 iframe.allow =

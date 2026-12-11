@@ -53,7 +53,7 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
         {/* Brand Mark & Wordmark */}
-        <Link to="/" className="flex items-center gap-2.5 shrink-0">
+        <a href="/" className="flex items-center gap-2.5 shrink-0">
           <img
             src={`${import.meta.env.BASE_URL}srleague.png?v=2`}
             alt="SRLeague"
@@ -62,7 +62,7 @@ export default function Header() {
           <span className="font-semibold text-[16px] leading-none tracking-[-0.01em] text-[#0F1C1A] dark:text-[#EDEDED]">
             SRLeague
           </span>
-        </Link>
+        </a>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-1 text-[14px] text-[#4A5C58] dark:text-[#A1A1A6]">

@@ -137,9 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const renderCurrentRole = () => {
-        const userRole = localStorage.getItem('userRole') || 'candidate';
-        const dataToRender =
-            userRole === 'student' ? allSubjectsData.student : allSubjectsData.candidate;
+        const dataToRender = allSubjectsData.student;
         const searchTerm = (searchInput.value || '').toLowerCase().trim();
 
         if (!dataToRender) return;
@@ -152,10 +150,9 @@ document.addEventListener('DOMContentLoaded', () => {
         renderSearchResults(dataToRender, searchTerm);
     };
 
-    const applyBundle = (studentCourses, candidateCourses) => {
+    const applyBundle = (studentCourses) => {
         allSubjectsData = {
             student: buildStructure(studentCourses),
-            candidate: buildStructure(candidateCourses),
         };
 
         window.renderFinal = (data) => {
@@ -166,27 +163,22 @@ document.addEventListener('DOMContentLoaded', () => {
         window.allDataFinal = allSubjectsData;
 
         renderCurrentRole();
-        window.addEventListener('roleChanged', renderCurrentRole);
     };
 
     const loadFromJson = () =>
-        Promise.all([
-            fetch('data/subjects_students.json')
-                .then((r) => r.json())
-                .catch(() => ({ students: [] })),
-            fetch('data/subjects_candidates.json')
-                .then((r) => r.json())
-                .catch(() => ({ candidates: [] })),
-        ]).then(([studentsData, candidatesData]) => {
-            applyBundle(studentsData.students || [], candidatesData.candidates || []);
-        });
+        fetch('data/subjects_students.json')
+            .then((r) => r.json())
+            .catch(() => ({ students: [] }))
+            .then((studentsData) => {
+                applyBundle(studentsData.students || []);
+            });
 
     const load = async () => {
         try {
             if (window.NoteLabData && window.NoteLabData.fetchCoursesBundle) {
                 const bundle = await window.NoteLabData.fetchCoursesBundle();
-                if ((bundle.students || []).length || (bundle.candidates || []).length) {
-                    applyBundle(bundle.students || [], bundle.candidates || []);
+                if ((bundle.students || []).length) {
+                    applyBundle(bundle.students || []);
                     return;
                 }
             }
@@ -220,9 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     searchInput.addEventListener('input', () => {
         syncSearchUrl();
         if (typeof window.renderFinal === 'function' && window.allDataFinal) {
-            const userRole = localStorage.getItem('userRole') || 'candidate';
-            const currentData =
-                userRole === 'student' ? window.allDataFinal.student : window.allDataFinal.candidate;
+            const currentData = window.allDataFinal.student;
             const searchTerm = searchInput.value.toLowerCase().trim();
             if (!currentData) return;
             if (!searchTerm) {

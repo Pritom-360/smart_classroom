@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Mail,
@@ -14,6 +13,7 @@ import {
   Timer
 } from 'lucide-react';
 import { supabase } from '../utils/supabase';
+import { account, ID } from '../lib/appwrite';
 import { consumeReturn } from '../portal/returnTo';
 import { verifyOtpSafe, resendOtpSafe, parseSupabaseError } from '../utils/supabaseErrorHelper';
 import useDocumentMetadata from '../hooks/useDocumentMetadata';
@@ -33,7 +33,6 @@ export default function Register() {
     canonicalUrl: 'https://www.catalyst-smart-classroom.me/app/#/register'
   });
 
-  const { signUp } = useAuth();
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState('');
@@ -107,34 +106,19 @@ export default function Register() {
   }, [isVerifying, expiresIn]);
 
   useEffect(() => {
-    let pollInterval;
-    if (isVerifying && email && password) {
-      pollInterval = setInterval(async () => {
-        try {
-          const safeEmail = email.toLowerCase().trim();
-          const { data, error } = await supabase.auth.signInWithPassword({
-            email: safeEmail,
-            password: password,
-          });
-          if (!error && data?.session) {
-            clearInterval(pollInterval);
-            setOtpSuccess('ইমেইল নিশ্চিতকরণ সফল হয়েছে। Dashboard-এ নিয়ে যাওয়া হচ্ছে...');
-            sessionStorage.removeItem('catalyst_pending_verify_email');
-            sessionStorage.removeItem('catalyst_pending_verify_name');
-            sessionStorage.removeItem('catalyst_otp_expires_at');
-            setTimeout(() => {
-              navigate(consumeReturn('/welcome'));
-            }, 800);
-          }
-        } catch (e) {
-          // silently wait
-        }
-      }, 3000);
-    }
+    if (!isVerifying) return undefined;
+    let stop = false;
+    supabase.auth.getSession().then(({ data }) => {
+      if (stop || !data?.session?.user) return;
+      sessionStorage.removeItem('catalyst_pending_verify_email');
+      sessionStorage.removeItem('catalyst_pending_verify_name');
+      sessionStorage.removeItem('catalyst_otp_expires_at');
+      navigate(consumeReturn('/welcome'));
+    }).catch(() => {});
     return () => {
-      if (pollInterval) clearInterval(pollInterval);
+      stop = true;
     };
-  }, [isVerifying, email, password, navigate]);
+  }, [isVerifying, navigate]);
 
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
@@ -157,13 +141,17 @@ export default function Register() {
     const safeName = fullName.trim();
 
     try {
-      const data = await signUp(safeEmail, password, safeName);
-
-      if (data?.session) {
-        navigate(consumeReturn('/welcome'));
+      const { success, parsed } = await resendOtpSafe(supabase, safeEmail, 'signup');
+      if (!success) {
+        setError(parsed?.message || 'Could not send the code.');
         return;
       }
 
+      sessionStorage.setItem('srl-pending-signup', JSON.stringify({
+        email: safeEmail,
+        name: safeName,
+        password,
+      }));
       const expireTime = Date.now() + CODE_VALIDITY_DURATION_SEC * 1000;
       sessionStorage.setItem('catalyst_pending_verify_email', safeEmail);
       sessionStorage.setItem('catalyst_pending_verify_name', safeName);
@@ -172,7 +160,7 @@ export default function Register() {
       setIsVerifying(true);
       setExpiresIn(CODE_VALIDITY_DURATION_SEC);
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      setOtpSuccess(`আপনার ইমেইলে একটি ৬-সংখ্যার ওটিপি কোড পাঠানো হয়েছে (sent to ${safeEmail})`);
+      setOtpSuccess(`আপনার ইমেইলে একটি ৬-সংখ্যার কোড পাঠানো হয়েছে (sent to ${safeEmail}). কোড মিললে তবেই অ্যাকাউন্ট তৈরি হবে।`);
     } catch (err) {
       const message = err?.message || '';
       if (/already exists|same email|user_already_exists/i.test(message)) {
@@ -208,35 +196,30 @@ export default function Register() {
       const { error: verifyErr } = await verifyOtpSafe(supabase, safeEmail, cleanToken, 'signup');
 
       if (!verifyErr) {
-        setOtpSuccess('একাউন্ট সফলভাবে ভেরিফাই হয়েছে। Dashboard-এ পাঠানো হচ্ছে...');
+        const pending = JSON.parse(sessionStorage.getItem('srl-pending-signup') || 'null');
+        if (!pending?.email || !pending?.password) {
+          setOtpError('Start registration again. Nothing was saved yet.');
+          return;
+        }
+        try {
+          await account.create(ID.unique(), pending.email, pending.password, pending.name || 'Student');
+        } catch (createErr) {
+          const message = createErr?.message || '';
+          if (/already exists|same email/i.test(message)) {
+            sessionStorage.removeItem('srl-pending-signup');
+            sessionStorage.setItem('srl-signin-notice', 'This email already has an account. Please sign in.');
+            navigate('/login');
+            return;
+          }
+          throw createErr;
+        }
+        sessionStorage.removeItem('srl-pending-signup');
         sessionStorage.removeItem('catalyst_pending_verify_email');
         sessionStorage.removeItem('catalyst_pending_verify_name');
         sessionStorage.removeItem('catalyst_otp_expires_at');
-        setTimeout(() => {
-          navigate(consumeReturn('/welcome'));
-        }, 1000);
+        sessionStorage.setItem('srl-signin-notice', 'Email verified. Your account is ready. Please sign in.');
+        navigate('/login');
         return;
-      }
-
-      if (password) {
-        try {
-          const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
-            email: safeEmail,
-            password: password,
-          });
-          if (!signInErr && signInData?.session) {
-            setOtpSuccess('অ্যাকাউন্টটি ইতিমধ্যেই ভেরিফাইড হয়েছে। Dashboard-এ পাঠানো হচ্ছে...');
-            sessionStorage.removeItem('catalyst_pending_verify_email');
-            sessionStorage.removeItem('catalyst_pending_verify_name');
-            sessionStorage.removeItem('catalyst_otp_expires_at');
-            setTimeout(() => {
-              navigate(consumeReturn('/welcome'));
-            }, 1000);
-            return;
-          }
-        } catch (e) {
-          // ignore
-        }
       }
 
       const parsed = parseSupabaseError(verifyErr);

@@ -130,7 +130,7 @@ export const AuthProvider = ({ children }) => {
     setSession({ user: u });
     setProfile(p);
     rememberAccount(u, p);
-    return { user: u, profile: p };
+    return { session: { user: u }, user: u, profile: p };
   };
 
   const signIn = async (email, password) => {

@@ -36,6 +36,11 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState(() => {
+    const text = sessionStorage.getItem('srl-signin-notice') || '';
+    if (text) sessionStorage.removeItem('srl-signin-notice');
+    return text;
+  });
   const [loading, setLoading] = useState(false);
 
   const [otpCode, setOtpCode] = useState('');
@@ -86,31 +91,16 @@ export default function Login() {
   }, [viewMode, expiresIn]);
 
   useEffect(() => {
-    let pollInterval;
-    const targetEmail = (otpEmail || email).toLowerCase().trim();
-    if (viewMode === 'unconfirmed_verify' && targetEmail && password) {
-      pollInterval = setInterval(async () => {
-        try {
-          const { data, error } = await supabase.auth.signInWithPassword({
-            email: targetEmail,
-            password: password,
-          });
-          if (!error && data?.session) {
-            clearInterval(pollInterval);
-            setOtpSuccess('ইমেইল নিশ্চিতকরণ সফল হয়েছে। Dashboard-এ নিয়ে যাওয়া হচ্ছে...');
-            setTimeout(() => {
-              navigate(consumeReturn());
-            }, 800);
-          }
-        } catch (e) {
-          // silently wait
-        }
-      }, 3000);
-    }
+    if (viewMode !== 'unconfirmed_verify') return undefined;
+    let stop = false;
+    supabase.auth.getSession().then(({ data }) => {
+      if (stop || !data?.session?.user) return;
+      navigate(consumeReturn());
+    }).catch(() => {});
     return () => {
-      if (pollInterval) clearInterval(pollInterval);
+      stop = true;
     };
-  }, [viewMode, otpEmail, email, password, navigate]);
+  }, [viewMode, navigate]);
 
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
@@ -726,6 +716,13 @@ export default function Login() {
                 Open your study library, contributions, and competition badges
               </p>
             </div>
+
+            {notice && (
+              <div className="bg-[#16A34A]/10 border border-[#16A34A]/25 rounded-[8px] p-3.5 flex items-start gap-2.5 text-[#16A34A] text-[13px]">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+                <span>{notice}</span>
+              </div>
+            )}
 
             {error && (
               <div className="bg-[#DC2626]/10 dark:bg-[#E5484D]/15 border border-[#DC2626]/25 rounded-[8px] p-3.5 flex items-start gap-2.5 text-[#DC2626] dark:text-[#E5484D] text-[13px]">

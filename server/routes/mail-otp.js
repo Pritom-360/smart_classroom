@@ -85,12 +85,8 @@ export default async function handler(req, res) {
       fail(res, 404, 'Account not found. Please create an account.');
       return;
     }
-    if (purpose === 'signup' && accountUser && accountUser.emailVerification !== false) {
+    if (purpose === 'signup' && accountUser) {
       fail(res, 409, 'This email already has an account. Please sign in.');
-      return;
-    }
-    if (purpose === 'signup' && !accountUser) {
-      fail(res, 404, 'Account not found. Please create an account.');
       return;
     }
 

@@ -167,11 +167,11 @@ export default function GlobalLeaderboard() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
       {/* Page header */}
-      <div className="space-y-2 border-b border-[#1F1B16]/10 dark:border-[#EDEDED]/10 pb-6">
-        <h1 className="font-display text-[32px] sm:text-[40px] text-[#1F1B16] dark:text-[#EDEDED] leading-tight tracking-[-0.02em]">
+      <div className="space-y-2 border-b border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 pb-6">
+        <h1 className="font-display text-[32px] sm:text-[40px] text-[#0F1C1A] dark:text-[#EDEDED] leading-tight tracking-[-0.02em]">
           Global leaderboard
         </h1>
-        <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6] max-w-2xl">
+        <p className="text-[14px] text-[#4A5C58] dark:text-[#A1A1A6] max-w-2xl">
           Scores are tallied from completed challenges: participation (+10 pts), champion (+100 pts), 1st runner up (+60 pts), and 2nd runner up (+40 pts).
         </p>
       </div>
@@ -179,26 +179,26 @@ export default function GlobalLeaderboard() {
       {/* Control bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="w-full sm:max-w-xs relative">
-          <Search className="w-4 h-4 text-[#7B7266] dark:text-[#85858B] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
+          <Search className="w-4 h-4 text-[#6B7C77] dark:text-[#85858B] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search participants"
-            className="w-full h-10 bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] pl-9 pr-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+            className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] pl-9 pr-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
           />
         </div>
-        <div className="font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
+        <div className="font-mono text-[12px] text-[#6B7C77] dark:text-[#85858B] tabular">
           Total competitors: {leaderboard.length}
         </div>
       </div>
 
       {/* Leaderboard table */}
-      <div className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] overflow-hidden">
+      <div className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[12px] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#EFE9DF]/70 dark:bg-[#232325] border-b border-[#1F1B16]/10 dark:border-[#EDEDED]/10 text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6]">
+              <tr className="bg-[#E8F0EE]/70 dark:bg-[#1A2B27] border-b border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6]">
                 <th className="px-5 py-3 text-center w-16">Rank</th>
                 <th className="px-5 py-3">Competitor</th>
                 <th className="px-5 py-3 text-right w-32">Participations</th>
@@ -206,10 +206,10 @@ export default function GlobalLeaderboard() {
                 <th className="px-5 py-3 text-right w-32 pr-6">Points</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1F1B16]/8 dark:divide-[#EDEDED]/8 text-[14px]">
+            <tbody className="divide-y divide-[#0F1C1A]/8 dark:divide-[#EDEDED]/8 text-[14px]">
               {paginatedLeaderboard.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="px-5 py-10 text-center text-[#7B7266] dark:text-[#85858B]">
+                  <td colSpan="5" className="px-5 py-10 text-center text-[#6B7C77] dark:text-[#85858B]">
                     No competitors matched your search
                   </td>
                 </tr>
@@ -218,14 +218,14 @@ export default function GlobalLeaderboard() {
                   const rank = (currentPage - 1) * ITEMS_PER_PAGE + idx + 1;
                   const isTopThree = rank <= 3;
                   return (
-                    <tr key={idx} className="hover:bg-[#F7F4EE] dark:hover:bg-[#232325]/60 transition-colors">
+                    <tr key={idx} className="hover:bg-[#F3F7F6] dark:hover:bg-[#1A2B27]/60 transition-colors">
                       <td className="px-5 py-3.5 text-center">
                         <span className={`inline-flex items-center justify-center min-w-[28px] h-7 px-1.5 rounded-[6px] font-mono text-[12px] font-medium tabular ${
                           rank === 1
                             ? 'bg-[#B45309]/15 text-[#B45309] dark:bg-[#D97706]/20 dark:text-[#D97706]'
                             : isTopThree
-                            ? 'bg-[#EFE9DF] text-[#1F1B16] dark:bg-[#232325] dark:text-[#EDEDED]'
-                            : 'text-[#7B7266] dark:text-[#85858B]'
+                            ? 'bg-[#E8F0EE] text-[#0F1C1A] dark:bg-[#1A2B27] dark:text-[#EDEDED]'
+                            : 'text-[#6B7C77] dark:text-[#85858B]'
                         }`}>
                           {String(rank).padStart(2, '0')}
                         </span>
@@ -233,16 +233,16 @@ export default function GlobalLeaderboard() {
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           {user.avatar ? (
-                            <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 object-cover" />
+                            <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 object-cover" />
                           ) : (
                             <div className="w-8 h-8 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-full flex items-center justify-center font-medium text-[12px] uppercase">
                               {user.name.charAt(0)}
                             </div>
                           )}
-                          <span className="font-medium text-[#1F1B16] dark:text-[#EDEDED]">{user.name}</span>
+                          <span className="font-medium text-[#0F1C1A] dark:text-[#EDEDED]">{user.name}</span>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 text-right font-mono text-[13px] text-[#5E554A] dark:text-[#A1A1A6] tabular">
+                      <td className="px-5 py-3.5 text-right font-mono text-[13px] text-[#4A5C58] dark:text-[#A1A1A6] tabular">
                         {user.participations}
                       </td>
                       <td className="px-5 py-3.5 text-right">
@@ -263,21 +263,21 @@ export default function GlobalLeaderboard() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-[#1F1B16]/10 dark:border-[#EDEDED]/10 px-5 py-3.5 bg-[#F7F4EE]/60 dark:bg-[#141415]">
+          <div className="flex items-center justify-between border-t border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 px-5 py-3.5 bg-[#F3F7F6]/60 dark:bg-[#0B1614]">
             <button
               onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
-              className="h-8 px-3 bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 text-[13px] font-medium rounded-[6px] text-[#5E554A] dark:text-[#A1A1A6] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] disabled:opacity-40 transition-colors cursor-pointer"
+              className="h-8 px-3 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[13px] font-medium rounded-[6px] text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] disabled:opacity-40 transition-colors cursor-pointer"
             >
               Previous
             </button>
-            <span className="font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
+            <span className="font-mono text-[12px] text-[#6B7C77] dark:text-[#85858B] tabular">
               Page {currentPage} of {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
               disabled={currentPage === totalPages}
-              className="h-8 px-3 bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 text-[13px] font-medium rounded-[6px] text-[#5E554A] dark:text-[#A1A1A6] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] disabled:opacity-40 transition-colors cursor-pointer"
+              className="h-8 px-3 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[13px] font-medium rounded-[6px] text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] disabled:opacity-40 transition-colors cursor-pointer"
             >
               Next
             </button>

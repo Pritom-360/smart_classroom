@@ -458,7 +458,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const assetRoot = siteRoot();
     ensureScript(`${assetRoot}js/appwrite-data.js`);
-    ensureScript(`${assetRoot}js/membership.js`);
+    ensureScript(`${assetRoot}js/membership.js?v=session1`);
     ensureScript(`${assetRoot}js/broadcast.js`);
     ensureScript(`${assetRoot}js/seo.js`);
     ensureScript(`${assetRoot}js/mentor.js?v=emo3`);

@@ -12,22 +12,22 @@ export default function CartDrawer() {
   return (
     <div className="fixed inset-0 z-[70] flex justify-end bg-black/40" onClick={() => cart.setOpen(false)}>
       <aside
-        className="h-full w-full max-w-md bg-[#FDFBF7] dark:bg-[#19191B] border-l border-[#1F1B16]/10 dark:border-[#EDEDED]/10 p-5 flex flex-col"
+        className="h-full w-full max-w-md bg-[#FFFFFF] dark:bg-[#12201D] border-l border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 p-5 flex flex-col"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between">
           <h2 className="font-display text-2xl">Cart</h2>
-          <button type="button" aria-label="Close cart" onClick={() => cart.setOpen(false)} className="w-9 h-9 rounded-lg hover:bg-[#EFE9DF] dark:hover:bg-[#232325]">
+          <button type="button" aria-label="Close cart" onClick={() => cart.setOpen(false)} className="w-9 h-9 rounded-lg hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">
             <X className="w-4 h-4 mx-auto" />
           </button>
         </div>
         <div className="mt-4 flex-1 overflow-auto space-y-3">
-          {!cart.items.length && <p className="text-sm text-[#7B7266]">Your cart is empty.</p>}
+          {!cart.items.length && <p className="text-sm text-[#6B7C77]">Your cart is empty.</p>}
           {cart.items.map((item) => (
-            <div key={item.courseCode} className="border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-xl p-3 flex justify-between gap-3">
+            <div key={item.courseCode} className="border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-xl p-3 flex justify-between gap-3">
               <div>
                 <p className="font-medium">{item.title}</p>
-                <p className="text-xs text-[#7B7266]">{item.courseCode}</p>
+                <p className="text-xs text-[#6B7C77]">{item.courseCode}</p>
               </div>
               <div className="text-right">
                 <p>{taka(item.price)}</p>
@@ -38,12 +38,12 @@ export default function CartDrawer() {
             </div>
           ))}
         </div>
-        <div className="pt-4 border-t border-[#1F1B16]/10 dark:border-[#EDEDED]/10 space-y-3">
+        <div className="pt-4 border-t border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 space-y-3">
           <p className="flex justify-between font-medium"><span>Total</span><span>{taka(total)}</span></p>
           <Link
             to="/cart"
             onClick={() => cart.setOpen(false)}
-            className="h-11 rounded-lg bg-[#0F766E] text-[#FDFBF7] dark:bg-[#EDEDED] dark:text-[#141415] flex items-center justify-center font-medium"
+            className="h-11 rounded-lg bg-[#0F766E] text-[#FFFFFF] dark:bg-[#EDEDED] dark:text-[#0B1614] flex items-center justify-center font-medium"
           >
             Checkout
           </Link>

@@ -1,6 +1,32 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { account, databases, DB_ID, COLLECTIONS, ID, Query, profilePerms, APPWRITE_PROJECT } from '../lib/appwrite';
 
+const ACCOUNT_KEY = 'srl-account';
+
+function rememberAccount(user, profile) {
+  try {
+    localStorage.setItem(
+      ACCOUNT_KEY,
+      JSON.stringify({
+        id: user.$id,
+        name: profile?.fullName || user.name || user.email || 'Student',
+        email: user.email || '',
+        admin: Boolean(user.labels?.includes('admin') || profile?.role === 'admin'),
+      })
+    );
+  } catch {
+    /* private mode */
+  }
+}
+
+function forgetAccount() {
+  try {
+    localStorage.removeItem(ACCOUNT_KEY);
+  } catch {
+    /* private mode */
+  }
+}
+
 const AuthContext = createContext({
   session: null,
   user: null,
@@ -47,20 +73,37 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
+    const stored = window.localStorage.getItem('cookieFallback') || '';
+    if (!stored.includes(`a_session_${APPWRITE_PROJECT}`)) {
+      setUser(null);
+      setSession(null);
+      setProfile(null);
+      forgetAccount();
+      setLoading(false);
+      return;
+    }
     try {
-      const stored = window.localStorage.getItem('cookieFallback') || '';
-      if (!stored.includes(`a_session_${APPWRITE_PROJECT}`)) {
-        setUser(null);
-        setSession(null);
-        setProfile(null);
-        return;
-      }
       const u = await account.get();
       setUser(u);
       setSession({ user: u });
-      const p = await ensureProfile(u);
+      let p = null;
+      try {
+        p = await ensureProfile(u);
+      } catch {
+        p = null;
+      }
       setProfile(p);
-    } catch {
+      rememberAccount(u, p);
+    } catch (err) {
+      const expired = err?.code === 401 || err?.type === 'user_unauthorized' || err?.type === 'general_unauthorized_scope';
+      if (expired) {
+        try {
+          localStorage.removeItem('cookieFallback');
+        } catch {
+          /* private mode */
+        }
+        forgetAccount();
+      }
       setUser(null);
       setSession(null);
       setProfile(null);
@@ -77,20 +120,32 @@ export const AuthProvider = ({ children }) => {
     await account.create(ID.unique(), email, password, fullName);
     await account.createEmailPasswordSession(email, password);
     const u = await account.get();
-    const p = await ensureProfile(u, fullName);
+    let p = null;
+    try {
+      p = await ensureProfile(u, fullName);
+    } catch {
+      p = null;
+    }
     setUser(u);
     setSession({ user: u });
     setProfile(p);
+    rememberAccount(u, p);
     return { user: u, profile: p };
   };
 
   const signIn = async (email, password) => {
     await account.createEmailPasswordSession(email, password);
     const u = await account.get();
-    const p = await ensureProfile(u);
+    let p = null;
+    try {
+      p = await ensureProfile(u);
+    } catch {
+      p = null;
+    }
     setUser(u);
     setSession({ user: u });
     setProfile(p);
+    rememberAccount(u, p);
     return { user: u, profile: p };
   };
 
@@ -100,6 +155,12 @@ export const AuthProvider = ({ children }) => {
     } catch {
       /* ignore */
     }
+    try {
+      localStorage.removeItem('cookieFallback');
+    } catch {
+      /* private mode */
+    }
+    forgetAccount();
     setUser(null);
     setSession(null);
     setProfile(null);

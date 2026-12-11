@@ -17,6 +17,14 @@ async function latestOtp(email, purpose) {
   return docs.documents?.[0] || null;
 }
 
+async function findAuthUser(email) {
+  const listed = await aw(
+    `/users?queries[]=${q({ method: 'equal', attribute: 'email', values: [email] })}&` +
+      `queries[]=${q({ method: 'limit', values: [1] })}`
+  );
+  return listed.users?.[0] || null;
+}
+
 async function bumpAttempts(doc) {
   const next = Number(doc.attempts || 0) + 1;
   if (next >= 5) {
@@ -69,6 +77,20 @@ export default async function handler(req, res) {
       }
       await aw(`/databases/${DB}/collections/otp_codes/documents/${doc.$id}`, { method: 'DELETE' });
       res.status(200).json({ success: true });
+      return;
+    }
+
+    const accountUser = await findAuthUser(safeEmail);
+    if (purpose === 'recovery' && !accountUser) {
+      fail(res, 404, 'Account not found. Please create an account.');
+      return;
+    }
+    if (purpose === 'signup' && accountUser && accountUser.emailVerification !== false) {
+      fail(res, 409, 'This email already has an account. Please sign in.');
+      return;
+    }
+    if (purpose === 'signup' && !accountUser) {
+      fail(res, 404, 'Account not found. Please create an account.');
       return;
     }
 

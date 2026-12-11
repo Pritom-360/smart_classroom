@@ -176,16 +176,16 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[16px] p-6 sm:p-8 space-y-5">
+      <div className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[16px] p-6 sm:p-8 space-y-5">
 
         <div className="space-y-2">
           <div className="w-10 h-10 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-[8px] flex items-center justify-center">
             <Key className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <h2 className="font-display text-[26px] text-[#1F1B16] dark:text-[#EDEDED] leading-tight">
+          <h2 className="font-display text-[26px] text-[#0F1C1A] dark:text-[#EDEDED] leading-tight">
             Reset password
           </h2>
-          <p className="text-[14px] text-[#5E554A] dark:text-[#A1A1A6]">
+          <p className="text-[14px] text-[#4A5C58] dark:text-[#A1A1A6]">
             {step === 'request'
               ? 'Enter your email to receive a 6-digit recovery code'
               : `Enter the code sent to ${email} and set a new password`}
@@ -210,7 +210,12 @@ export default function ResetPassword() {
         {error && (
           <div className="bg-[#DC2626]/10 dark:bg-[#E5484D]/15 border border-[#DC2626]/25 rounded-[8px] p-3.5 flex items-start gap-2.5 text-[#DC2626] dark:text-[#E5484D] text-[13px]">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
-            <span>{error}</span>
+            <span>
+              {error}{' '}
+              {/create an account/i.test(error) && (
+                <Link to="/register" className="underline font-medium">Create account</Link>
+              )}
+            </span>
           </div>
         )}
 
@@ -224,7 +229,7 @@ export default function ResetPassword() {
         {step === 'request' ? (
           <form onSubmit={handleRequestCode} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] flex items-center gap-1.5">
+              <label className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5" strokeWidth={1.5} /> Account email
               </label>
               <input
@@ -232,7 +237,7 @@ export default function ResetPassword() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+                className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
                 placeholder="you@example.com"
                 autoFocus
               />
@@ -241,7 +246,7 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] font-medium rounded-[8px] transition-colors flex items-center justify-center gap-2 text-[14px] disabled:opacity-50 cursor-pointer"
+              className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors flex items-center justify-center gap-2 text-[14px] disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
@@ -253,7 +258,7 @@ export default function ResetPassword() {
         ) : (
           <form onSubmit={handleVerifyAndSet} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] block">
+              <label className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] block">
                 Recovery code
               </label>
               <input
@@ -264,13 +269,13 @@ export default function ResetPassword() {
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9a-zA-Z]/g, '').trim())}
                 placeholder="123456"
-                className="w-full h-11 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/15 dark:border-[#EDEDED]/15 focus:border-[#1E40AF] dark:focus:border-[#60A5FA] rounded-[8px] px-4 text-center font-mono text-[18px] tracking-[0.2em] outline-none text-[#1F1B16] dark:text-[#EDEDED] tabular"
+                className="w-full h-11 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-[#EDEDED]/15 focus:border-[#1E40AF] dark:focus:border-[#60A5FA] rounded-[8px] px-4 text-center font-mono text-[18px] tracking-[0.2em] outline-none text-[#0F1C1A] dark:text-[#EDEDED] tabular"
                 autoFocus
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] flex items-center gap-1.5">
+              <label className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5" strokeWidth={1.5} /> New password
               </label>
               <input
@@ -278,14 +283,14 @@ export default function ResetPassword() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+                className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
                 placeholder="Minimum 6 characters"
                 minLength={6}
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] flex items-center gap-1.5">
+              <label className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5" strokeWidth={1.5} /> Confirm new password
               </label>
               <input
@@ -293,7 +298,7 @@ export default function ResetPassword() {
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+                className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
                 placeholder="Re-enter password"
               />
             </div>
@@ -301,7 +306,7 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={loading || otpCode.length < 6 || isExpired}
-              className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] font-medium rounded-[8px] transition-colors flex items-center justify-center gap-2 text-[14px] disabled:opacity-50 cursor-pointer"
+              className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors flex items-center justify-center gap-2 text-[14px] disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
@@ -310,8 +315,8 @@ export default function ResetPassword() {
               )}
             </button>
 
-            <div className="pt-3 border-t border-[#1F1B16]/10 dark:border-[#EDEDED]/10 space-y-2.5">
-              <div className="flex items-center justify-between font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] tabular">
+            <div className="pt-3 border-t border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 space-y-2.5">
+              <div className="flex items-center justify-between font-mono text-[12px] text-[#6B7C77] dark:text-[#85858B] tabular">
                 <span>Resends today: {resendStatus.count}/{MAX_DAILY_RESENDS}</span>
                 <span>{resendStatus.remaining} remaining</span>
               </div>
@@ -320,7 +325,7 @@ export default function ResetPassword() {
                 type="button"
                 disabled={cooldown > 0 || resendStatus.isMaxed || loading}
                 onClick={handleResend}
-                className="w-full h-9 px-4 rounded-[8px] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 bg-[#F7F4EE] hover:bg-[#EFE9DF] dark:bg-[#232325] dark:hover:bg-[#2C2C30] text-[13px] font-medium text-[#1F1B16] dark:text-[#EDEDED] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-9 px-4 rounded-[8px] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 bg-[#F3F7F6] hover:bg-[#E8F0EE] dark:bg-[#1A2B27] dark:hover:bg-[#2C2C30] text-[13px] font-medium text-[#0F1C1A] dark:text-[#EDEDED] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
                 {resendStatus.isMaxed

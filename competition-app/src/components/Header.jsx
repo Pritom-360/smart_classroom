@@ -49,38 +49,38 @@ export default function Header() {
   const isAdmin = Boolean(user?.labels?.includes('admin') || profile?.role === 'admin');
 
   return (
-    <header className="sticky top-0 z-50 bg-[#FDFBF7] dark:bg-[#19191B] border-b border-[#1F1B16]/10 dark:border-[#EDEDED]/10 transition-colors duration-150">
+    <header className="sticky top-0 z-50 bg-[#FFFFFF]/85 dark:bg-[#12201D]/85 backdrop-blur-md border-b border-[#0F1C1A]/10 dark:border-[#EDEDED]/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
         {/* Brand Mark & Wordmark */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0">
           <img
             src={`${import.meta.env.BASE_URL}iconi.png`}
-            alt="Smart Classroom"
+            alt="SRLeague"
             className="w-7 h-7 object-contain rounded-[4px]"
           />
-          <span className="font-semibold text-[16px] leading-none tracking-[-0.01em] text-[#1F1B16] dark:text-[#EDEDED]">
+          <span className="font-semibold text-[16px] leading-none tracking-[-0.01em] text-[#0F1C1A] dark:text-[#EDEDED]">
             SRLeague
           </span>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1 text-[14px] text-[#5E554A] dark:text-[#A1A1A6]">
+        <nav className="hidden md:flex items-center gap-1 text-[14px] text-[#4A5C58] dark:text-[#A1A1A6]">
           <a
             href="/"
-            className="px-2.5 py-2 rounded-[6px] hover:bg-[#EFE9DF] dark:hover:bg-[#232325] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] transition-colors"
+            className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
           >
             Home
           </a>
           <a
             href="/subjects.html"
-            className="px-2.5 py-2 rounded-[6px] hover:bg-[#EFE9DF] dark:hover:bg-[#232325] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] transition-colors"
+            className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
           >
             Courses
           </a>
           <a
             href="/simulators.html"
-            className="px-2.5 py-2 rounded-[6px] hover:bg-[#EFE9DF] dark:hover:bg-[#232325] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] transition-colors"
+            className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
           >
             Labs
           </a>
@@ -88,8 +88,8 @@ export default function Header() {
             to="/compete"
             className={`relative px-2.5 py-2 rounded-[6px] transition-colors ${
               isChallengesActive
-                ? 'font-medium text-[#1F1B16] dark:text-[#EDEDED] after:content-[""] after:absolute after:left-2.5 after:right-2.5 after:bottom-[-13px] after:h-[2px] after:bg-[#0F766E] dark:after:bg-[#2DD4BF]'
-                : 'hover:bg-[#EFE9DF] dark:hover:bg-[#232325] hover:text-[#1F1B16] dark:hover:text-[#EDEDED]'
+                ? 'font-medium text-[#0F1C1A] dark:text-[#EDEDED] after:content-[""] after:absolute after:left-2.5 after:right-2.5 after:bottom-[-13px] after:h-[2px] after:bg-[#0F766E] dark:after:bg-[#2DD4BF]'
+                : 'hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED]'
             }`}
           >
             Compete
@@ -98,8 +98,8 @@ export default function Header() {
             to="/courses"
             className={`relative px-2.5 py-2 rounded-[6px] transition-colors ${
               location.pathname === '/courses' || location.pathname === '/classroom' || location.pathname === '/my-courses'
-                ? 'font-medium text-[#1F1B16] dark:text-[#EDEDED]'
-                : 'hover:bg-[#EFE9DF] dark:hover:bg-[#232325] hover:text-[#1F1B16] dark:hover:text-[#EDEDED]'
+                ? 'font-medium text-[#0F1C1A] dark:text-[#EDEDED]'
+                : 'hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED]'
             }`}
           >
             Learn
@@ -108,8 +108,8 @@ export default function Header() {
             to="/workshops"
             className={`relative px-2.5 py-2 rounded-[6px] transition-colors ${
               location.pathname === '/workshops'
-                ? 'font-medium text-[#1F1B16] dark:text-[#EDEDED]'
-                : 'hover:bg-[#EFE9DF] dark:hover:bg-[#232325] hover:text-[#1F1B16] dark:hover:text-[#EDEDED]'
+                ? 'font-medium text-[#0F1C1A] dark:text-[#EDEDED]'
+                : 'hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED]'
             }`}
           >
             Workshops
@@ -118,8 +118,8 @@ export default function Header() {
             to="/leaderboard"
             className={`relative px-2.5 py-2 rounded-[6px] transition-colors ${
               isLeaderboardActive
-                ? 'font-medium text-[#1F1B16] dark:text-[#EDEDED] after:content-[""] after:absolute after:left-2.5 after:right-2.5 after:bottom-[-13px] after:h-[2px] after:bg-[#0F766E] dark:after:bg-[#2DD4BF]'
-                : 'hover:bg-[#EFE9DF] dark:hover:bg-[#232325] hover:text-[#1F1B16] dark:hover:text-[#EDEDED]'
+                ? 'font-medium text-[#0F1C1A] dark:text-[#EDEDED] after:content-[""] after:absolute after:left-2.5 after:right-2.5 after:bottom-[-13px] after:h-[2px] after:bg-[#0F766E] dark:after:bg-[#2DD4BF]'
+                : 'hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED]'
             }`}
           >
             Leaderboard
@@ -127,7 +127,7 @@ export default function Header() {
           {user && (
             <Link
               to="/welcome"
-              className="px-2.5 py-2 rounded-[6px] hover:bg-[#EFE9DF] dark:hover:bg-[#232325] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] transition-colors"
+              className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
             >
               My plan
             </Link>
@@ -135,7 +135,7 @@ export default function Header() {
           {user && (
             <Link
               to="/my-courses"
-              className="px-2.5 py-2 rounded-[6px] hover:bg-[#EFE9DF] dark:hover:bg-[#232325] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] transition-colors"
+              className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
             >
               My courses
             </Link>
@@ -143,7 +143,7 @@ export default function Header() {
           {user && (
             <Link
               to="/library"
-              className="px-2.5 py-2 rounded-[6px] hover:bg-[#EFE9DF] dark:hover:bg-[#232325] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] transition-colors"
+              className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
             >
               Library
             </Link>
@@ -155,7 +155,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => cart?.setOpen(true)}
-            className="relative w-8 h-8 rounded-[8px] bg-[#EFE9DF] dark:bg-[#232325] flex items-center justify-center"
+            className="relative w-8 h-8 rounded-[8px] bg-[#E8F0EE] dark:bg-[#1A2B27] flex items-center justify-center"
             aria-label="Open cart"
           >
             <ShoppingBag className="w-4 h-4" />
@@ -166,7 +166,7 @@ export default function Header() {
           <NotificationBell />
           <button
             onClick={toggleTheme}
-            className="w-8 h-8 rounded-[8px] bg-[#EFE9DF] dark:bg-[#232325] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 text-[#5E554A] dark:text-[#A1A1A6] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-[8px] bg-[#E8F0EE] dark:bg-[#1A2B27] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Toggle theme"
           >
             {theme === 'light' ? <Moon className="w-4 h-4" strokeWidth={1.5} /> : <Sun className="w-4 h-4" strokeWidth={1.5} />}
@@ -188,7 +188,7 @@ export default function Header() {
 
                 <Link
                   to="/library"
-                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-[8px] bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] text-[13px] font-medium transition-colors"
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-[8px] bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] text-[13px] font-medium transition-colors"
                 >
                   <LayoutDashboard className="w-4 h-4" strokeWidth={1.5} />
                   Dashboard
@@ -196,7 +196,7 @@ export default function Header() {
 
                 <button
                   onClick={handleLogout}
-                  className="w-8 h-8 rounded-[8px] hover:bg-[#EFE9DF] dark:hover:bg-[#232325] text-[#7B7266] dark:text-[#85858B] hover:text-[#DC2626] dark:hover:text-[#E5484D] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-[8px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] text-[#6B7C77] dark:text-[#85858B] hover:text-[#DC2626] dark:hover:text-[#E5484D] flex items-center justify-center transition-colors cursor-pointer"
                   title="Sign out"
                   aria-label="Sign out"
                 >
@@ -207,13 +207,13 @@ export default function Header() {
               <>
                 <Link
                   to="/login"
-                  className="px-2.5 py-1.5 text-[14px] font-medium text-[#5E554A] dark:text-[#A1A1A6] hover:text-[#1F1B16] dark:hover:text-[#EDEDED] transition-colors"
+                  className="px-2.5 py-1.5 text-[14px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center h-8 px-3.5 rounded-[8px] bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] text-[13px] font-medium transition-colors"
+                  className="inline-flex items-center h-8 px-3.5 rounded-[8px] bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] text-[13px] font-medium transition-colors"
                 >
                   Register
                 </Link>
@@ -224,7 +224,7 @@ export default function Header() {
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(prev => !prev)}
-            className="md:hidden w-9 h-9 rounded-[8px] bg-[#EFE9DF] dark:bg-[#232325] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 text-[#1F1B16] dark:text-[#EDEDED] flex items-center justify-center cursor-pointer"
+            className="md:hidden w-9 h-9 rounded-[8px] bg-[#E8F0EE] dark:bg-[#1A2B27] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[#0F1C1A] dark:text-[#EDEDED] flex items-center justify-center cursor-pointer"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           >
             {mobileMenuOpen ? <X className="w-4 h-4" strokeWidth={1.5} /> : <Menu className="w-4 h-4" strokeWidth={1.5} />}
@@ -234,21 +234,21 @@ export default function Header() {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[#1F1B16]/10 dark:border-[#EDEDED]/10 bg-[#FDFBF7] dark:bg-[#19191B] px-4 py-4 space-y-2">
+        <div className="md:hidden border-t border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 bg-[#FFFFFF] dark:bg-[#12201D] px-4 py-4 space-y-2">
           <div className="flex flex-col space-y-1 text-[14px]">
-            <a href="/" className="px-3 py-2 rounded-[8px] text-[#5E554A] dark:text-[#A1A1A6] hover:bg-[#EFE9DF] dark:hover:bg-[#232325]">Home</a>
-            <a href="/subjects.html" className="px-3 py-2 rounded-[8px] text-[#5E554A] dark:text-[#A1A1A6] hover:bg-[#EFE9DF] dark:hover:bg-[#232325]">Courses</a>
-            <a href="/simulators.html" className="px-3 py-2 rounded-[8px] text-[#5E554A] dark:text-[#A1A1A6] hover:bg-[#EFE9DF] dark:hover:bg-[#232325]">Labs</a>
-            <Link to="/compete" className={`px-3 py-2 rounded-[8px] ${isChallengesActive ? 'bg-[#EFE9DF] dark:bg-[#232325] font-medium text-[#1F1B16] dark:text-[#EDEDED]' : 'text-[#5E554A] dark:text-[#A1A1A6]'}`}>Compete</Link>
-            <Link to="/courses" className="px-3 py-2 rounded-[8px] text-[#5E554A] dark:text-[#A1A1A6]">Learn</Link>
-            <Link to="/workshops" className="px-3 py-2 rounded-[8px] text-[#5E554A] dark:text-[#A1A1A6]">Workshops</Link>
-            <Link to="/leaderboard" className={`px-3 py-2 rounded-[8px] ${isLeaderboardActive ? 'bg-[#EFE9DF] dark:bg-[#232325] font-medium text-[#1F1B16] dark:text-[#EDEDED]' : 'text-[#5E554A] dark:text-[#A1A1A6]'}`}>Leaderboard</Link>
-            {user && <Link to="/welcome" className="px-3 py-2 rounded-[8px] text-[#5E554A] dark:text-[#A1A1A6]">My plan</Link>}
-            {user && <Link to="/my-courses" className="px-3 py-2 rounded-[8px] text-[#5E554A] dark:text-[#A1A1A6]">My courses</Link>}
-            {user && <Link to="/library" className="px-3 py-2 rounded-[8px] text-[#5E554A] dark:text-[#A1A1A6]">Library</Link>}
+            <a href="/" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">Home</a>
+            <a href="/subjects.html" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">Courses</a>
+            <a href="/simulators.html" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">Labs</a>
+            <Link to="/compete" className={`px-3 py-2 rounded-[8px] ${isChallengesActive ? 'bg-[#E8F0EE] dark:bg-[#1A2B27] font-medium text-[#0F1C1A] dark:text-[#EDEDED]' : 'text-[#4A5C58] dark:text-[#A1A1A6]'}`}>Compete</Link>
+            <Link to="/courses" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6]">Learn</Link>
+            <Link to="/workshops" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6]">Workshops</Link>
+            <Link to="/leaderboard" className={`px-3 py-2 rounded-[8px] ${isLeaderboardActive ? 'bg-[#E8F0EE] dark:bg-[#1A2B27] font-medium text-[#0F1C1A] dark:text-[#EDEDED]' : 'text-[#4A5C58] dark:text-[#A1A1A6]'}`}>Leaderboard</Link>
+            {user && <Link to="/welcome" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6]">My plan</Link>}
+            {user && <Link to="/my-courses" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6]">My courses</Link>}
+            {user && <Link to="/library" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6]">Library</Link>}
           </div>
 
-          <div className="pt-3 border-t border-[#1F1B16]/10 dark:border-[#EDEDED]/10 flex flex-wrap items-center gap-2">
+          <div className="pt-3 border-t border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 flex flex-wrap items-center gap-2">
             {user ? (
               <>
                 {isAdmin && (
@@ -256,19 +256,19 @@ export default function Header() {
                     <Shield className="w-4 h-4" strokeWidth={1.5} /> Admin
                   </Link>
                 )}
-                <Link to="/library" className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[8px] bg-[#0F766E] dark:bg-[#EDEDED] text-[#FDFBF7] dark:text-[#141415] text-[13px] font-medium">
+                <Link to="/library" className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[8px] bg-[#0F766E] dark:bg-[#EDEDED] text-[#FFFFFF] dark:text-[#0B1614] text-[13px] font-medium">
                   <LayoutDashboard className="w-4 h-4" strokeWidth={1.5} /> Dashboard
                 </Link>
-                <button onClick={handleLogout} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 text-[13px] text-[#DC2626] dark:text-[#E5484D]">
+                <button onClick={handleLogout} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[13px] text-[#DC2626] dark:text-[#E5484D]">
                   <LogOut className="w-4 h-4" strokeWidth={1.5} /> Sign out
                 </button>
               </>
             ) : (
               <>
-                <Link to="/login" className="h-9 px-3.5 inline-flex items-center rounded-[8px] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 text-[13px] font-medium text-[#1F1B16] dark:text-[#EDEDED]">
+                <Link to="/login" className="h-9 px-3.5 inline-flex items-center rounded-[8px] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[13px] font-medium text-[#0F1C1A] dark:text-[#EDEDED]">
                   Sign in
                 </Link>
-                <Link to="/register" className="h-9 px-3.5 inline-flex items-center rounded-[8px] bg-[#0F766E] dark:bg-[#EDEDED] text-[#FDFBF7] dark:text-[#141415] text-[13px] font-medium">
+                <Link to="/register" className="h-9 px-3.5 inline-flex items-center rounded-[8px] bg-[#0F766E] dark:bg-[#EDEDED] text-[#FFFFFF] dark:text-[#0B1614] text-[13px] font-medium">
                   Register
                 </Link>
               </>

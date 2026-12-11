@@ -113,11 +113,11 @@ export default function Classroom() {
     <div className="max-w-6xl mx-auto px-4 py-8 grid lg:grid-cols-[260px_1fr] gap-6">
       <aside className="space-y-2">
         <p className="text-sm">{percent}% complete</p>
-        <div className="h-2 rounded-full bg-[#EFE9DF]"><div className="h-2 rounded-full bg-[#0F766E]" style={{ width: `${percent}%` }} /></div>
+        <div className="h-2 rounded-full bg-[#E8F0EE]"><div className="h-2 rounded-full bg-[#0F766E]" style={{ width: `${percent}%` }} /></div>
         {lessons.map((item, itemIndex) => {
           const open = itemIndex === 0 || completed.has(Number(lessons[itemIndex - 1].lessonNumber));
           return (
-            <button key={item.lessonNumber} type="button" disabled={!open} onClick={() => setIndex(itemIndex)} className={`block w-full text-left text-sm rounded-lg px-3 py-2 ${itemIndex === index ? 'bg-[#0F766E] text-white' : 'bg-[#FDFBF7] dark:bg-[#19191B]'} disabled:opacity-40`}>
+            <button key={item.lessonNumber} type="button" disabled={!open} onClick={() => setIndex(itemIndex)} className={`block w-full text-left text-sm rounded-lg px-3 py-2 ${itemIndex === index ? 'bg-[#0F766E] text-white' : 'bg-[#FFFFFF] dark:bg-[#12201D]'} disabled:opacity-40`}>
               {open ? '' : 'Locked · '}{item.lessonNumber}. {item.title}
             </button>
           );
@@ -128,14 +128,14 @@ export default function Classroom() {
           <h1 className="font-display text-3xl">{data.course.title}</h1>
           <Link to="/my-courses" className="text-sm underline">My courses</Link>
         </div>
-        <p className="text-sm text-[#7B7266]">{profile?.fullName || user?.name} · {percent}%</p>
+        <p className="text-sm text-[#6B7C77]">{profile?.fullName || user?.name} · {percent}%</p>
         {unlocked && lesson?.videoUrl ? (
           <div className="aspect-video bg-black rounded-xl overflow-hidden"><div id="yt-player" className="w-full h-full" /></div>
         ) : (
-          <div className="aspect-video rounded-xl bg-[#EFE9DF] dark:bg-[#232325] flex items-center justify-center">This lesson is locked.</div>
+          <div className="aspect-video rounded-xl bg-[#E8F0EE] dark:bg-[#1A2B27] flex items-center justify-center">This lesson is locked.</div>
         )}
         <div className="flex gap-2">
-          <button type="button" disabled={!unlocked || currentDone} onClick={() => complete(lesson.lessonNumber)} className="h-10 px-4 rounded-lg border border-[#1F1B16]/15 disabled:opacity-40">
+          <button type="button" disabled={!unlocked || currentDone} onClick={() => complete(lesson.lessonNumber)} className="h-10 px-4 rounded-lg border border-[#0F1C1A]/15 disabled:opacity-40">
             {currentDone ? 'Completed' : 'Mark as complete'}
           </button>
           <button type="button" disabled={!currentDone || index >= lessons.length - 1} onClick={() => setIndex((value) => value + 1)} className="h-10 px-4 rounded-lg bg-[#0F766E] text-white disabled:opacity-40">
@@ -144,10 +144,10 @@ export default function Classroom() {
         </div>
         <label className="block text-sm">
           Notes for this lesson
-          <textarea value={notes} onChange={(event) => { setNotes(event.target.value); localStorage.setItem(`notelab_notes_${code}_${index}`, event.target.value); }} className="mt-1 w-full min-h-28 rounded-xl border border-[#1F1B16]/10 bg-transparent p-3" />
+          <textarea value={notes} onChange={(event) => { setNotes(event.target.value); localStorage.setItem(`notelab_notes_${code}_${index}`, event.target.value); }} className="mt-1 w-full min-h-28 rounded-xl border border-[#0F1C1A]/10 bg-transparent p-3" />
         </label>
         {percent >= 100 && (
-          <form className="border border-[#1F1B16]/10 rounded-xl p-4 space-y-2" onSubmit={async (event) => {
+          <form className="border border-[#0F1C1A]/10 rounded-xl p-4 space-y-2" onSubmit={async (event) => {
             event.preventDefault();
             await api('/api/learn-auth', { auth: true, method: 'POST', body: { op: 'review', courseCode: code, ...review } });
             setCelebrate(false);

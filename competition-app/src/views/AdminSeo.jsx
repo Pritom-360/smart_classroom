@@ -43,7 +43,7 @@ export default function AdminSeo() {
         <h1 className="font-display text-3xl">Search keywords</h1>
         <Link to="/admin" className="text-sm underline">Back</Link>
       </div>
-      <p className="text-sm text-[#5E554A] dark:text-[#A1A1A6]">Google ranks the title, description, and the words people can read on the page. Custom keywords stay in the list. AI (Groq, GPT-OSS 20B) only drafts the rest. You save when it sounds like NoteLab.</p>
+      <p className="text-sm text-[#4A5C58] dark:text-[#A1A1A6]">Google ranks the title, description, and the words people can read on the page. Custom keywords stay in the list. AI (Groq, GPT-OSS 20B) only drafts the rest. You save when it sounds like NoteLab.</p>
       <div className="flex flex-wrap gap-2">
         {PAGES.map((page) => (
           <button key={page} type="button" onClick={() => pick(page)} className={`h-9 px-3 rounded-lg text-sm ${form.pageKey === page ? 'bg-[#0F766E] text-white' : 'border'}`}>{page}</button>

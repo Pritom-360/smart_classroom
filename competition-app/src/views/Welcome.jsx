@@ -63,18 +63,18 @@ export default function Welcome() {
 
   return (
     <div className="max-w-xl mx-auto px-4 py-10">
-      <form onSubmit={save} className="bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 rounded-2xl p-5 space-y-5">
+      <form onSubmit={save} className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 rounded-2xl p-5 space-y-5">
         <div className="flex justify-between gap-3">
           <p className="text-xs uppercase tracking-wide text-[#0F766E]">SRLeague</p>
           <button type="button" className="text-sm underline" onClick={() => setLanguage(bn ? 'en' : 'bn')}>{bn ? 'English' : 'বাংলা'}</button>
         </div>
         <h1 className="font-display text-3xl leading-tight">{bn ? 'আপনার পড়াশোনা, আপনার মতো সাজানো' : 'Your study desk, set up for you'}</h1>
-        <p className="text-sm text-[#5E554A] dark:text-[#A1A1A6]">{bn ? 'তিনটা উত্তর। তারপর শুধু যেটা আপনার দরকার, সেটা সামনে থাকবে। ব্রাউজ ফ্রি, অ্যাকাউন্ট প্ল্যানের জন্য।' : 'Three answers. Then the site leads with what you actually need. Browsing stays free.'}</p>
+        <p className="text-sm text-[#4A5C58] dark:text-[#A1A1A6]">{bn ? 'তিনটা উত্তর। তারপর শুধু যেটা আপনার দরকার, সেটা সামনে থাকবে। ব্রাউজ ফ্রি, অ্যাকাউন্ট প্ল্যানের জন্য।' : 'Three answers. Then the site leads with what you actually need. Browsing stays free.'}</p>
 
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{bn ? 'আপনি কে?' : 'Who is studying?'}</legend>
           {[['university', bn ? 'বিশ্ববিদ্যালয়ের শিক্ষার্থী' : 'University student'], ['admission', bn ? 'ভর্তি পরীক্ষার্থী' : 'Admission candidate']].map(([id, label]) => (
-            <label key={id} className={`flex gap-2 items-center rounded-xl border p-3 ${track === id ? 'border-[#0F766E]' : 'border-[#1F1B16]/10'}`}>
+            <label key={id} className={`flex gap-2 items-center rounded-xl border p-3 ${track === id ? 'border-[#0F766E]' : 'border-[#0F1C1A]/10'}`}>
               <input type="radio" name="track" checked={track === id} onChange={() => setTrack(id)} />
               {label}
             </label>
@@ -84,7 +84,7 @@ export default function Welcome() {
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{bn ? 'এখন কোনটা কষ্টের?' : 'What is hard right now?'}</legend>
           {PROBLEMS.map(([id, bangla, english]) => (
-            <label key={id} className={`flex gap-2 items-start rounded-xl border p-3 text-sm ${problems.includes(id) ? 'border-[#0F766E]' : 'border-[#1F1B16]/10'}`}>
+            <label key={id} className={`flex gap-2 items-start rounded-xl border p-3 text-sm ${problems.includes(id) ? 'border-[#0F766E]' : 'border-[#0F1C1A]/10'}`}>
               <input type="checkbox" checked={problems.includes(id)} onChange={() => toggle(id)} />
               <span>{bn ? bangla : english}</span>
             </label>
@@ -93,12 +93,12 @@ export default function Welcome() {
 
         <label className="block text-sm">
           {bn ? 'কোর্স কোড বা বিষয় (যেমন CSE103, পদার্থ)' : 'Course codes or subjects (CSE103, physics)'}
-          <input value={focus} onChange={(event) => setFocus(event.target.value)} className="mt-1 w-full h-11 rounded-lg border border-[#1F1B16]/15 px-3 bg-transparent" />
+          <input value={focus} onChange={(event) => setFocus(event.target.value)} className="mt-1 w-full h-11 rounded-lg border border-[#0F1C1A]/15 px-3 bg-transparent" />
         </label>
 
         {msg && <p className="text-sm text-[#DC2626]">{msg}</p>}
         <button className="h-11 w-full rounded-lg bg-[#0F766E] text-white font-medium">{bn ? 'আমার প্ল্যান দেখাও' : 'Show my plan'}</button>
-        <Link to="/courses" className="block text-center text-sm text-[#7B7266]">{bn ? 'এখন না, শুধু ঘুরে দেখি' : 'Not now, just browse'}</Link>
+        <Link to="/courses" className="block text-center text-sm text-[#6B7C77]">{bn ? 'এখন না, শুধু ঘুরে দেখি' : 'Not now, just browse'}</Link>
       </form>
 
       {saved && (
@@ -109,7 +109,7 @@ export default function Welcome() {
             {(problems.length ? problems : ['notes']).map((id) => {
               const item = PLANS[id];
               return (
-                <a key={id} href={item.href} className="rounded-xl border border-[#1F1B16]/10 bg-[#FDFBF7] dark:bg-[#19191B] px-4 py-3">
+                <a key={id} href={item.href} className="rounded-xl border border-[#0F1C1A]/10 bg-[#FFFFFF] dark:bg-[#12201D] px-4 py-3">
                   <span className="font-medium">{bn ? item.label : item.en}</span>
                 </a>
               );

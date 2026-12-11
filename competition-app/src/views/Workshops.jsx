@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../portal/client';
+import { readCache, writeCache } from '../portal/cache';
 import { rememberReturn } from '../portal/returnTo';
+import LoadGate, { PageBar } from '../components/LoadGate';
 
 function youtubeFrom(url) {
   const raw = String(url || '');
@@ -39,18 +41,31 @@ function Countdown({ workshop }) {
 export default function Workshops() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [rows, setRows] = useState([]);
+  const cached = readCache('workshops');
+  const [rows, setRows] = useState(cached?.workshops || []);
   const [detail, setDetail] = useState(null);
   const [cinema, setCinema] = useState(null);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(!cached);
+  const [page, setPage] = useState(1);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api('/api/workshops').then((data) => setRows(data.workshops || [])).catch(() => setError('Workshop list is not reachable from this preview. It loads after the site is deployed.'));
+    api('/api/workshops')
+      .then((data) => {
+        setRows(data.workshops || []);
+        writeCache('workshops', data);
+      })
+      .catch(() => { if (!cached) setError('Workshop list is not reachable from this preview. It loads after the site is deployed.'); })
+      .finally(() => setLoading(false));
   }, []);
 
-  const live = rows.filter((row) => row.status === 'active');
-  const archived = rows.filter((row) => row.status === 'archived');
-  const next = useMemo(() => live.slice().sort((a, b) => Date.parse(a.workshopDate) - Date.parse(b.workshopDate))[0], [live]);
+  const liveAll = rows.filter((row) => row.status === 'active');
+  const archivedAll = rows.filter((row) => row.status === 'archived');
+  const live = liveAll.slice((page - 1) * 4, page * 4);
+  const archived = archivedAll.slice((page - 1) * 4, page * 4);
+  const pages = Math.max(1, Math.ceil(Math.max(liveAll.length, archivedAll.length) / 4));
+  const next = useMemo(() => liveAll.slice().sort((a, b) => Date.parse(a.workshopDate) - Date.parse(b.workshopDate))[0], [liveAll]);
 
   const access = async (workshop) => {
     if (!user) {
@@ -58,29 +73,34 @@ export default function Workshops() {
       navigate('/login');
       return;
     }
-    const data = await api('/api/workshops', { auth: true, method: 'POST', body: { workshopId: workshop.id } });
-    if (workshop.status === 'active' && data.meetingLink) {
-      window.open(data.meetingLink, '_blank', 'noopener,noreferrer');
-      return;
+    setBusy(true);
+    try {
+      const data = await api('/api/workshops', { auth: true, method: 'POST', body: { workshopId: workshop.id } });
+      if (workshop.status === 'active' && data.meetingLink) {
+        window.open(data.meetingLink, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (data.recordingUrl) setCinema(data);
+    } finally {
+      setBusy(false);
     }
-    if (data.recordingUrl) setCinema(data);
   };
 
   const Card = ({ workshop, archivedCard }) => (
-    <article className="border border-[#1F1B16]/10 rounded-2xl overflow-hidden bg-[#FDFBF7] dark:bg-[#19191B]">
-      <div className="aspect-video bg-[#EFE9DF] dark:bg-[#232325] relative">
+    <article className="border border-[#0F1C1A]/10 rounded-2xl overflow-hidden bg-[#FFFFFF] dark:bg-[#12201D]">
+      <div className="aspect-video bg-[#E8F0EE] dark:bg-[#1A2B27] relative">
         {workshop.imageUrl && <img src={workshop.imageUrl} alt="" className="w-full h-full object-cover" />}
         <span className={`absolute top-3 left-3 text-xs px-2 py-1 rounded-full ${archivedCard ? 'bg-black/70 text-white' : 'bg-[#DC2626] text-white'}`}>
           {archivedCard ? 'Archived' : 'Live'}
         </span>
       </div>
       <div className="p-4 space-y-2">
-        <p className="text-xs text-[#7B7266]">{workshop.workshopDate ? new Date(workshop.workshopDate).toLocaleString() : ''}</p>
+        <p className="text-xs text-[#6B7C77]">{workshop.workshopDate ? new Date(workshop.workshopDate).toLocaleString() : ''}</p>
         <h2 className="font-medium">{workshop.title}</h2>
-        <p className="text-sm line-clamp-3 text-[#5E554A] dark:text-[#A1A1A6]">{workshop.description}</p>
+        <p className="text-sm line-clamp-3 text-[#4A5C58] dark:text-[#A1A1A6]">{workshop.description}</p>
         <div className="flex gap-3 text-sm">
-          <button type="button" className="underline" onClick={() => setDetail(workshop)}>Details</button>
-          <button type="button" className="font-medium text-[#0F766E]" onClick={() => access(workshop)}>{archivedCard ? 'Watch recording' : 'Join live'}</button>
+          <button type="button" className="underline cursor-pointer" onClick={() => setDetail(workshop)}>Details</button>
+          <button type="button" className="font-medium text-[#0F766E] cursor-pointer disabled:cursor-wait" disabled={busy} onClick={() => access(workshop)}>{archivedCard ? 'Watch recording' : 'Join live'}</button>
         </div>
       </div>
     </article>
@@ -93,19 +113,21 @@ export default function Workshops() {
         <p className="text-xs uppercase tracking-wide text-[#0F766E]">SRLeague</p>
         <h1 className="font-display text-4xl">Workshops</h1>
       </div>
+      <LoadGate active={(loading && !rows.length) || busy} label={busy ? 'Opening the workshop' : 'Loading workshops'} />
       {error && <p className="text-sm text-[#DC2626]">{error}</p>}
       <section id="live-workshops" className="space-y-3">
         <h2 className="font-display text-2xl">Live and upcoming</h2>
         <div className="grid md:grid-cols-2 gap-4">{live.map((workshop) => <Card key={workshop.id} workshop={workshop} />)}</div>
-        {!live.length && <p className="text-sm text-[#7B7266]">No live workshops.</p>}
+        {!live.length && <p className="text-sm text-[#6B7C77]">No live workshops.</p>}
       </section>
       <section className="space-y-3">
         <h2 className="font-display text-2xl">Archives</h2>
         <div className="grid md:grid-cols-2 gap-4">{archived.map((workshop) => <Card key={workshop.id} workshop={workshop} archivedCard />)}</div>
+        <PageBar page={page} pages={pages} onPage={setPage} />
       </section>
       {detail && (
         <div className="fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-4" onClick={() => setDetail(null)}>
-          <div className="bg-[#FDFBF7] dark:bg-[#19191B] rounded-2xl max-w-lg w-full overflow-hidden" onClick={(event) => event.stopPropagation()}>
+          <div className="bg-[#FFFFFF] dark:bg-[#12201D] rounded-2xl max-w-lg w-full overflow-hidden" onClick={(event) => event.stopPropagation()}>
             {detail.imageUrl && <img src={detail.imageUrl} alt="" className="w-full aspect-video object-cover" />}
             <div className="p-5 space-y-3">
               <h3 className="font-display text-2xl">{detail.title}</h3>

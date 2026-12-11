@@ -4,7 +4,8 @@ import { guardRequest } from '../lib/shield.js';
 import { formatEmail, isValidEmail, renderEmail } from '../../lib/email/template.js';
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
-const RESEND_FROM = process.env.RESEND_FROM || 'NoteLab <onboarding@resend.dev>';
+const RESEND_FROM = process.env.RESEND_FROM || 'SRLeague <hello@catalyst-smart-classroom.me>';
+const SEND_CAP = 200;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -25,11 +26,12 @@ async function listDocs(collectionId) {
   return docs;
 }
 
-async function recipientsFor(segment, customText) {
+async function recipientRows(segment, customText) {
   if (segment === 'custom') {
-    return [...new Set(String(customText || '').split(/[\s,;]+/).map(formatEmail).filter(isValidEmail))]
-      .slice(0, 150)
-      .map((email) => ({ email, name: '' }));
+    return [...new Set(String(customText || '').split(/[\s,;]+/).map(formatEmail).filter(isValidEmail))].map((email) => ({
+      email,
+      name: '',
+    }));
   }
   const profiles = await listDocs('profiles');
   let rows = profiles
@@ -48,7 +50,17 @@ async function recipientsFor(segment, customText) {
   }
   const unique = new Map();
   rows.forEach((row) => unique.set(row.email, row));
-  return [...unique.values()].slice(0, 150);
+  return [...unique.values()];
+}
+
+function sliceRange(rows, fromRaw, toRaw) {
+  const total = rows.length;
+  const from = Math.min(total || 1, Math.max(1, Math.floor(Number(fromRaw) || 1)));
+  let to = Math.floor(Number(toRaw) || total);
+  if (!Number.isFinite(to) || to < from) to = from;
+  if (to > total) to = total;
+  const selected = total ? rows.slice(from - 1, to) : [];
+  return { total, from: total ? from : 0, to: total ? from + selected.length - 1 : 0, rows: selected };
 }
 
 async function sendOne(to, subject, html) {
@@ -75,14 +87,14 @@ export default async function handler(req, res) {
   try {
     const body = req.body || {};
     const subject = String(body.subject || '').trim().slice(0, 180);
-    const title = String(body.title || subject || 'NoteLab').slice(0, 120);
+    const title = String(body.title || subject || 'SRLeague').slice(0, 120);
     const message = String(body.message || '').slice(0, 5000);
     const htmlFor = (name) =>
       renderEmail({
         title,
         subtitle: String(body.subtitle || '').slice(0, 160),
         bodyText: message,
-        ctaLabel: String(body.ctaLabel || 'Open NoteLab').slice(0, 40),
+        ctaLabel: String(body.ctaLabel || 'Open SRLeague').slice(0, 40),
         ctaUrl: String(body.ctaUrl || 'https://www.catalyst-smart-classroom.me/'),
         name,
       });
@@ -108,6 +120,11 @@ export default async function handler(req, res) {
       fail(res, 405, 'Method not allowed');
       return;
     }
+    if (body.op === 'count') {
+      const rows = await recipientRows(body.segment || 'all', body.custom);
+      res.status(200).json({ total: rows.length });
+      return;
+    }
     if (!subject || !message) {
       fail(res, 400, 'Subject and message are required');
       return;
@@ -124,7 +141,17 @@ export default async function handler(req, res) {
       return;
     }
 
-    const people = await recipientsFor(body.segment || 'all', body.custom);
+    const listed = await recipientRows(body.segment || 'all', body.custom);
+    const ranged = sliceRange(listed, body.rangeFrom, body.rangeTo);
+    if (!ranged.rows.length) {
+      fail(res, 400, 'That range has no email addresses.');
+      return;
+    }
+    if (ranged.rows.length > SEND_CAP) {
+      fail(res, 400, `One send can include ${SEND_CAP} addresses. This range has ${ranged.rows.length}. Narrow it, for example ${ranged.from}–${ranged.from + SEND_CAP - 1}.`);
+      return;
+    }
+    const people = ranged.rows;
     const campaign = await aw(`/databases/${DB}/collections/mail_campaigns/documents`, {
       method: 'POST',
       body: {
@@ -152,7 +179,16 @@ export default async function handler(req, res) {
       method: 'PATCH',
       body: { data: { status: (failed ? `sent ${sent} fail ${failed}` : 'sent').slice(0, 32), sentCount: sent } },
     });
-    res.status(200).json({ ok: true, sent, failed, total: people.length, campaignId: campaign.$id });
+    res.status(200).json({
+      ok: true,
+      sent,
+      failed,
+      total: people.length,
+      listTotal: ranged.total,
+      from: ranged.from,
+      to: ranged.to,
+      campaignId: campaign.$id,
+    });
   } catch (error) {
     console.error('admin-broadcast', error.detail || error.message);
     fail(res, 500, 'Broadcast failed');

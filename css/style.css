@@ -311,7 +311,8 @@ p {
 
 /* --- 5. Header & Navigation --- */
 header#main-header {
-    background: var(--bg-surface);
+    background: color-mix(in srgb, var(--bg-surface) 84%, transparent);
+    backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border-color);
     height: var(--header-height);
     position: sticky;
@@ -595,6 +596,18 @@ input:checked + .slider:before {
     transform: translateX(16px);
 }
 
+button,
+a,
+select,
+summary,
+[role="button"] {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: wait;
+}
+
 .auth-actions {
     display: inline-flex;
     align-items: center;
@@ -608,6 +621,20 @@ input:checked + .slider:before {
     color: var(--text-secondary);
     text-decoration: none;
     padding: 6px 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.auth-name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
 }
 
 .auth-link:hover {
@@ -1683,26 +1710,27 @@ footer {
 .bento {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
     padding: 8px 0 48px;
 }
 
 .bento-tile {
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
+    border-radius: 20px;
     padding: 22px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 18px;
     min-height: 160px;
+    box-shadow: var(--shadow-sm);
     transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .bento-tile:hover {
     border-color: var(--primary-color);
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     box-shadow: var(--shadow-md);
 }
 

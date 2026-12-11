@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-serif: "Newsreader", Georgia, serif;
+  --font-serif: "Outfit", "Noto Sans Bengali", system-ui, sans-serif;
   --font-sans: "Instrument Sans", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
@@ -15,8 +15,8 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #F7F4EE;
-    color: #1F1B16;
+    background-color: #F3F7F6;
+    color: #0F1C1A;
     font-size: 15px;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
@@ -24,18 +24,32 @@
   }
 
   html.dark body {
-    background-color: #141415;
+    background-color: #0B1614;
     color: #EDEDED;
   }
 
   .font-display {
     font-family: var(--font-serif);
-    font-weight: 400;
-    letter-spacing: -0.025em;
+    font-weight: 600;
+    letter-spacing: -0.03em;
   }
 
   .tabular {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  a,
+  select,
+  summary,
+  label[for],
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-busy="true"] {
+    cursor: wait;
   }
 }

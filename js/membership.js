@@ -6,6 +6,10 @@
   const AUTH_REGISTER = 'app/#/register';
   const AUTH_LOGIN = 'app/#/login';
   const AUTH_LIBRARY = 'app/#/library';
+  const AUTH_ADMIN = 'app/#/admin';
+  const ENDPOINT = 'https://sgp.cloud.appwrite.io/v1';
+  const PROJECT = '6b1be164000c1e461f95';
+  const ACCOUNT_KEY = 'srl-account';
 
   function rootPrefix() {
     const script = document.querySelector('script[src*="js/main.js"], script[src*="js/membership.js"]');
@@ -46,17 +50,120 @@
     }
   }
 
-  function injectHeaderAuth() {
+  function esc(value) {
+    return String(value || '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }[ch]));
+  }
+
+  function paintAccount(account) {
     document.querySelectorAll('.controls').forEach((controls) => {
-      if (controls.querySelector('.auth-actions')) return;
-      const wrap = document.createElement('div');
-      wrap.className = 'auth-actions';
+      let wrap = controls.querySelector('.auth-actions');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'auth-actions';
+        controls.appendChild(wrap);
+      }
+      if (!account) {
+        wrap.innerHTML = `
+          <a class="auth-link" href="${href(AUTH_LOGIN)}">Sign in</a>
+          <a class="auth-btn" href="${href(AUTH_REGISTER)}">Join free</a>
+        `;
+        return;
+      }
+      const name = esc(account.name || account.email || 'Student');
+      const admin = account.labels?.includes('admin') || account.admin;
       wrap.innerHTML = `
-        <a class="auth-link" href="${href(AUTH_LOGIN)}">Sign in</a>
-        <a class="auth-btn" href="${href(AUTH_REGISTER)}">Join free</a>
+        <span class="auth-name" title="${name}">${name}</span>
+        ${admin ? `<a class="auth-link" href="${href(AUTH_ADMIN)}">Admin</a>` : ''}
+        <a class="auth-btn" href="${href(AUTH_LIBRARY)}">Dashboard</a>
+        <button type="button" class="auth-link" data-sign-out>Sign out</button>
       `;
-      controls.appendChild(wrap);
     });
+  }
+
+  async function restoreAccount() {
+    let fallback = '';
+    try {
+      fallback = localStorage.getItem('cookieFallback') || '';
+    } catch {
+      paintAccount(null);
+      return;
+    }
+    if (!fallback.includes(`a_session_${PROJECT}`)) {
+      try {
+        localStorage.removeItem(ACCOUNT_KEY);
+      } catch {
+        /* ignore */
+      }
+      paintAccount(null);
+      return;
+    }
+    let showedCache = false;
+    try {
+      const cached = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null');
+      if (cached?.name) {
+        paintAccount(cached);
+        showedCache = true;
+      }
+    } catch {
+      /* ignore stale cache */
+    }
+    try {
+      const res = await fetch(`${ENDPOINT}/account`, {
+        headers: {
+          'X-Appwrite-Project': PROJECT,
+          'X-Fallback-Cookies': fallback,
+        },
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem(ACCOUNT_KEY);
+          paintAccount(null);
+        }
+        return;
+      }
+      const nextCookie = res.headers.get('X-Fallback-Cookies');
+      if (nextCookie) localStorage.setItem('cookieFallback', nextCookie);
+      const user = await res.json();
+      const saved = {
+        id: user.$id,
+        name: user.name || user.email || 'Student',
+        email: user.email || '',
+        admin: Array.isArray(user.labels) && user.labels.includes('admin'),
+      };
+      localStorage.setItem(ACCOUNT_KEY, JSON.stringify(saved));
+      paintAccount(user);
+    } catch {
+      if (!showedCache) paintAccount(null);
+    }
+  }
+
+  async function signOut(event) {
+    const button = event.target.closest('[data-sign-out]');
+    if (!button) return;
+    event.preventDefault();
+    const fallback = localStorage.getItem('cookieFallback') || '';
+    try {
+      await fetch(`${ENDPOINT}/account/sessions/current`, {
+        method: 'DELETE',
+        headers: {
+          'X-Appwrite-Project': PROJECT,
+          'X-Fallback-Cookies': fallback,
+        },
+        credentials: 'include',
+      });
+    } catch {
+      /* still clear the local session */
+    }
+    localStorage.removeItem('cookieFallback');
+    localStorage.removeItem(ACCOUNT_KEY);
+    paintAccount(null);
   }
 
   function injectHomeBenefits() {
@@ -117,7 +224,8 @@
   }
 
   function boot() {
-    injectHeaderAuth();
+    document.addEventListener('click', signOut);
+    restoreAccount();
     fixCompeteLinks();
     injectHomeBenefits();
     // Course details render async — retry briefly

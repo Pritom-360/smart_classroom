@@ -21,19 +21,19 @@ export default function BroadcastPopup() {
 
   return (
     <div className="fixed inset-0 z-[80] bg-black/45 flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-[#FDFBF7] dark:bg-[#19191B] rounded-2xl overflow-hidden border border-[#1F1B16]/10">
+      <div className="w-full max-w-lg bg-[#FFFFFF] dark:bg-[#12201D] rounded-2xl overflow-hidden border border-[#0F1C1A]/10">
         {item.imageUrl && <img src={item.imageUrl} alt="" className="w-full aspect-video object-cover" />}
         <div className="p-5 space-y-3">
           <p className="text-xs uppercase tracking-wide text-[#0F766E]">Announcement</p>
           <h2 className="font-display text-2xl">{item.title}</h2>
-          <p className="whitespace-pre-wrap text-sm text-[#5E554A] dark:text-[#A1A1A6]">{item.message}</p>
+          <p className="whitespace-pre-wrap text-sm text-[#4A5C58] dark:text-[#A1A1A6]">{item.message}</p>
           <div className="flex gap-2">
             {item.actionUrl && (
-              <a href={item.actionUrl} className="h-10 px-4 rounded-lg bg-[#0F766E] text-white dark:bg-[#EDEDED] dark:text-[#141415] inline-flex items-center" onClick={close}>
+              <a href={item.actionUrl} className="h-10 px-4 rounded-lg bg-[#0F766E] text-white dark:bg-[#EDEDED] dark:text-[#0B1614] inline-flex items-center" onClick={close}>
                 Learn more
               </a>
             )}
-            <button type="button" onClick={close} className="h-10 px-4 rounded-lg border border-[#1F1B16]/15">Dismiss</button>
+            <button type="button" onClick={close} className="h-10 px-4 rounded-lg border border-[#0F1C1A]/15">Dismiss</button>
           </div>
         </div>
       </div>

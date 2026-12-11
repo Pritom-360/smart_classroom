@@ -37,29 +37,29 @@ export default function FormBuilder({ fields, onChange }) {
 
   return (
     <div className="space-y-6">
-      <div className="bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-5 space-y-4">
-        <h4 className="text-[14px] font-medium text-[#1F1B16] dark:text-[#EDEDED] flex items-center gap-2">
+      <div className="bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-5 space-y-4">
+        <h4 className="text-[14px] font-medium text-[#0F1C1A] dark:text-[#EDEDED] flex items-center gap-2">
           <Settings className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
           Add custom form field
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
           <div className="space-y-1.5">
-            <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] block">Field label</label>
+            <label className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] block">Field label</label>
             <input
               type="text"
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
               placeholder="GitHub repository link"
-              className="w-full h-10 bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+              className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] block">Input type</label>
+            <label className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] block">Input type</label>
             <select
               value={newType}
               onChange={(e) => setNewType(e.target.value)}
-              className="w-full h-10 bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+              className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
             >
               <option value="text">Text input</option>
               <option value="textarea">Textarea (paragraph)</option>
@@ -70,7 +70,7 @@ export default function FormBuilder({ fields, onChange }) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] block">Required</label>
+            <label className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] block">Required</label>
             <div className="flex items-center h-10">
               <input
                 type="checkbox"
@@ -79,14 +79,14 @@ export default function FormBuilder({ fields, onChange }) {
                 onChange={(e) => setNewRequired(e.target.checked)}
                 className="w-4 h-4 accent-[#1E40AF] dark:accent-[#60A5FA] rounded-[4px]"
               />
-              <label htmlFor="field-required" className="ml-2 text-[14px] text-[#5E554A] dark:text-[#A1A1A6]">Mandatory field</label>
+              <label htmlFor="field-required" className="ml-2 text-[14px] text-[#4A5C58] dark:text-[#A1A1A6]">Mandatory field</label>
             </div>
           </div>
 
           <button
             type="button"
             onClick={addField}
-            className="h-10 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] font-medium px-4 rounded-[8px] text-[14px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="h-10 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium px-4 rounded-[8px] text-[14px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" strokeWidth={1.5} /> Add field
           </button>
@@ -94,13 +94,13 @@ export default function FormBuilder({ fields, onChange }) {
 
         {newType === 'select' && (
           <div className="space-y-1.5">
-            <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] block">Dropdown choices (comma-separated)</label>
+            <label className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] block">Dropdown choices (comma-separated)</label>
             <input
               type="text"
               value={newOptions}
               onChange={(e) => setNewOptions(e.target.value)}
               placeholder="Undergraduate, Master's, PhD, Other"
-              className="w-full h-10 bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+              className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
             />
           </div>
         )}
@@ -108,29 +108,29 @@ export default function FormBuilder({ fields, onChange }) {
 
       {/* Fields List */}
       <div className="space-y-3">
-        <h4 className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6]">Form fields preview</h4>
+        <h4 className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6]">Form fields preview</h4>
         {fields.length === 0 ? (
-          <p className="text-[14px] text-[#7B7266] dark:text-[#85858B]">No custom fields added yet. Only name and email will be collected.</p>
+          <p className="text-[14px] text-[#6B7C77] dark:text-[#85858B]">No custom fields added yet. Only name and email will be collected.</p>
         ) : (
           <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
             {fields.map((field, idx) => (
-              <div key={field.id} className="flex items-center gap-3 bg-[#FDFBF7] dark:bg-[#19191B] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] p-3 hover:border-[#1F1B16]/20 dark:hover:border-[#EDEDED]/20 transition-colors">
-                <GripVertical className="w-4 h-4 text-[#7B7266] dark:text-[#85858B] shrink-0" strokeWidth={1.5} />
+              <div key={field.id} className="flex items-center gap-3 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] p-3 hover:border-[#0F1C1A]/20 dark:hover:border-[#EDEDED]/20 transition-colors">
+                <GripVertical className="w-4 h-4 text-[#6B7C77] dark:text-[#85858B] shrink-0" strokeWidth={1.5} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-[14px] font-medium text-[#1F1B16] dark:text-[#EDEDED] truncate">{field.label}</span>
+                    <span className="text-[14px] font-medium text-[#0F1C1A] dark:text-[#EDEDED] truncate">{field.label}</span>
                     {field.required && (
                       <span className="font-mono text-[11px] bg-[#DC2626]/10 dark:bg-[#E5484D]/15 text-[#DC2626] dark:text-[#E5484D] px-1.5 py-0.5 rounded-[4px]">Required</span>
                     )}
                   </div>
-                  <span className="font-mono text-[12px] text-[#7B7266] dark:text-[#85858B] capitalize">{field.type} field</span>
+                  <span className="font-mono text-[12px] text-[#6B7C77] dark:text-[#85858B] capitalize">{field.type} field</span>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     disabled={idx === 0}
                     onClick={() => moveField(idx, -1)}
-                    className="p-1.5 hover:bg-[#EFE9DF] dark:hover:bg-[#232325] rounded-[6px] disabled:opacity-40 text-[#7B7266] dark:text-[#85858B] cursor-pointer"
+                    className="p-1.5 hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] rounded-[6px] disabled:opacity-40 text-[#6B7C77] dark:text-[#85858B] cursor-pointer"
                     aria-label="Move up"
                   >
                     <ChevronUp className="w-4 h-4" strokeWidth={1.5} />
@@ -139,7 +139,7 @@ export default function FormBuilder({ fields, onChange }) {
                     type="button"
                     disabled={idx === fields.length - 1}
                     onClick={() => moveField(idx, 1)}
-                    className="p-1.5 hover:bg-[#EFE9DF] dark:hover:bg-[#232325] rounded-[6px] disabled:opacity-40 text-[#7B7266] dark:text-[#85858B] cursor-pointer"
+                    className="p-1.5 hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] rounded-[6px] disabled:opacity-40 text-[#6B7C77] dark:text-[#85858B] cursor-pointer"
                     aria-label="Move down"
                   >
                     <ChevronDown className="w-4 h-4" strokeWidth={1.5} />

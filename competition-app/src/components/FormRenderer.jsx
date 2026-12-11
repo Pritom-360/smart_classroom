@@ -46,7 +46,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
 
         return (
           <div key={field.id} className="space-y-1.5">
-            <label className="text-[13px] font-medium text-[#5E554A] dark:text-[#A1A1A6] flex items-center gap-1">
+            <label className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] flex items-center gap-1">
               <span>{field.label}</span>
               {field.required && <span className="text-[#DC2626] dark:text-[#E5484D]">*</span>}
             </label>
@@ -56,7 +56,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
                 required={field.required}
                 value={value}
                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                className="w-full bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 py-2.5 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED] min-h-[96px]"
+                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 py-2.5 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED] min-h-[96px]"
                 placeholder={field.label}
               />
             )}
@@ -66,7 +66,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
                 required={field.required}
                 value={value}
                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+                className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
               >
                 <option value="" disabled>Select option</option>
                 {field.options?.map(opt => (
@@ -106,13 +106,13 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
 
             {field.type === 'url' && (
               <div className="relative">
-                <LinkIcon className="absolute left-3 top-3 w-4 h-4 text-[#7B7266] dark:text-[#85858B]" strokeWidth={1.5} />
+                <LinkIcon className="absolute left-3 top-3 w-4 h-4 text-[#6B7C77] dark:text-[#85858B]" strokeWidth={1.5} />
                 <input
                   required={field.required}
                   type="url"
                   value={value}
                   onChange={(e) => handleInputChange(field.id, e.target.value)}
-                  className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] pl-9 pr-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+                  className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] pl-9 pr-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
                   placeholder="https://"
                 />
               </div>
@@ -124,7 +124,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
                 type="text"
                 value={value}
                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                className="w-full h-10 bg-[#F7F4EE] dark:bg-[#141415] border border-[#1F1B16]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#1F1B16] dark:text-[#EDEDED]"
+                className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
                 placeholder={field.label}
               />
             )}
@@ -135,7 +135,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FDFBF7] dark:text-[#141415] font-medium rounded-[8px] transition-colors flex justify-center items-center gap-2 text-[14px] disabled:opacity-60 cursor-pointer"
+        className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors flex justify-center items-center gap-2 text-[14px] disabled:opacity-60 cursor-pointer"
       >
         {loading ? (
           <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>

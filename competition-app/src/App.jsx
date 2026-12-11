@@ -60,7 +60,7 @@ export default function App() {
     <AuthProvider>
       <CartProvider>
       <Router>
-        <div className="min-h-screen bg-[#F7F4EE] dark:bg-[#141415] text-[#1F1B16] dark:text-[#EDEDED] flex flex-col transition-colors duration-200">
+        <div className="min-h-screen bg-[#F3F7F6] dark:bg-[#0B1614] text-[#0F1C1A] dark:text-[#EDEDED] flex flex-col transition-colors duration-200">
           <BroadcastPopup />
           <Header />
           <CartDrawer />

@@ -27,7 +27,7 @@ export default function AdminMentor() {
         <h1 className="font-display text-3xl">SRLeague mentor</h1>
         <Link to="/admin" className="text-sm underline">Back</Link>
       </div>
-      <p className="text-sm text-[#5E554A]">Students drag Ria anywhere. Groq GPT-OSS 20B answers. Daily cap and short memory stop spam.</p>
+      <p className="text-sm text-[#4A5C58]">Students drag Ria anywhere. Groq GPT-OSS 20B answers. Daily cap and short memory stop spam.</p>
       <label className="flex gap-2 text-sm"><input type="checkbox" checked={form.enabled} onChange={(event) => setForm({ ...form, enabled: event.target.checked })} /> Mentor on</label>
       <input value={form.mentorName} onChange={(event) => setForm({ ...form, mentorName: event.target.value })} className="w-full h-10 rounded-lg border px-3 bg-transparent" placeholder="Name" />
       <textarea value={form.welcome} onChange={(event) => setForm({ ...form, welcome: event.target.value })} className="w-full min-h-24 rounded-lg border p-3 bg-transparent" placeholder="Welcome line" />

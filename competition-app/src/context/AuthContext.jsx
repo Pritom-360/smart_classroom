@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { account, databases, DB_ID, COLLECTIONS, ID, Query, profilePerms } from '../lib/appwrite';
+import { account, databases, DB_ID, COLLECTIONS, ID, Query, profilePerms, APPWRITE_PROJECT } from '../lib/appwrite';
 
 const AuthContext = createContext({
   session: null,
@@ -48,6 +48,13 @@ export const AuthProvider = ({ children }) => {
 
   const load = async () => {
     try {
+      const stored = window.localStorage.getItem('cookieFallback') || '';
+      if (!stored.includes(`a_session_${APPWRITE_PROJECT}`)) {
+        setUser(null);
+        setSession(null);
+        setProfile(null);
+        return;
+      }
       const u = await account.get();
       setUser(u);
       setSession({ user: u });

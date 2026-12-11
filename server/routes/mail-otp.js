@@ -3,7 +3,7 @@ import { aw, DB, KEY, q, rateLimit, clientIp, escapeHtml, hashCode, fail } from 
 import { guardRequest } from '../lib/shield.js';
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
-const RESEND_FROM = process.env.RESEND_FROM || 'NoteLab <onboarding@resend.dev>';
+const RESEND_FROM = process.env.RESEND_FROM || 'SRLeague <hello@catalyst-smart-classroom.me>';
 const PURPOSES = new Set(['signup', 'recovery']);
 
 async function latestOtp(email, purpose) {
@@ -55,12 +55,11 @@ export default async function handler(req, res) {
       fail(res, 400, 'Valid email required');
       return;
     }
-    if (!rateLimit(`otp-email:${safeEmail}`, 5, 15 * 60 * 1000)) {
-      fail(res, 429, 'Too many requests. Try again later.');
-      return;
-    }
-
     if (action === 'verify') {
+      if (!rateLimit(`otp-email:${safeEmail}`, 5, 15 * 60 * 1000)) {
+        fail(res, 429, 'Too many requests. Try again later.');
+        return;
+      }
       const doc = await latestOtp(safeEmail, purpose);
       const supplied = String(code || '').trim();
       if (!doc || Date.now() > Number(doc.expiresAt) || !/^\d{6}$/.test(supplied) || doc.codeHash !== hashCode(supplied)) {
@@ -76,6 +75,10 @@ export default async function handler(req, res) {
     const existing = await latestOtp(safeEmail, purpose);
     if (existing?.$updatedAt && Date.now() - Date.parse(existing.$updatedAt) < 60 * 1000) {
       fail(res, 429, 'Please wait a minute before requesting another code.');
+      return;
+    }
+    if (!rateLimit(`otp-email:${safeEmail}`, 5, 15 * 60 * 1000)) {
+      fail(res, 429, 'Too many requests. Try again later.');
       return;
     }
 
@@ -94,22 +97,24 @@ export default async function handler(req, res) {
           method: 'PATCH',
           body: { data: payload, permissions: [] },
         });
-        return;
+        return existing.$id;
       }
-      await aw(`/databases/${DB}/collections/otp_codes/documents`, {
+      const created = await aw(`/databases/${DB}/collections/otp_codes/documents`, {
         method: 'POST',
         body: { documentId: 'unique()', data: payload, permissions: [] },
       });
+      return created.$id;
     };
+    let savedId = '';
     try {
-      await writeOtp(data);
+      savedId = await writeOtp(data);
     } catch (err) {
       if (!/attempts|unknown attribute/i.test(err.detail || '')) throw err;
       const { attempts, ...withoutAttempts } = data;
-      await writeOtp(withoutAttempts);
+      savedId = await writeOtp(withoutAttempts);
     }
 
-    const title = purpose === 'recovery' ? 'Reset your NoteLab password' : 'Verify your NoteLab account';
+    const title = purpose === 'recovery' ? 'Reset your SRLeague password' : 'Verify your SRLeague account';
     const mailRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -121,7 +126,7 @@ export default async function handler(req, res) {
         to: [safeEmail],
         subject: title,
         html: `<div style="font-family:system-ui,sans-serif;line-height:1.5">
-          <h2>NoteLab</h2>
+          <h2>SRLeague</h2>
           <p>Hi ${escapeHtml(fullName)},</p>
           <p>Your verification code is:</p>
           <p style="font-size:28px;font-weight:700;letter-spacing:4px">${otp}</p>
@@ -131,8 +136,19 @@ export default async function handler(req, res) {
     });
 
     if (!mailRes.ok) {
+      const detail = await mailRes.text();
       console.error('otp resend', mailRes.status);
-      fail(res, 502, 'Could not send email');
+      if (savedId) {
+        await aw(`/databases/${DB}/collections/otp_codes/documents/${savedId}`, { method: 'DELETE' }).catch(() => null);
+      }
+      const testingOnly = /only send testing emails/i.test(detail);
+      fail(
+        res,
+        502,
+        testingOnly
+          ? 'Recovery email is not live yet. Verify catalyst-smart-classroom.me in Resend, then try again.'
+          : 'Could not send email'
+      );
       return;
     }
 

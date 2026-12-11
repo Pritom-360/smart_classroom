@@ -38,10 +38,22 @@ const routes = {
   'cron/workshop-reminders': workshopReminders,
 };
 
+function routeKey(req) {
+  const keys = [];
+  try {
+    const pathname = new URL(req.url || '/', 'https://www.catalyst-smart-classroom.me').pathname;
+    keys.push(pathname.replace(/^\/api\/?/, '').replace(/^\//, ''));
+  } catch {
+    keys.push(String(req.url || '').split('?')[0].replace(/^\/api\/?/, '').replace(/^\//, ''));
+  }
+  const raw = req.query && req.query.path;
+  if (Array.isArray(raw)) keys.push(raw.join('/'));
+  else if (raw) keys.push(String(raw));
+  return keys.find((key) => routes[key]) || '';
+}
+
 export default function handler(req, res) {
-  const raw = req.query.path;
-  const parts = Array.isArray(raw) ? raw : String(raw || '').split('/').filter(Boolean);
-  const route = routes[parts.join('/')];
+  const route = routes[routeKey(req)];
   if (!route) {
     res.status(404).json({ error: 'Not found' });
     return;

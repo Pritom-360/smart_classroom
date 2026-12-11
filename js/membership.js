@@ -35,9 +35,6 @@
       } catch {
         /* static preview has no API */
       }
-      if (n == null && window.NoteLabData && window.NoteLabData.fetchUserCount) {
-        n = await window.NoteLabData.fetchUserCount();
-      }
       const label = typeof n === 'number' && n > 0 ? String(n) : 'growing';
       els.forEach((el) => {
         el.textContent = label;

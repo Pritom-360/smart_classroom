@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { Calendar, Users, Award, ShieldAlert, ChevronRight, Mail, X, Trophy } from 'lucide-react';
 import useDocumentMetadata from '../hooks/useDocumentMetadata';
 
 export default function Hub() {
   useDocumentMetadata({
-    title: 'Competition Hub - Robotics & Research Challenges',
-    description: 'Participate in university level research and autonomous robotics competitions. Generate your digital badge, register teams, and win prize awards.',
+    title: 'SRLeague Compete',
+    description: 'Browse open student challenges, register a team, and download your participant badge.',
     canonicalUrl: 'https://www.catalyst-smart-classroom.me/competition.html',
     ogImage: 'https://www.catalyst-smart-classroom.me/assets/icon/srleague.png?v=2'
   });
@@ -16,6 +17,7 @@ export default function Hub() {
   const [loading, setLoading] = useState(true);
   const [showArrangeModal, setShowArrangeModal] = useState(false);
   const [userCount, setUserCount] = useState(null);
+  const { user } = useAuth();
 
   useEffect(() => {
     let isMounted = true;
@@ -93,10 +95,12 @@ export default function Hub() {
             <span>SRLeague Compete</span>
           </div>
           <h1 className="font-display text-[36px] sm:text-[48px] leading-[1.08] tracking-[-0.025em] text-[#0F1C1A] dark:text-[#EDEDED]">
-            Research and robotics challenges
+            Open challenges
           </h1>
           <p className="text-[16px] leading-[24px] text-[#4A5C58] dark:text-[#A1A1A6] max-w-xl">
-            A free SRLeague account unlocks registration, participant badges, team invites, and certificates. Browse challenges below anytime.
+            {activeComps.length
+              ? `${activeComps.length} challenge${activeComps.length === 1 ? '' : 's'} open now. Register, build a team, and download your badge.`
+              : 'No challenge is open right now. Finished ones stay in the archive below.'}
           </p>
           {userCount != null && userCount > 0 && (
             <p className="font-mono text-[12px] text-[#6B7C77] dark:text-[#85858B] tabular">
@@ -105,22 +109,32 @@ export default function Hub() {
           )}
           {uniqueSponsors.length > 0 && (
             <p className="font-mono text-[12px] text-[#6B7C77] dark:text-[#85858B] tabular">
-              Supported by {uniqueSponsors.length} academic and industry partners
+              {uniqueSponsors.length} {uniqueSponsors.length === 1 ? 'partner' : 'partners'}
             </p>
           )}
           <div className="pt-2 flex flex-wrap items-center gap-3">
-            <a
-              href="#active-challenges"
-              className="inline-flex items-center h-10 px-4 rounded-[8px] bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] text-[14px] font-medium transition-colors"
+            <button
+              type="button"
+              onClick={() => document.getElementById('active-challenges')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              className="inline-flex items-center h-10 px-4 rounded-[8px] bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] text-[14px] font-medium transition-colors cursor-pointer"
             >
               View active challenges
-            </a>
-            <Link
-              to="/register"
-              className="inline-flex items-center h-10 px-4 rounded-[8px] bg-[#F3F7F6] dark:bg-[#1A2B27] hover:bg-[#E8F0EE] dark:hover:bg-[#2C2C30] text-[#0F1C1A] dark:text-[#EDEDED] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[14px] font-medium transition-colors"
-            >
-              Join free
-            </Link>
+            </button>
+            {user ? (
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center h-10 px-4 rounded-[8px] bg-[#F3F7F6] dark:bg-[#1A2B27] hover:bg-[#E8F0EE] dark:hover:bg-[#2C2C30] text-[#0F1C1A] dark:text-[#EDEDED] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[14px] font-medium transition-colors"
+              >
+                Your account
+              </Link>
+            ) : (
+              <Link
+                to="/register"
+                className="inline-flex items-center h-10 px-4 rounded-[8px] bg-[#F3F7F6] dark:bg-[#1A2B27] hover:bg-[#E8F0EE] dark:hover:bg-[#2C2C30] text-[#0F1C1A] dark:text-[#EDEDED] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[14px] font-medium transition-colors"
+              >
+                Join free
+              </Link>
+            )}
             <button
               onClick={() => setShowArrangeModal(true)}
               className="inline-flex items-center gap-2 h-10 px-4 rounded-[8px] bg-[#F3F7F6] dark:bg-[#1A2B27] hover:bg-[#E8F0EE] dark:hover:bg-[#2C2C30] text-[#0F1C1A] dark:text-[#EDEDED] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[14px] font-medium transition-colors cursor-pointer"

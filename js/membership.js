@@ -68,6 +68,12 @@
         wrap.className = 'auth-actions';
         controls.appendChild(wrap);
       }
+      document.querySelectorAll('a[href*="#/register"]').forEach((link) => {
+        if (account) {
+          link.textContent = 'Dashboard';
+          link.setAttribute('href', href(AUTH_LIBRARY));
+        }
+      });
       if (!account) {
         wrap.innerHTML = `
           <a class="auth-link" href="${href(AUTH_LOGIN)}">Sign in</a>

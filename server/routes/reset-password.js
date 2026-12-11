@@ -68,7 +68,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    await aw(`/users/${user.$id}/passwords`, {
+    await aw(`/users/${user.$id}/password`, {
       method: 'PATCH',
       body: { password: nextPassword },
     });
@@ -76,7 +76,12 @@ export default async function handler(req, res) {
 
     res.status(200).json({ success: true });
   } catch (e) {
-    console.error('reset-password', e.detail || e.message);
+    const detail = String(e.detail || e.message || '');
+    console.error('reset-password', detail);
+    if (/password/i.test(detail)) {
+      fail(res, 400, 'Use a stronger password: at least 8 characters.');
+      return;
+    }
     fail(res, 500, 'Reset failed');
   }
 }

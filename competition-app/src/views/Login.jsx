@@ -292,16 +292,17 @@ export default function Login() {
     setOtpLoading(true);
     try {
       const targetEmail = otpEmail.toLowerCase().trim();
-      const { error: verifyErr } = await verifyOtpSafe(supabase, targetEmail, cleanToken, 'recovery');
-
-      if (verifyErr) {
-        const parsed = parseSupabaseError(verifyErr);
-        throw new Error(parsed.message);
+      const resetRes = await fetch('/api/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: targetEmail, code: cleanToken, password: newPassword }),
+      });
+      const resetData = await resetRes.json().catch(() => ({}));
+      if (!resetRes.ok) {
+        throw new Error(resetData.error || 'Could not reset password.');
       }
 
-      const { error: updateErr } = await supabase.auth.updateUser({ password: newPassword });
-      if (updateErr) throw updateErr;
-
+      await signIn(targetEmail, newPassword);
       setOtpSuccess('Password updated. Redirecting to dashboard...');
       setTimeout(() => {
         navigate(consumeReturn());

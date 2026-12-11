@@ -49,9 +49,9 @@ const ProtectedRoute = ({ children }) => {
 };
 
 const AdminRoute = ({ children }) => {
-  const { user, loading } = useAuth();
+  const { user, profile, loading } = useAuth();
   if (loading) return <LoadingSpinner />;
-  const isAdmin = Boolean(user?.labels?.includes('admin'));
+  const isAdmin = Boolean(user?.labels?.includes('admin') || profile?.role === 'admin');
   return isAdmin ? children : <Navigate to="/" replace />;
 };
 

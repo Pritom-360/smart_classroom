@@ -46,6 +46,7 @@ export default function Header() {
     (!['/leaderboard', '/login', '/register', '/dashboard', '/library', '/viewer', '/contribute', '/reset-password', '/courses', '/workshops', '/cart', '/classroom', '/my-courses', '/welcome'].includes(location.pathname) &&
       !location.pathname.startsWith('/admin'));
   const isLeaderboardActive = location.pathname === '/leaderboard';
+  const isAdmin = Boolean(user?.labels?.includes('admin') || profile?.role === 'admin');
 
   return (
     <header className="sticky top-0 z-50 bg-[#FDFBF7] dark:bg-[#19191B] border-b border-[#1F1B16]/10 dark:border-[#EDEDED]/10 transition-colors duration-150">
@@ -175,7 +176,7 @@ export default function Header() {
           <div className="hidden sm:flex items-center gap-2.5">
             {user ? (
               <>
-                {user?.labels?.includes('admin') && (
+                {isAdmin && (
                   <Link
                     to="/admin"
                     className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] bg-[#B45309]/10 dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#D97706] text-[13px] font-medium border border-[#B45309]/20 dark:border-[#D97706]/25 hover:bg-[#B45309]/15 transition-colors"
@@ -250,7 +251,7 @@ export default function Header() {
           <div className="pt-3 border-t border-[#1F1B16]/10 dark:border-[#EDEDED]/10 flex flex-wrap items-center gap-2">
             {user ? (
               <>
-                {user?.labels?.includes('admin') && (
+                {isAdmin && (
                   <Link to="/admin" className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] bg-[#B45309]/10 text-[#B45309] dark:text-[#D97706] text-[13px] font-medium">
                     <Shield className="w-4 h-4" strokeWidth={1.5} /> Admin
                   </Link>

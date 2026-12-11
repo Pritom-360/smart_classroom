@@ -11,6 +11,8 @@ import workshops from '../server/routes/workshops.js';
 import mentor from '../server/routes/mentor.js';
 import personalize from '../server/routes/personalize.js';
 import seo from '../server/routes/seo.js';
+import catalog from '../server/routes/catalog.js';
+import contact from '../server/routes/contact.js';
 import adminBroadcast from '../server/routes/admin-broadcast.js';
 import adminMentor from '../server/routes/admin-mentor.js';
 import adminPortal from '../server/routes/admin-portal.js';
@@ -31,6 +33,8 @@ const routes = {
   mentor,
   personalize,
   seo,
+  catalog,
+  contact,
   'admin-broadcast': adminBroadcast,
   'admin-mentor': adminMentor,
   'admin-portal': adminPortal,

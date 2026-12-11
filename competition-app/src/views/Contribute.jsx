@@ -30,6 +30,7 @@ export default function Contribute() {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [customSubject, setCustomSubject] = useState('');
 
   useEffect(() => {
     listAll(COLLECTIONS.courses, [Query.equal('published', true)]).then(setCourses);
@@ -41,6 +42,11 @@ export default function Contribute() {
     setMsg('');
     if (!user) {
       setErr('Sign in to propose a subject.');
+      return;
+    }
+    const subjectName = proposal.subject === '__other' ? customSubject.trim() : proposal.subject;
+    if (!subjectName) {
+      setErr('Type the department name.');
       return;
     }
     const code = proposal.courseCode.trim().toUpperCase();
@@ -63,7 +69,7 @@ export default function Contribute() {
           youtubeId: code,
           content: JSON.stringify({
             kind: 'subject',
-            subject: proposal.subject,
+            subject: subjectName,
             role: proposal.role,
             why: proposal.why.trim(),
             description: proposal.description.trim(),
@@ -81,7 +87,8 @@ export default function Contribute() {
       );
       await logActivity(user.$id, 'subject_proposal', { courseCode: code, title: proposal.title });
       setMsg('Proposal sent. An admin will audit it. If approved, the subject is added to the course list.');
-      setProposal({ ...proposal, courseCode: '', title: '', why: '', description: '', materialTitle: '', materialUrl: '' });
+      setProposal({ ...proposal, courseCode: '', title: '', why: '', description: '', materialTitle: '', materialUrl: '', subject: 'CSE' });
+      setCustomSubject('');
     } catch (e2) {
       setErr(e2.message);
     } finally {
@@ -149,13 +156,17 @@ export default function Contribute() {
         <input className="w-full border rounded-lg px-3 py-2" placeholder="Subject title" value={proposal.title} onChange={(e) => setProposal({ ...proposal, title: e.target.value })} required />
         <div className="grid grid-cols-2 gap-2">
           <select className="border rounded-lg px-3 py-2" value={proposal.subject} onChange={(e) => setProposal({ ...proposal, subject: e.target.value })}>
-            {['CSE', 'EEE', 'MATH', 'PHY', 'CHEM', 'ENG', 'BBA', 'GEN'].map((item) => <option key={item}>{item}</option>)}
+            {['CSE', 'EEE', 'MATH', 'PHY', 'CHEM', 'ENG', 'BBA', 'GEN'].map((item) => <option key={item} value={item}>{item}</option>)}
+            <option value="__other">Other</option>
           </select>
           <select className="border rounded-lg px-3 py-2" value={proposal.role} onChange={(e) => setProposal({ ...proposal, role: e.target.value })}>
             <option value="student">University course</option>
             <option value="candidate">Admission prep</option>
           </select>
         </div>
+        {proposal.subject === '__other' && (
+          <input className="w-full border rounded-lg px-3 py-2" placeholder="Your department, e.g. LAW or ARCH" value={customSubject} onChange={(e) => setCustomSubject(e.target.value)} required />
+        )}
         <textarea className="w-full min-h-20 border rounded-lg px-3 py-2" placeholder="Why should this subject be added?" value={proposal.why} onChange={(e) => setProposal({ ...proposal, why: e.target.value })} required />
         <textarea className="w-full min-h-20 border rounded-lg px-3 py-2" placeholder="What should the page cover?" value={proposal.description} onChange={(e) => setProposal({ ...proposal, description: e.target.value })} />
         <input className="w-full border rounded-lg px-3 py-2" placeholder="Optional material title" value={proposal.materialTitle} onChange={(e) => setProposal({ ...proposal, materialTitle: e.target.value })} />

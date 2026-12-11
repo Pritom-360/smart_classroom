@@ -90,7 +90,7 @@ async function writeLog(entry) {
   }).catch(() => null);
 }
 
-const HTML_ROUTES = ['/api/admin-broadcast', '/api/admin-portal', '/api/mail-send', '/api/mail-digest', '/api/seo', '/api/personalize', '/api/mentor', '/api/admin-mentor'];
+const HTML_ROUTES = ['/api/admin-broadcast', '/api/admin-portal', '/api/mail-send', '/api/mail-digest', '/api/seo', '/api/personalize', '/api/mentor', '/api/admin-mentor', '/api/contact'];
 
 export async function guardRequest(req, res) {
   const ip = clientIp(req) || clientIpFrom(req.headers || {});

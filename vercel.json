@@ -24,6 +24,18 @@
   ],
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/catalog"
+    },
+    {
+      "source": "/s",
+      "destination": "/api/catalog?view=index"
+    },
+    {
+      "source": "/s/:kind/:id",
+      "destination": "/api/catalog?view=page&kind=:kind&id=:id"
+    },
+    {
       "source": "/app",
       "destination": "/app/index.html"
     },

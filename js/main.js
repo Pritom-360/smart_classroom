@@ -308,11 +308,11 @@ document.addEventListener('DOMContentLoaded', () => {
             ${item('subjects.html', 'Courses')}
             ${item('simulators.html', 'Labs')}
             ${item('app/#/compete', 'Compete')}
-            ${item('app/#/courses', 'Learn')}
-            ${item('app/#/workshops', 'Workshops')}
             <div class="nav-more">
                 <button type="button" class="nav-more-toggle" aria-expanded="false" aria-haspopup="true">More</button>
                 <div class="nav-more-panel">
+                    ${item('app/#/courses', 'Learn')}
+                    ${item('app/#/workshops', 'Workshops')}
                     ${item('products.html', 'Tools')}
                     ${item('donation.html', 'Support')}
                     ${item('about.html', 'About')}
@@ -418,6 +418,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         document.querySelectorAll('.logo img').forEach((img) => {
             img.setAttribute('alt', 'SRLeague');
+            img.src = `${root}assets/icon/srleague.png?v=2`;
+        });
+        document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((link) => {
+            link.href = `${root}assets/icon/srleague.png?v=2`;
         });
     };
 

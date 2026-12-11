@@ -11,7 +11,7 @@ export default function Footer() {
           <div className="space-y-3 sm:col-span-2">
             <div className="flex items-center gap-2.5">
               <img
-                src={`${import.meta.env.BASE_URL}iconi.png`}
+                src={`${import.meta.env.BASE_URL}srleague.png?v=2`}
                 alt="SRLeague"
                 className="w-6 h-6 object-contain rounded-[4px]"
               />

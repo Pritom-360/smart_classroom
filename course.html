@@ -14,8 +14,27 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Course Details - Smart Classroom</title>
-    <meta name="description" id="meta-description" content="View detailed course materials, lecture notes, and video tutorials for university students.">
+    <title>University course notes | SRLeague</title>
+    <meta name="description" id="meta-description" content="Free university course materials on SRLeague: physics, math, CSE, and chemistry lecture notes for Bangladesh students.">
+    <script>
+      (function () {
+        var id = new URLSearchParams(location.search).get('id');
+        if (!id) return;
+        var names = {
+          PHY109: 'PHY109 Physics for Engineers notes',
+          PHY209: 'PHY209 Engineering Physics materials',
+          MATH101: 'MATH101 Calculus notes',
+          CSE103: 'CSE103 programming notes',
+          CHEM109: 'CHEM109 Engineering Chemistry notes',
+          ENG101: 'ENG101 English notes'
+        };
+        document.title = (names[id] || (id + ' university notes')) + ' | SRLeague';
+        var desc = document.getElementById('meta-description');
+        if (desc) desc.content = 'Free ' + id + ' university materials, lecture notes, and labs on SRLeague (Student Rise League) for Bangladesh students.';
+        var canon = document.querySelector('link[rel="canonical"]');
+        if (canon) canon.href = 'https://www.catalyst-smart-classroom.me/course.html?id=' + encodeURIComponent(id);
+      })();
+    </script>
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -132,7 +151,7 @@
     <header id="main-header">
         <div class="container">
             <a href="index.html" class="logo">
-                <img src="assets/icon/iconi.png" alt="SRLeague">
+                <img src="assets/icon/srleague.png?v=2" alt="SRLeague">
                 <span class="logo-mark">SR<em>League</em></span>
             </a>
 

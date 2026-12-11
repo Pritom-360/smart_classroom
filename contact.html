@@ -153,7 +153,7 @@
     <header id="main-header">
         <div class="container">
             <a href="index.html" class="logo">
-                <img src="assets/icon/iconi.png" alt="SRLeague">
+                <img src="assets/icon/srleague.png?v=2" alt="SRLeague">
                 <span class="logo-mark">SR<em>League</em></span>
             </a>
 
@@ -234,7 +234,7 @@
 
             <div class="contact-panel">
                 <h3><i class="fas fa-paper-plane"></i> Send a message</h3>
-                <form action="#" method="POST" class="contact-form">
+                <form id="contact-form" class="contact-form">
                     <div class="contact-form-row">
                         <div class="contact-field">
                             <label for="name">Full name</label>
@@ -259,6 +259,7 @@
                         <textarea id="message" name="message" rows="5" required placeholder="Write your message"></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary" style="align-self: flex-start;">Send message</button>
+                    <p id="contact-status" class="tagline" style="margin: 0;" role="status"></p>
                 </form>
             </div>
 
@@ -350,6 +351,36 @@
     </div>
 
     <script src="js/main.js" defer></script>
+    <script>
+      document.getElementById('contact-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const status = document.getElementById('contact-status');
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        status.textContent = 'Sending…';
+        try {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: form.name.value,
+              email: form.email.value,
+              subject: form.subject.value,
+              message: form.message.value,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || 'Could not send the message.');
+          form.reset();
+          status.textContent = 'Message sent. We will reply to your email.';
+        } catch (error) {
+          status.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
 </body>
 
 </html>

@@ -53,7 +53,7 @@ export default function CompetitionDetails() {
     title: comp ? `${comp.title} - Academic Challenge` : 'Challenge Details',
     description: comp ? `${comp.description.slice(0, 160)}... Review rulebooks, prizes, and register solo or in teams.` : 'View active academic challenges and submit your research or project report.',
     canonicalUrl: comp ? `https://www.catalyst-smart-classroom.me/competition.html#/competition/${comp.id}` : 'https://www.catalyst-smart-classroom.me/competition.html',
-    ogImage: 'https://www.catalyst-smart-classroom.me/assets/icon/iconi.png'
+    ogImage: 'https://www.catalyst-smart-classroom.me/assets/icon/srleague.png?v=2'
   });
 
   useEffect(() => {

@@ -1578,7 +1578,7 @@ https://www.catalyst-smart-classroom.me/competition.html
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <img src={`${import.meta.env.BASE_URL}iconi.png`} alt="SRLeague" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
+                <img src={`${import.meta.env.BASE_URL}srleague.png?v=2`} alt="SRLeague" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
                 <span style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '0.14em', color: '#1E3A8A', fontFamily: '"JetBrains Mono", monospace' }}>
                   CATALYST SMART CLASSROOM
                 </span>

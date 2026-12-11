@@ -55,7 +55,7 @@ export default function Header() {
         {/* Brand Mark & Wordmark */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0">
           <img
-            src={`${import.meta.env.BASE_URL}iconi.png`}
+            src={`${import.meta.env.BASE_URL}srleague.png?v=2`}
             alt="SRLeague"
             className="w-7 h-7 object-contain rounded-[4px]"
           />

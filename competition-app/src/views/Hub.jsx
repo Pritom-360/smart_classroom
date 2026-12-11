@@ -9,7 +9,7 @@ export default function Hub() {
     title: 'Competition Hub - Robotics & Research Challenges',
     description: 'Participate in university level research and autonomous robotics competitions. Generate your digital badge, register teams, and win prize awards.',
     canonicalUrl: 'https://www.catalyst-smart-classroom.me/competition.html',
-    ogImage: 'https://www.catalyst-smart-classroom.me/assets/icon/iconi.png'
+    ogImage: 'https://www.catalyst-smart-classroom.me/assets/icon/srleague.png?v=2'
   });
 
   const [competitions, setCompetitions] = useState([]);

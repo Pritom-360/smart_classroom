@@ -393,6 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const applyBrandChrome = () => {
+        const iconRoot = siteRoot();
         document.querySelectorAll('.logo span').forEach((el) => {
             el.classList.add('logo-mark');
             el.textContent = 'SRLeague';
@@ -402,10 +403,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         document.querySelectorAll('.logo img').forEach((img) => {
             img.setAttribute('alt', 'SRLeague');
-            img.src = `${root}assets/icon/srleague.png?v=2`;
+            img.src = `${iconRoot}assets/icon/srleague.png?v=2`;
         });
         document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((link) => {
-            link.href = `${root}assets/icon/srleague.png?v=2`;
+            link.href = `${iconRoot}assets/icon/srleague.png?v=2`;
         });
     };
 

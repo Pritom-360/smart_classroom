@@ -520,9 +520,9 @@ Phone check sizes the owner cares about: about 390px, 768px, and 1280px.
 
 Entry: sign in as the admin user. Header shows an amber **Admin** button. Static pages show an **Admin** text link. Both go to `/app/#/admin`.
 
-Route guard `AdminRoute` allows the page when `user.labels` includes `admin` or `profile.role === 'admin'`. Anyone else is sent to `/`. Server APIs ignore profile role and require the Appwrite label plus a Bearer JWT from `account.createJWT()`.
+Route guard `AdminRoute` allows the page only when `user.labels` includes `admin`. Anyone else is sent to `/`. Server APIs ignore profile role and require the Appwrite label plus a Bearer JWT from `account.createJWT()`.
 
-Admin home is `competition-app/src/views/AdminPanel.jsx`, hash `/admin`.
+Admin home is now the Founder Command Center in `AdminHome.jsx`, hash `/admin`. Competitions moved to `/admin/competitions`.
 
 ### 10.1 Admin console home `/admin`
 
@@ -1039,3 +1039,35 @@ Index rules:
 Share buttons in the portal copy the clean `/u/...` or `/gigs/...` URL. Admin → SEO shows indexed vs excluded counts.
 
 Local crawler checks passed for homepage, subjects, a complete profile, a starter profile, an open gig, a closed gig, `/sitemap.xml`, and `/robots.txt`. Temporary QA profile and gigs were deleted. Live directory is still 40 students. After deploy, open `https://www.catalyst-smart-classroom.me/sitemap.xml` and submit it in Google Search Console.
+
+---
+
+## 23. Founder Admin OS
+
+Added 20 December 2026. Local until deploy. Nothing was committed.
+
+`/app/#/admin` is now a command center: timeframe switch, Needs your attention queue, signup trend, activation funnel, acquisition sources, revenue split, marketplace pulse, and free-tier gauges for mail, Groq, SEO, and WAF.
+
+The first Admin OS pass still looked like a wireframe. Section 24 replaced that shell.
+
+Unsigned `/api/admin-*` calls return 401. A signed admin overview returned 40 users from live Appwrite data.
+
+---
+
+## 24. Founder Admin OS rebuild
+
+Added 20 December 2026. Local until deploy. Nothing was committed. Live Appwrite student records were not wiped.
+
+The Admin Panel was rebuilt as a Founder OS:
+
+- Admin routes hide the student header, EMO, footer, and bottom nav. The student header no longer lets `More` collide with Search at 1024px or 1280px.
+- Sidebar is 10 items: Overview, Notes & Subjects, Learn & Workshops, Competitions, Gigs & Revenue, Users & Surveys, Community & Tools, Communications, AI SEO & Security, Site Settings.
+- Notes CMS is Subjects → Courses → Materials, with breadcrumbs, auto-selected parents, drawers, publish switches, and horizontal reorder.
+- Learn CMS is Courses → Manage Lessons. The mixed Lessons tab is gone. Workshops stay in their own tab. Orders, coupons, access, and broadcasts live on the matching sidebar desks.
+- Users open a management drawer. Community has squad create/edit/members. Communications uses toggle switches. Revenue holds unified orders, coupons, pricing, Learn access, and gigs.
+- Profiles and Users show completeness meters instead of raw `10% complete` rows. Users can filter by role. Granting Learn access and locking a coupon now use a course picker.
+- Tools, labs, mail, proposals, and competition form required-fields use the same hairline cards and toggle switches.
+
+Local checks at 390px and 1280px: no EMO in admin, no header overlap, horizontal reorder, CSE → CSE103 material add/edit/reorder/delete, and a temporary hidden `QA_FOUNDER` course whose lessons were added, edited, reordered, and then deleted with the course. Hard-refresh `/app/` so `index-DVPEQ445.js` loads. Sign in as admin to click the screens.
+
+Learn course cards now count real `learn_lessons` rows. Live Appwrite currently has lesson documents for MATH_01, plus leftover rows coded `110` and `Workshop`. LINUX_01 and C_PROG still show 0 lessons because those courses have no lesson documents, even though the course records still store older totals.

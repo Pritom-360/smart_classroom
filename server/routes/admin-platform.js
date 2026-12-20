@@ -14,18 +14,38 @@ export default async function handler(req, res) {
   }
   try {
     if (req.method === 'GET') {
-      const [orders, verifications, gigs, reports, settings] = await Promise.all([
+      const [orders, verifications, gigs, reports, settings, learnOrders] = await Promise.all([
         listAll('billing_orders').catch(() => []),
         listAll('student_verifications').catch(() => []),
         listAll('gigs').catch(() => []),
         listAll('gig_reports').catch(() => []),
         billingSettings(),
+        listAll('learn_orders').catch(() => []),
       ]);
       const approved = orders.filter((row) => row.status === 'APPROVED');
+      const trxCount = {};
+      [...orders, ...learnOrders].forEach((row) => {
+        const id = String(row.transactionId || '').toUpperCase();
+        if (!id || id.startsWith('FREE-')) return;
+        trxCount[id] = (trxCount[id] || 0) + 1;
+      });
       res.status(200).json({
         settings,
         pendingOrders: orders.filter((row) => row.status === 'PENDING'),
-        revenueApproved: approved.reduce((sum, row) => sum + Number(row.amount || 0), 0),
+        billingOrders: orders,
+        learnOrders: learnOrders.map((row) => ({
+          $id: row.$id,
+          kind: 'learn',
+          name: row.userName,
+          email: row.userEmail,
+          amount: row.totalPaid,
+          transactionId: row.transactionId,
+          status: row.status,
+          courseCodes: row.courseCodes,
+        })),
+        duplicateTrx: Object.keys(trxCount).filter((id) => trxCount[id] > 1),
+        revenueApproved: approved.reduce((sum, row) => sum + Number(row.amount || 0), 0)
+          + learnOrders.filter((row) => row.status === 'APPROVED' || row.status === 'approved').reduce((sum, row) => sum + Number(row.totalPaid || 0), 0),
         ordersApproved: approved.length,
         pendingVerifications: verifications.filter((row) => row.status === 'pending'),
         gigs,
@@ -90,8 +110,29 @@ export default async function handler(req, res) {
       res.status(200).json({ ok: true });
       return;
     }
-    if (body.op === 'gig.hide') {
-      await upsertDoc('gigs', body.id, { status: 'hidden' });
+    if (body.op === 'gig.hide' || body.op === 'gig.close' || body.op === 'gig.open' || body.op === 'gig.boost') {
+      const patch = {};
+      if (body.op === 'gig.hide') patch.status = 'hidden';
+      if (body.op === 'gig.close') patch.status = 'completed';
+      if (body.op === 'gig.open') patch.status = 'open';
+      if (body.op === 'gig.boost') patch.boostedUntil = Date.now() + 3 * 86400000;
+      await upsertDoc('gigs', body.id, patch);
+      res.status(200).json({ ok: true });
+      return;
+    }
+    if (body.op === 'learn.approve' || body.op === 'learn.reject') {
+      const { createEnrollment } = await import('../lib/portal-data.js');
+      const order = await aw(`/databases/${DB}/collections/learn_orders/documents/${body.id}`);
+      if (body.op === 'learn.reject') {
+        await upsertDoc('learn_orders', order.$id, { status: 'REJECTED' });
+        res.status(200).json({ ok: true });
+        return;
+      }
+      const codes = String(order.courseCodes || '').split(',').map((item) => item.trim()).filter(Boolean);
+      for (const code of codes) {
+        await createEnrollment({ userId: order.userEmail, email: order.userEmail }, code);
+      }
+      await upsertDoc('learn_orders', order.$id, { status: 'APPROVED' });
       res.status(200).json({ ok: true });
       return;
     }

@@ -93,6 +93,14 @@ export default async function handler(req, res) {
           map[row.workshopId] = (map[row.workshopId] || 0) + 1;
           return map;
         }, {}),
+        registrations: regs.map((doc) => ({
+          id: doc.$id,
+          workshopId: doc.workshopId,
+          userEmail: doc.email || doc.userEmail || '',
+          userName: doc.userName || doc.name || doc.email || '',
+          userPhone: doc.userPhone || doc.phone || '',
+          status: doc.status || '',
+        })),
         announcements: announcements.map((doc) => ({ ...doc, id: doc.$id })),
         students: profiles.map((doc) => ({
           email: doc.email,

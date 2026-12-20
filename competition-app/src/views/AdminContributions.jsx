@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { databases, DB_ID, COLLECTIONS, ID, Query, publicPerms, listAll } from '../lib/appwrite';
 import { Link } from 'react-router-dom';
 import { sendAdminMail } from '../lib/mail';
+import { AdminEmpty, AdminNotice, adminGhost, adminPrimary } from '../components/AdminKit';
 
-export default function AdminContributions() {
+export default function AdminContributions({ embedded = false }) {
   const [rows, setRows] = useState([]);
   const [msg, setMsg] = useState('');
 
@@ -139,7 +140,7 @@ export default function AdminContributions() {
     const proposal = readProposal(row);
     if (!proposal) return null;
     return (
-      <div className="p-4 border rounded-xl bg-white dark:bg-[#12201D] space-y-2">
+      <div className="p-4 rounded-2xl border border-[#0F1C1A]/8 dark:border-white/10 bg-white dark:bg-[#12201D] space-y-2">
         <div className="font-medium">{row.youtubeId} — {row.title}</div>
         <p className="text-sm text-[#6B7C77]">{proposal.subject} · {proposal.role === 'candidate' ? 'Admission prep' : 'University course'}</p>
         <p className="text-sm whitespace-pre-wrap">{proposal.why}</p>
@@ -147,37 +148,39 @@ export default function AdminContributions() {
         {row.url && <p className="text-sm break-all">Starter material: {proposal.materialTitle || proposal.materialType} · {row.url}</p>}
         <p className="text-xs">Proposed by {proposal.proposerName || 'a student'}{proposal.proposerEmail ? ` · ${proposal.proposerEmail}` : ''}</p>
         <div className="flex gap-2">
-          <button type="button" onClick={() => decide(row, 'approved')} className="px-3 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#0D9488] text-white text-sm cursor-pointer">Approve and add subject</button>
-          <button type="button" onClick={() => decide(row, 'rejected')} className="px-3 py-1.5 rounded-lg border text-sm cursor-pointer hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">Reject</button>
+          <button type="button" onClick={() => decide(row, 'approved')} className={adminPrimary}>Approve and add subject</button>
+          <button type="button" onClick={() => decide(row, 'rejected')} className={adminGhost}>Reject</button>
         </div>
       </div>
     );
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-semibold">Audit queue</h1>
-        <Link to="/admin" className="text-sm text-[#0F766E]">
-          Back
-        </Link>
-      </div>
-      {msg && <p className="text-sm text-emerald-700">{msg}</p>}
+    <div className="space-y-6">
+      {!embedded && (
+        <div className="flex justify-between items-center">
+          <h1 className="text-2xl font-semibold">Proposals & Audit</h1>
+          <Link to="/admin" className="text-sm text-[#0F766E]">
+            Back
+          </Link>
+        </div>
+      )}
+      {msg && <AdminNotice>{msg}</AdminNotice>}
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Proposed subjects</h2>
         <p className="text-sm text-[#6B7C77]">Approve a proposal to publish that subject on the course list.</p>
         <div className="max-h-[32rem] overflow-y-auto space-y-3 pr-1">
           {proposals.map((row) => <SubjectCard key={row.$id} row={row} />)}
-          {!proposals.length && <p className="text-[#6B7C77]">No subject proposals.</p>}
+          {!proposals.length && <AdminEmpty>No subject proposals.</AdminEmpty>}
         </div>
       </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Resource links</h2>
-        {resources.length === 0 && <p className="text-[#6B7C77]">No pending links.</p>}
+        {resources.length === 0 && <AdminEmpty>No pending links.</AdminEmpty>}
         {resources.map((r) => (
-        <div key={r.$id} className="p-4 border rounded-xl bg-white dark:bg-[#12201D] space-y-2">
+        <div key={r.$id} className="p-4 rounded-2xl border border-[#0F1C1A]/8 dark:border-white/10 bg-white dark:bg-[#12201D] space-y-2">
           <div className="font-medium">
             {r.type}: {r.title || '(untitled)'}
           </div>
@@ -187,14 +190,14 @@ export default function AdminContributions() {
             <button
               type="button"
               onClick={() => decide(r, 'approved')}
-              className="px-3 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#0D9488] text-white text-sm cursor-pointer"
+              className={adminPrimary}
             >
               Approve
             </button>
             <button
               type="button"
               onClick={() => decide(r, 'rejected')}
-              className="px-3 py-1.5 rounded-lg border text-sm cursor-pointer hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]"
+              className={adminGhost}
             >
               Reject
             </button>

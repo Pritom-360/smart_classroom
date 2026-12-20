@@ -2,6 +2,16 @@
   if (window.__srlMentor) return;
   window.__srlMentor = true;
 
+  const isAdminSurface = () => {
+    const path = String(location.pathname || '');
+    const hash = String(location.hash || '');
+    return hash.startsWith('#/admin')
+      || path === '/admin'
+      || path.startsWith('/admin/')
+      || Boolean(document.documentElement.getAttribute('data-admin-os'))
+      || Boolean(document.querySelector('[data-admin-os]'));
+  };
+
   const style = document.createElement('style');
   style.textContent = `
     .srl-mentor{position:fixed;z-index:70;width:88px;height:88px;border:0;padding:0;background:transparent;cursor:grab;touch-action:none}
@@ -17,6 +27,7 @@
     .srl-form{display:flex;gap:6px;padding:10px;border-top:1px solid #E7E1D6}
     .srl-form input{flex:1;border:1px solid #E7E1D6;border-radius:8px;padding:8px;font:inherit}
     .srl-form button{border:0;border-radius:8px;background:#0F766E;color:#fff;padding:0 12px;cursor:pointer}
+    html[data-admin-os] .srl-mentor,html[data-admin-os] .srl-panel{display:none!important}
   `;
   document.head.appendChild(style);
 
@@ -40,13 +51,28 @@
     btn.style.bottom = window.innerWidth < 1024 ? '80px' : '16px';
   }
   document.body.appendChild(btn);
+  let panel = null;
+  let drag = null;
+  const syncAdminHide = () => {
+    const hide = isAdminSurface();
+    btn.style.display = hide ? 'none' : '';
+    btn.setAttribute('aria-hidden', hide ? 'true' : 'false');
+    if (hide && panel) {
+      panel.remove();
+      panel = null;
+    }
+  };
   window.addEventListener('resize', () => {
     const box = btn.getBoundingClientRect();
     place(box.left, box.top);
+    syncAdminHide();
   });
+  window.addEventListener('hashchange', syncAdminHide);
+  window.addEventListener('popstate', syncAdminHide);
+  const observe = new MutationObserver(syncAdminHide);
+  observe.observe(document.documentElement, { attributes: true, attributeFilter: ['data-admin-os'] });
+  syncAdminHide();
 
-  let panel = null;
-  let drag = null;
   btn.addEventListener('pointerdown', (event) => {
     drag = { x: event.clientX, y: event.clientY, left: btn.getBoundingClientRect().left, top: btn.getBoundingClientRect().top, moved: false };
     btn.setPointerCapture(event.pointerId);
@@ -71,6 +97,7 @@
 
   const history = [];
   function toggle() {
+    if (isAdminSurface()) return;
     if (panel) {
       panel.remove();
       panel = null;

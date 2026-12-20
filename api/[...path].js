@@ -36,6 +36,7 @@ import verify from '../server/routes/verify.js';
 import adminPlatform from '../server/routes/admin-platform.js';
 import reminders from '../server/routes/reminders.js';
 import adminMail from '../server/routes/admin-mail.js';
+import adminSearch from '../server/routes/admin-search.js';
 
 const routes = {
   'learn-public': learnPublic,
@@ -65,6 +66,7 @@ const routes = {
   reminders,
   'admin-mail': adminMail,
   'admin-overview': adminOverview,
+  'admin-search': adminSearch,
   'admin-resources': adminResources,
   'admin-users': adminUsers,
   league,

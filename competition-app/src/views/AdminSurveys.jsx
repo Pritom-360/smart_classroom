@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from '../portal/client';
+import { AdminBars, AdminEmpty, AdminNotice, AdminPage, AdminRow, adminField, adminGhost, adminPrimary } from '../components/AdminKit';
 
-export default function AdminSurveys() {
+export default function AdminSurveys({ embedded = false }) {
   const [rows, setRows] = useState([]);
   const [q, setQ] = useState('');
   const [msg, setMsg] = useState('');
@@ -38,29 +39,30 @@ export default function AdminSurveys() {
     XLSX.writeFile(book, 'srleague-surveys.xlsx');
   };
 
-  return (
+  const body = (
     <div className="space-y-4">
-      <h1 className="font-display text-3xl">Onboarding surveys</h1>
-      <p className="text-sm">{rows.length} responses</p>
-      {msg && <p className="text-sm text-[#DC2626]">{msg}</p>}
-      <div className="space-y-1">
-        {sources.map(([label, count]) => (
-          <div key={label} className="text-sm flex justify-between gap-3"><span>{label}</span><span>{count}</span></div>
-        ))}
-      </div>
+      <p className="text-sm text-[#6B7C77]">{rows.length} responses</p>
+      {msg && <AdminNotice tone="error">{msg}</AdminNotice>}
+      <AdminBars rows={sources.map(([label, count]) => ({ label, count }))} />
       <div className="flex flex-wrap gap-2">
-        <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search" className="h-10 px-3 rounded-lg border bg-transparent" />
-        <button type="button" className="h-10 px-4 rounded-lg bg-[#0F766E] text-white" onClick={() => download('xlsx')}>Download Excel</button>
-        <button type="button" className="h-10 px-4 rounded-lg border" onClick={() => download('csv')}>Download CSV</button>
+        <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search" className={`${adminField} max-w-xs`} />
+        <button type="button" className={adminPrimary} onClick={() => download('xlsx')}>Download Excel</button>
+        <button type="button" className={adminGhost} onClick={() => download('csv')}>Download CSV</button>
       </div>
       <div className="space-y-2">
         {filtered.map((row) => (
-          <div key={row.$id} className="rounded-xl border p-3 text-sm">
-            <p>{row.userEmail} · {row.source} · {row.status}</p>
-            <p className="text-[#6B7C77]">{row.goals} · {row.university} · {row.academicYear}</p>
-          </div>
+          <AdminRow key={row.$id}>
+            <div>
+              <p className="font-medium">{row.userEmail}</p>
+              <p className="text-xs text-[#6B7C77]">{row.source} · {row.goals} · {row.university} · {row.academicYear}</p>
+            </div>
+          </AdminRow>
         ))}
+        {!filtered.length && <AdminEmpty>No survey responses match.</AdminEmpty>}
       </div>
     </div>
   );
+
+  if (embedded) return body;
+  return <AdminPage title="Onboarding surveys">{body}</AdminPage>;
 }

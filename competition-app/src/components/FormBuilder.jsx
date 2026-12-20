@@ -72,14 +72,18 @@ export default function FormBuilder({ fields, onChange }) {
           <div className="space-y-1.5">
             <label className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] block">Required</label>
             <div className="flex items-center h-10">
-              <input
-                type="checkbox"
-                id="field-required"
-                checked={newRequired}
-                onChange={(e) => setNewRequired(e.target.checked)}
-                className="w-4 h-4 accent-[#0F766E] dark:accent-[#2DD4BF] rounded-[4px]"
-              />
-              <label htmlFor="field-required" className="ml-2 text-[14px] text-[#4A5C58] dark:text-[#A1A1A6]">Mandatory field</label>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={newRequired}
+                onClick={() => setNewRequired((value) => !value)}
+                className="inline-flex items-center gap-2"
+              >
+                <span className={`relative w-10 h-6 rounded-full transition-colors ${newRequired ? 'bg-[#0F766E]' : 'bg-[#D5E0DD] dark:bg-[#243833]'}`}>
+                  <span className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${newRequired ? 'translate-x-4' : ''}`} />
+                </span>
+                <span className="text-[14px] text-[#4A5C58] dark:text-[#A1A1A6]">Mandatory field</span>
+              </button>
             </div>
           </div>
 

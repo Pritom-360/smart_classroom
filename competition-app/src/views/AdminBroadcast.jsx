@@ -38,7 +38,7 @@ async function emailsFromSheet(file) {
   return [...new Set(found)];
 }
 
-export default function AdminBroadcast() {
+export default function AdminBroadcast({ embedded = false }) {
   const [form, setForm] = useState(empty);
   const [campaigns, setCampaigns] = useState([]);
   const [msg, setMsg] = useState('');
@@ -141,17 +141,19 @@ export default function AdminBroadcast() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 space-y-4">
+    <div className="space-y-4">
       <LoadGate active={busy} label="Working on the mailing list" />
-      <div className="flex justify-between gap-3">
-        <h1 className="font-display text-3xl">Email broadcasts</h1>
-        <Link to="/admin" className="text-sm underline">Back</Link>
-      </div>
+      {!embedded && (
+        <div className="flex justify-between gap-3">
+          <h1 className="font-display text-3xl">Email broadcasts</h1>
+          <Link to="/admin" className="text-sm text-[#0F766E]">Back</Link>
+        </div>
+      )}
       <p className="text-sm text-[#6B7C77]">Use {'{{name}}'} for the student’s name. One send can include 200 addresses. Use the range to send the next group.</p>
       {budget && <p className="text-sm rounded-xl border px-3 py-2">Today’s mail budget: {budget.totalSent}/{budget.ceiling} sent. Broadcast room {budget.broadcastRoom}. OTP reserve left {budget.otpReserve}. {budget.reason}</p>}
       <div className="rounded-2xl border border-[#0F1C1A]/10 p-4 space-y-2">
         <h2 className="font-medium">Daily study digest</h2>
-        <p className="text-sm text-[#6B7C77]">Preview the deterministic digest, send a test to yourself, or run today’s capped send. Cron stays off until you enable it in Mentor settings.</p>
+        <p className="text-sm text-[#6B7C77]">Preview the digest, send a test to yourself, or run today’s capped send. Turn the daily digest on from Communications → Reminders.</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={ghost} onClick={async () => { const data = await api('/api/daily-digest', { auth: true, method: 'POST', body: { op: 'preview' } }); setMsg(data.body || data.subject); }}>Preview my digest</button>
           <button type="button" className={ghost} onClick={async () => { const data = await api('/api/daily-digest', { auth: true, method: 'POST', body: { op: 'test' } }); setMsg(data.ok ? 'Test digest sent to you.' : 'Test digest failed.'); }}>Send test digest to me</button>

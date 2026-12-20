@@ -258,7 +258,7 @@ export default function AdminCreateCompetition() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+    <div className="space-y-6">
       <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-medium text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] transition-colors">
         <ArrowLeft className="w-4 h-4" strokeWidth={1.5} /> Back to console
       </Link>

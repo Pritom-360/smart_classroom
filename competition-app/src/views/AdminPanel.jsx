@@ -293,12 +293,12 @@ export default function AdminPanel() {
     : regs.filter(r => r.competition_id === selectedCompId);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
           <h1 className="font-display text-3xl font-medium tracking-tight text-[#0F1C1A] dark:text-[#EDEDED] flex items-center gap-2.5">
-            <Shield className="w-6 h-6 text-[#B45309] dark:text-[#D97706]" strokeWidth={1.5} />
-            <span>Admin console</span>
+            <Shield className="w-6 h-6 text-[#0F766E]" strokeWidth={1.5} />
+            <span>Competitions</span>
           </h1>
           <p className="text-sm text-[#4A5C58] dark:text-[#A1A1A6]">
             Organize competition segments, inspect team rosters, edit custom forms, and publish winners.

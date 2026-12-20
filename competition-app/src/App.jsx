@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -26,12 +26,6 @@ const AdminCreateCompetition = lazy(() => import('./views/AdminCreateCompetition
 const AdminResults = lazy(() => import('./views/AdminResults'));
 const ResetPassword = lazy(() => import('./views/ResetPassword'));
 const AdminCourses = lazy(() => import('./views/AdminCourses'));
-const AdminContributions = lazy(() => import('./views/AdminContributions'));
-const AdminMail = lazy(() => import('./views/AdminMail'));
-const AdminSecurity = lazy(() => import('./views/AdminSecurity'));
-const AdminBroadcast = lazy(() => import('./views/AdminBroadcast'));
-const AdminSeo = lazy(() => import('./views/AdminSeo'));
-const AdminMentor = lazy(() => import('./views/AdminMentor'));
 const Welcome = lazy(() => import('./views/Welcome'));
 const StudyLibrary = lazy(() => import('./views/StudyLibrary'));
 const Contribute = lazy(() => import('./views/Contribute'));
@@ -41,9 +35,7 @@ const Classroom = lazy(() => import('./views/Classroom'));
 const AdminPortal = lazy(() => import('./views/AdminPortal'));
 const AdminHome = lazy(() => import('./views/AdminHome'));
 const AdminUsers = lazy(() => import('./views/AdminUsers'));
-const AdminResources = lazy(() => import('./views/AdminResources'));
 const AdminSettings = lazy(() => import('./views/AdminSettings'));
-const AdminSurveys = lazy(() => import('./views/AdminSurveys'));
 const AdminCommunity = lazy(() => import('./views/AdminCommunity'));
 const ProfileEdit = lazy(() => import('./views/ProfileEdit'));
 const PublicProfile = lazy(() => import('./views/PublicProfile'));
@@ -51,8 +43,9 @@ const SquadRoom = lazy(() => import('./views/SquadRoom'));
 const GigDetail = lazy(() => import('./views/GigDetail'));
 const ProPass = lazy(() => import('./views/ProPass'));
 const VerifyStudent = lazy(() => import('./views/VerifyStudent'));
-const AdminPlatform = lazy(() => import('./views/AdminPlatform'));
-const AdminMailOps = lazy(() => import('./views/AdminMailOps'));
+const AdminRevenue = lazy(() => import('./views/AdminRevenue'));
+const AdminComms = lazy(() => import('./views/AdminComms'));
+const AdminOps = lazy(() => import('./views/AdminOps'));
 const AdminLayout = lazy(() => import('./components/AdminLayout'));
 
 const LoadingSpinner = () => (
@@ -74,18 +67,17 @@ const AdminRoute = ({ children }) => {
   return isAdmin ? children : <Navigate to="/" replace />;
 };
 
-export default function App() {
+function AppShell() {
+  const location = useLocation();
+  const admin = location.pathname.startsWith('/admin');
   return (
-    <AuthProvider>
-      <CartProvider>
-      <Router>
         <div className="min-h-screen bg-[#F3F7F6] dark:bg-[#0B1614] text-[#0F1C1A] dark:text-[#EDEDED] flex flex-col transition-colors duration-200">
           <RouteTitle />
-          <OnboardingGate />
-          <BroadcastPopup />
+          {!admin && <OnboardingGate />}
+          {!admin && <BroadcastPopup />}
           <Header />
-          <CartDrawer />
-          <main className="flex-grow pb-20 lg:pb-0">
+          {!admin && <CartDrawer />}
+          <main className={admin ? 'flex-grow' : 'flex-grow pb-20 lg:pb-0'}>
             <Suspense fallback={<LoadingSpinner />}>
             <Routes>
               {/* Portal home + compete */}
@@ -147,29 +139,46 @@ export default function App() {
                 <Route path="edit/:id" element={<AdminCreateCompetition />} />
                 <Route path="results/:id" element={<AdminResults />} />
                 <Route path="courses" element={<AdminCourses />} />
-                <Route path="contributions" element={<AdminContributions />} />
+                <Route path="courses/all" element={<AdminCourses />} />
+                <Route path="courses/s/:subject" element={<AdminCourses />} />
+                <Route path="courses/s/:subject/:courseId" element={<AdminCourses />} />
+                <Route path="contributions" element={<Navigate to="/admin/community?tab=proposals" replace />} />
                 <Route path="portal" element={<AdminPortal />} />
-                <Route path="resources" element={<AdminResources />} />
+                <Route path="portal/:courseCode" element={<AdminPortal />} />
+                <Route path="resources" element={<Navigate to="/admin/community?tab=tools" replace />} />
                 <Route path="users" element={<AdminUsers />} />
-                <Route path="surveys" element={<AdminSurveys />} />
+                <Route path="surveys" element={<Navigate to="/admin/users?tab=surveys" replace />} />
                 <Route path="community" element={<AdminCommunity />} />
-                <Route path="platform" element={<AdminPlatform />} />
-                <Route path="security" element={<AdminSecurity />} />
-                <Route path="mentor" element={<AdminMentor />} />
-                <Route path="seo" element={<AdminSeo />} />
-                <Route path="broadcasts" element={<AdminBroadcast />} />
+                <Route path="platform" element={<Navigate to="/admin/revenue" replace />} />
+                <Route path="revenue" element={<AdminRevenue />} />
+                <Route path="gigs" element={<Navigate to="/admin/revenue?tab=gigs" replace />} />
+                <Route path="comms" element={<AdminComms />} />
+                <Route path="ops" element={<AdminOps />} />
+                <Route path="security" element={<Navigate to="/admin/ops?tab=security" replace />} />
+                <Route path="mentor" element={<Navigate to="/admin/ops?tab=ai" replace />} />
+                <Route path="seo" element={<Navigate to="/admin/ops?tab=seo" replace />} />
+                <Route path="broadcasts" element={<Navigate to="/admin/comms?tab=broadcasts" replace />} />
                 <Route path="settings" element={<AdminSettings />} />
-                <Route path="mail" element={<AdminMail />} />
-                <Route path="mail-ops" element={<AdminMailOps />} />
+                <Route path="mail" element={<Navigate to="/admin/comms?tab=digest" replace />} />
+                <Route path="mail-ops" element={<Navigate to="/admin/comms" replace />} />
               </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             </Suspense>
           </main>
-          <Footer />
-          <BottomNav />
+          {!admin && <Footer />}
+          {!admin && <BottomNav />}
         </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <CartProvider>
+      <Router>
+        <AppShell />
       </Router>
       </CartProvider>
     </AuthProvider>

@@ -41,6 +41,7 @@ export default async function handler(req, res) {
       fail(res, 405, 'Method not allowed');
       return;
     }
+    const existing = await read();
     const data = {
       enabled: req.body?.enabled !== false,
       mentorName: String(req.body?.mentorName || 'EMO').slice(0, 24),
@@ -51,12 +52,11 @@ export default async function handler(req, res) {
       planAuditDailyLimit: Math.min(3, Math.max(1, Number(req.body?.planAuditDailyLimit || 1))),
       globalDailyAiBudget: Math.min(95, Math.max(10, Number(req.body?.globalDailyAiBudget || 85))),
       digestDailyCap: Math.min(65, Math.max(1, Number(req.body?.digestDailyCap || 65))),
-      digestEnabled: Boolean(req.body?.digestEnabled),
+      digestEnabled: req.body?.digestEnabled == null ? Boolean(existing?.digestEnabled) : Boolean(req.body.digestEnabled),
       leagueMatchDailyLimit: Math.min(6, Math.max(1, Number(req.body?.leagueMatchDailyLimit || 3))),
-      profileNudgeEnabled: Boolean(req.body?.profileNudgeEnabled),
+      profileNudgeEnabled: req.body?.profileNudgeEnabled == null ? Boolean(existing?.profileNudgeEnabled) : Boolean(req.body.profileNudgeEnabled),
       mailDailyCeiling: Math.min(98, Math.max(40, Number(req.body?.mailDailyCeiling || 98))),
     };
-    const existing = await read();
     const core = {
       enabled: data.enabled,
       mentorName: data.mentorName,

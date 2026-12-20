@@ -4,8 +4,9 @@ import { sendAdminMail } from '../lib/mail';
 import { account } from '../lib/appwrite';
 import { useAuth } from '../context/AuthContext';
 import { COLLECTIONS, Query, listAll } from '../lib/appwrite';
+import { adminField, adminGhost, adminPrimary } from '../components/AdminKit';
 
-export default function AdminMail() {
+export default function AdminMail({ embedded = false }) {
   const { user } = useAuth();
   const [subject, setSubject] = useState('');
   const [bodyHtml, setBodyHtml] = useState('<p>Hello from NoteLab,</p><p></p>');
@@ -78,23 +79,25 @@ export default function AdminMail() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-semibold">Mail center</h1>
-        <Link to="/admin" className="text-sm text-[#0F766E]">
-          Back
-        </Link>
-      </div>
-      <form onSubmit={send} className="space-y-3 p-4 border rounded-xl bg-white dark:bg-[#12201D]">
+    <div className="space-y-6">
+      {!embedded && (
+        <div className="flex justify-between items-center">
+          <h1 className="text-2xl font-semibold">Mail center</h1>
+          <Link to="/admin" className="text-sm text-[#0F766E]">
+            Back
+          </Link>
+        </div>
+      )}
+      <form onSubmit={send} className="space-y-3 p-4 rounded-2xl border border-[#0F1C1A]/8 dark:border-white/10 bg-white dark:bg-[#12201D]">
         <input
-          className="w-full border rounded-lg px-3 py-2"
+          className={adminField}
           placeholder="Subject"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           required
         />
         <select
-          className="w-full border rounded-lg px-3 py-2"
+          className={adminField}
           value={segment}
           onChange={(e) => setSegment(e.target.value)}
         >
@@ -103,26 +106,14 @@ export default function AdminMail() {
           <option value="contributors">Contributors</option>
         </select>
         <textarea
-          className="w-full border rounded-lg px-3 py-2 min-h-[180px] font-mono text-sm"
+          className="w-full min-h-[180px] rounded-lg border border-[#0F1C1A]/8 dark:border-white/10 p-3 bg-transparent font-mono text-sm"
           value={bodyHtml}
           onChange={(e) => setBodyHtml(e.target.value)}
           required
         />
         <div className="flex flex-wrap gap-2">
-          <button
-            disabled={loading}
-            className="bg-[#0F766E] text-white px-4 py-2 rounded-lg disabled:opacity-60"
-          >
-            Send campaign
-          </button>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={sendDigest}
-            className="border px-4 py-2 rounded-lg disabled:opacity-60"
-          >
-            Run weekly digest
-          </button>
+          <button disabled={loading} className={adminPrimary}>Send campaign</button>
+          <button type="button" disabled={loading} onClick={sendDigest} className={adminGhost}>Run weekly digest</button>
         </div>
       </form>
       {status && <p className="text-sm">{status}</p>}
@@ -131,7 +122,7 @@ export default function AdminMail() {
         <h2 className="font-medium">Recent campaigns</h2>
         {campaigns.length === 0 && <p className="text-sm text-[#6B7C77]">No campaigns yet.</p>}
         {campaigns.map((c) => (
-          <div key={c.$id} className="text-sm border rounded-lg px-3 py-2">
+          <div key={c.$id} className="text-sm rounded-xl border border-[#0F1C1A]/8 dark:border-white/10 px-3 py-2">
             <span className="font-medium">{c.subject}</span> · {c.segment} · {c.status} · sent{' '}
             {c.sentCount ?? 0}
           </div>
@@ -142,7 +133,7 @@ export default function AdminMail() {
         <h2 className="font-medium">Mail logs</h2>
         {logs.length === 0 && <p className="text-sm text-[#6B7C77]">No logs yet.</p>}
         {logs.map((l) => (
-          <div key={l.$id} className="text-xs border rounded-lg px-3 py-2 flex flex-wrap gap-x-3">
+          <div key={l.$id} className="text-xs rounded-xl border border-[#0F1C1A]/8 dark:border-white/10 px-3 py-2 flex flex-wrap gap-x-3">
             <span>{l.toEmail}</span>
             <span>{l.kind || 'broadcast'}</span>
             <span className={l.status === 'sent' ? 'text-emerald-700' : 'text-red-600'}>

@@ -19,7 +19,14 @@ import {
 } from '../components/AdminKit';
 
 const CATALOG = '__SUBJECTS__';
-const STARTER = ['CSE', 'EEE', 'MATH', 'PHY', 'CHEM', 'ENG', 'BBA', 'GEN'];
+const STARTER = ['CSE', 'EEE', 'Physics', 'Chemistry', 'Mathematics', 'English', 'BBA', 'GEN'];
+const SUBJECT_ALIAS = {
+  PHY: 'Physics',
+  CHEM: 'Chemistry',
+  MATH: 'Mathematics',
+  ENG: 'English',
+  CSE: 'CSE',
+};
 const blankCourse = { courseCode: '', title: '', subject: 'CSE', role: 'student', longDescription: '', published: true };
 const blankMaterial = { id: '', courseId: '', type: 'pdf', title: '', url: '', youtubeId: '', content: '', status: 'approved' };
 
@@ -27,11 +34,21 @@ function namesFrom(text) {
   return [...new Set(String(text || '').split('\n').map((item) => item.trim()).filter(Boolean))];
 }
 
+function canonicalSubject(name) {
+  const value = String(name || '').trim();
+  return SUBJECT_ALIAS[value] || SUBJECT_ALIAS[value.toUpperCase()] || value;
+}
+
+function uniqueSubjects(list) {
+  return [...new Set(list.map(canonicalSubject).filter(Boolean))];
+}
+
 export default function AdminCourses() {
   const { subject: subjectParam, courseId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const subject = subjectParam ? decodeURIComponent(subjectParam) : '';
+  const rawSubject = subjectParam ? decodeURIComponent(subjectParam) : '';
+  const subject = canonicalSubject(rawSubject);
   const allCourses = location.pathname.endsWith('/courses/all');
 
   const [courses, setCourses] = useState([]);
@@ -57,7 +74,7 @@ export default function AdminCourses() {
   const subjects = useMemo(() => {
     const fromCourses = realCourses.map((course) => course.subject).filter(Boolean);
     const base = extras.length ? extras : STARTER;
-    return [...new Set([...base, ...fromCourses])];
+    return uniqueSubjects([...base, ...fromCourses]);
   }, [realCourses, extras]);
 
   const activeCourse = realCourses.find((course) => course.$id === courseId) || null;
@@ -68,8 +85,8 @@ export default function AdminCourses() {
   const visibleCourses = realCourses.filter((course) => {
     const hay = `${course.courseCode} ${course.title}`.toLowerCase();
     if (query && !hay.includes(query.toLowerCase())) return false;
-    if (subject && course.subject !== subject) return false;
-    if (allCourses && subjectFilter !== 'all' && course.subject !== subjectFilter) return false;
+    if (subject && canonicalSubject(course.subject) !== subject) return false;
+    if (allCourses && subjectFilter !== 'all' && canonicalSubject(course.subject) !== subjectFilter) return false;
     if (statusFilter === 'published' && course.published === false) return false;
     if (statusFilter === 'hidden' && course.published !== false) return false;
     return true;
@@ -86,7 +103,7 @@ export default function AdminCourses() {
       setMaterials(mats);
       const catalog = docs.find((course) => course.courseCode === CATALOG);
       setCatalogId(catalog?.$id || '');
-      setExtras(namesFrom(catalog?.longDescription));
+      setExtras(uniqueSubjects(namesFrom(catalog?.longDescription)));
     } finally {
       setLoading(false);
     }
@@ -96,13 +113,19 @@ export default function AdminCourses() {
     load();
   }, []);
 
+  useEffect(() => {
+    if (rawSubject && rawSubject !== subject) {
+      navigate(`/admin/courses/s/${encodeURIComponent(subject)}${courseId ? `/${courseId}` : ''}`, { replace: true });
+    }
+  }, [rawSubject, subject, courseId, navigate]);
+
   const saveExtras = async (list) => {
     const data = {
       courseCode: CATALOG,
       title: 'Subject catalog',
       subject: 'GEN',
       role: 'student',
-      longDescription: [...new Set(list)].join('\n'),
+      longDescription: uniqueSubjects(list).join('\n'),
       sortOrder: 0,
       published: false,
     };
@@ -133,7 +156,7 @@ export default function AdminCourses() {
     const payload = {
       courseCode: courseDraft.courseCode.trim().toUpperCase(),
       title: courseDraft.title.trim(),
-      subject: courseDraft.subject.trim() || subject || 'GEN',
+      subject: canonicalSubject(courseDraft.subject.trim() || subject || 'GEN'),
       role: 'student',
       longDescription: courseDraft.longDescription || '',
       published: courseDraft.published !== false,
@@ -206,12 +229,18 @@ export default function AdminCourses() {
           getId={(item) => item}
           onReorder={(next) => run(() => saveExtras(next), 'Subject order saved')}
           renderItem={(item) => {
-            const count = realCourses.filter((course) => course.subject === item).length;
+            const inSubject = realCourses.filter((course) => canonicalSubject(course.subject) === item);
+            const university = inSubject.filter((course) => course.role !== 'candidate').length;
+            const admission = inSubject.filter((course) => course.role === 'candidate').length;
+            const count = inSubject.length;
             return (
               <AdminRow>
                 <button type="button" className="text-left min-w-0" onClick={() => navigate(`/admin/courses/s/${encodeURIComponent(item)}`)}>
                   <p className="font-medium">{item}</p>
-                  <p className="text-xs text-[#6B7C77]">{count} course{count === 1 ? '' : 's'}</p>
+                  <p className="text-xs text-[#6B7C77]">
+                    {university} university course{university === 1 ? '' : 's'}
+                    {admission ? ` · ${admission} admission hidden` : ''}
+                  </p>
                 </button>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className={adminGhost} onClick={() => navigate(`/admin/courses/s/${encodeURIComponent(item)}`)}>Open</button>
@@ -256,13 +285,14 @@ export default function AdminCourses() {
                 <div className="min-w-0">
                   <p className="font-medium">{course.courseCode} · {course.title}</p>
                   <p className="text-xs text-[#6B7C77] mt-1 flex flex-wrap gap-2 items-center">
-                    <AdminBadge>{course.subject}</AdminBadge>
+                    <AdminBadge>{canonicalSubject(course.subject)}</AdminBadge>
+                    {course.role === 'candidate' && <AdminBadge tone="amber">Admission</AdminBadge>}
                     <span>{materials.filter((item) => item.courseId === course.$id).length} materials</span>
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <AdminToggle checked={course.published !== false} onChange={() => run(() => databases.updateDocument(DB_ID, COLLECTIONS.courses, course.$id, { published: course.published === false }), course.published === false ? 'Published' : 'Unpublished')} label={course.published === false ? 'Hidden' : 'Published'} />
-                  <button type="button" className={adminGhost} onClick={() => { setEditingId(course.$id); setCourseDraft({ courseCode: course.courseCode || '', title: course.title || '', subject: course.subject || 'GEN', role: 'student', longDescription: course.longDescription || '', published: course.published !== false }); }}>Edit Course</button>
+                  <button type="button" className={adminGhost} onClick={() => { setEditingId(course.$id); setCourseDraft({ courseCode: course.courseCode || '', title: course.title || '', subject: canonicalSubject(course.subject) || 'GEN', role: course.role || 'student', longDescription: course.longDescription || '', published: course.published !== false }); }}>Edit Course</button>
                   <button type="button" className={adminPrimary} onClick={() => navigate(`/admin/courses/s/${encodeURIComponent(course.subject || subject || 'GEN')}/${course.$id}`)}>Open Notes</button>
                   <button type="button" className={adminDanger} onClick={() => { if (window.confirm('Delete this course and its materials?')) run(async () => { for (const item of materials.filter((row) => row.courseId === course.$id)) await databases.deleteDocument(DB_ID, COLLECTIONS.materials, item.$id); await databases.deleteDocument(DB_ID, COLLECTIONS.courses, course.$id); }, 'Course deleted'); }}>Delete</button>
                 </div>
@@ -312,9 +342,9 @@ export default function AdminCourses() {
         if (!name) return;
         if (subjectDraft.original) {
           run(async () => {
-            const targets = realCourses.filter((course) => course.subject === subjectDraft.original);
-            for (const course of targets) await databases.updateDocument(DB_ID, COLLECTIONS.courses, course.$id, { subject: name });
-            await saveExtras(subjects.map((item) => (item === subjectDraft.original ? name : item)));
+            const targets = realCourses.filter((course) => canonicalSubject(course.subject) === canonicalSubject(subjectDraft.original));
+            for (const course of targets) await databases.updateDocument(DB_ID, COLLECTIONS.courses, course.$id, { subject: canonicalSubject(name) });
+            await saveExtras(subjects.map((item) => (item === subjectDraft.original ? canonicalSubject(name) : item)));
             setSubjectDraft(null);
             if (subject === subjectDraft.original) navigate(`/admin/courses/s/${encodeURIComponent(name)}`);
           }, `Renamed to ${name}`);
@@ -328,7 +358,7 @@ export default function AdminCourses() {
       <AdminDrawer open={mergeOpen} title="Merge duplicate subject" onClose={() => setMergeOpen(false)} saving={busy} onSave={() => {
         if (!mergeFrom || !mergeTo || mergeFrom === mergeTo) return;
         run(async () => {
-          const targets = realCourses.filter((course) => course.subject === mergeFrom);
+          const targets = realCourses.filter((course) => canonicalSubject(course.subject) === mergeFrom);
           for (const course of targets) await databases.updateDocument(DB_ID, COLLECTIONS.courses, course.$id, { subject: mergeTo });
           await saveExtras(subjects.filter((item) => item !== mergeFrom));
           setMergeFrom('');

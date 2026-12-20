@@ -572,9 +572,11 @@ This manages the free notes library, not the paid Learn catalog.
 
 **Subjects**
 
-- Starter names if no catalog document exists: CSE, EEE, MATH, PHY, CHEM, ENG, BBA, GEN
+- Starter names if no catalog document exists: CSE, EEE, Physics, Chemistry, Mathematics, English, BBA, GEN
 - If the `__SUBJECTS__` document has names, those names are the base list
+- Short aliases such as PHY, CHEM, MATH, and ENG are shown as Physics, Chemistry, Mathematics, and English
 - Any subject already used by a real course is always shown
+- Subject rows count university courses separately from hidden admission courses
 - Add subject: appends the name and saves the hidden catalog document
 - Rename: updates every course with the old subject, then updates the catalog list
 - Delete: blocked while any course still uses that subject
@@ -1071,3 +1073,5 @@ The Admin Panel was rebuilt as a Founder OS:
 Local checks at 390px and 1280px: no EMO in admin, no header overlap, horizontal reorder, CSE → CSE103 material add/edit/reorder/delete, and a temporary hidden `QA_FOUNDER` course whose lessons were added, edited, reordered, and then deleted with the course. Hard-refresh `/app/` so `index-DVPEQ445.js` loads. Sign in as admin to click the screens.
 
 Learn course cards now count real `learn_lessons` rows. Live Appwrite currently has lesson documents for MATH_01, plus leftover rows coded `110` and `Workshop`. LINUX_01 and C_PROG still show 0 lessons because those courses have no lesson documents, even though the course records still store older totals.
+
+Notes CMS was grouping courses by exact subject text. Appwrite and `data/subjects_students.json` store Physics, Chemistry, Mathematics, and English, while the catalog also listed PHY, CHEM, MATH, and ENG. Those short names showed 0 courses even though the live courses were present. The catalog now uses the full subject names. University counts match the public Courses page: CSE 17, Physics 2, Chemistry 1, Mathematics 4, English 2, Economics 1, Statistics 1, Finance 1. Hidden admission courses stay in Appwrite and are labeled separately. EEE, BBA, and GEN still have 0 courses because neither the JSON nor Appwrite has courses for those subjects.

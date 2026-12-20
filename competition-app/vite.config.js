@@ -14,8 +14,13 @@ export default defineConfig({
     emptyOutDir: true
   },
   server: {
-    host: true,
+    host: 'localhost',
     strictPort: false,
+    proxy: {
+      '/api': 'http://localhost:3000',
+      '/sitemap.xml': 'http://localhost:3000',
+      '/s': 'http://localhost:3000'
+    },
     hmr: {
       protocol: 'ws',
     }

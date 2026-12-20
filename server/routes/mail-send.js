@@ -25,16 +25,11 @@ async function listAll(collectionId) {
 }
 
 async function sendOne(to, subject, html, kind, campaignId) {
-  const mailRes = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${RESEND_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ from: RESEND_FROM, to: [to], subject, html }),
-  });
-  const ok = mailRes.ok;
-  const errText = ok ? '' : await mailRes.text();
+  const { sendGovernedMail } = await import('../lib/mail-governor.js');
+  const tier = kind === 'broadcast' ? 'BROADCAST' : 'CRITICAL';
+  const sent = await sendGovernedMail({ to, subject, html, tier });
+  const ok = sent.ok;
+  const errText = ok ? '' : sent.reason || 'send failed';
   await aw(`/databases/${DB}/collections/mail_logs/documents`, {
     method: 'POST',
     body: {

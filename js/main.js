@@ -153,10 +153,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 body.classList.remove('dark-theme');
             }
             localStorage.setItem('theme', theme);
+            localStorage.setItem('comp_theme', theme);
+            document.documentElement.classList.toggle('dark', theme === 'dark');
         };
 
         // Check for saved theme preference or default to 'light'
-        const currentTheme = localStorage.getItem('theme');
+        const currentTheme = localStorage.getItem('theme') || localStorage.getItem('comp_theme');
 
         if (currentTheme) {
             setTheme(currentTheme);

@@ -252,14 +252,14 @@ export default function AdminCreateCompetition() {
   if (fetchLoading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-[#0F766E] dark:border-[#2DD4BF] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-      <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-medium text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] transition-colors">
+      <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-medium text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] transition-colors">
         <ArrowLeft className="w-4 h-4" strokeWidth={1.5} /> Back to console
       </Link>
 
@@ -291,7 +291,7 @@ export default function AdminCreateCompetition() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. EWU Robocup Season 2026"
-                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
+                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
               />
             </div>
 
@@ -304,7 +304,7 @@ export default function AdminCreateCompetition() {
                 type="datetime-local"
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
-                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
+                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
               />
             </div>
 
@@ -317,7 +317,7 @@ export default function AdminCreateCompetition() {
                 type="datetime-local"
                 value={submissionStart}
                 onChange={(e) => setSubmissionStart(e.target.value)}
-                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
+                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
               />
             </div>
 
@@ -330,7 +330,7 @@ export default function AdminCreateCompetition() {
                 type="datetime-local"
                 value={submissionEnd}
                 onChange={(e) => setSubmissionEnd(e.target.value)}
-                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
+                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
               />
             </div>
 
@@ -341,7 +341,7 @@ export default function AdminCreateCompetition() {
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
+                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
               >
                 <option value="solo">Solo participant</option>
                 <option value="team">Team segment</option>
@@ -360,7 +360,7 @@ export default function AdminCreateCompetition() {
                   max="10"
                   value={maxTeamSize}
                   onChange={(e) => setMaxTeamSize(parseInt(e.target.value))}
-                  className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
+                  className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
                 />
               </div>
             )}
@@ -374,7 +374,7 @@ export default function AdminCreateCompetition() {
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-sm text-[#0F1C1A] dark:text-[#EDEDED] min-h-[100px]"
+              className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-sm text-[#0F1C1A] dark:text-[#EDEDED] min-h-[100px]"
               placeholder="Outline the research scope and segment deliverables"
             />
           </div>
@@ -388,7 +388,7 @@ export default function AdminCreateCompetition() {
                 required
                 value={rules}
                 onChange={(e) => setRules(e.target.value)}
-                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-sm text-[#0F1C1A] dark:text-[#EDEDED] min-h-[150px]"
+                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-sm text-[#0F1C1A] dark:text-[#EDEDED] min-h-[150px]"
                 placeholder="1. Submissions must be original..."
               />
             </div>
@@ -401,7 +401,7 @@ export default function AdminCreateCompetition() {
                 required
                 value={prizes}
                 onChange={(e) => setPrizes(e.target.value)}
-                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-sm text-[#0F1C1A] dark:text-[#EDEDED] min-h-[150px]"
+                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-sm text-[#0F1C1A] dark:text-[#EDEDED] min-h-[150px]"
                 placeholder="Winner: Certificate of Excellence and research recognition..."
               />
             </div>
@@ -440,7 +440,7 @@ export default function AdminCreateCompetition() {
                         placeholder="Paste image URL (optional)"
                         value={signatureUrl}
                         onChange={(e) => setSignatureUrl(e.target.value)}
-                        className="flex-grow bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
+                        className="flex-grow bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-sm text-[#0F1C1A] dark:text-[#EDEDED]"
                       />
                       <label className="bg-[#E8F0EE] hover:bg-[#E5DEC9] dark:bg-[#1A2B27] dark:hover:bg-[#2E2E32] border border-[#0F1C1A]/15 dark:border-white/12 text-[#0F1C1A] dark:text-[#EDEDED] px-3.5 py-2.5 rounded-lg text-xs font-medium cursor-pointer transition-colors shrink-0 flex items-center gap-1.5">
                         <Upload className="w-4 h-4" strokeWidth={1.5} />
@@ -513,7 +513,7 @@ export default function AdminCreateCompetition() {
                     placeholder="e.g. Google Cloud"
                     value={newSponsorName}
                     onChange={(e) => setNewSponsorName(e.target.value)}
-                    className="w-full bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+                    className="w-full bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -536,10 +536,10 @@ export default function AdminCreateCompetition() {
                         placeholder="Paste image URL"
                         value={newSponsorLogo}
                         onChange={(e) => setNewSponsorLogo(e.target.value)}
-                        className="flex-1 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+                        className="flex-1 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
                       />
                       <label className="bg-[#E8F0EE] hover:bg-[#E5DEC9] dark:bg-[#1A2B27] dark:hover:bg-[#2E2E32] border border-[#0F1C1A]/15 dark:border-white/12 text-[#0F1C1A] dark:text-[#EDEDED] px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors shrink-0 flex items-center gap-1.5">
-                        <Upload className="w-3.5 h-3.5 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
+                        <Upload className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" strokeWidth={1.5} />
                         <span>Upload</span>
                         <input
                           type="file"
@@ -563,7 +563,7 @@ export default function AdminCreateCompetition() {
                     placeholder="https://example.com"
                     value={newSponsorUrl}
                     onChange={(e) => setNewSponsorUrl(e.target.value)}
-                    className="w-full bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+                    className="w-full bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
                   />
                 </div>
               </div>
@@ -573,7 +573,7 @@ export default function AdminCreateCompetition() {
                   type="button"
                   onClick={handleAddSponsor}
                   disabled={uploadingLogo || !newSponsorName.trim()}
-                  className="bg-[#1E40AF] hover:bg-[#1E3A8A] disabled:opacity-50 text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium px-4 py-2 rounded-lg text-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:pointer-events-none"
+                  className="bg-[#0F766E] hover:bg-[#0D5F59] disabled:opacity-50 text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium px-4 py-2 rounded-lg text-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:pointer-events-none"
                 >
                   {uploadingLogo ? (
                     <>
@@ -603,14 +603,14 @@ export default function AdminCreateCompetition() {
                           onError={(e) => { e.target.style.display = 'none'; }}
                         />
                       ) : (
-                        <div className="w-6 h-6 rounded bg-[#E8F0EE] dark:bg-[#1A2B27] flex items-center justify-center text-[10px] font-semibold text-[#1E40AF] dark:text-[#60A5FA]">
+                        <div className="w-6 h-6 rounded bg-[#E8F0EE] dark:bg-[#1A2B27] flex items-center justify-center text-[10px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                           {sp.name[0].toUpperCase()}
                         </div>
                       )}
                       <div className="truncate">
                         <p className="text-xs font-semibold text-[#0F1C1A] dark:text-[#EDEDED] truncate">{sp.name}</p>
                         {sp.website_url && (
-                          <a href={sp.website_url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-[#1E40AF] dark:text-[#60A5FA] hover:underline truncate block">
+                          <a href={sp.website_url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-[#0F766E] dark:text-[#2DD4BF] hover:underline truncate block">
                             {sp.website_url.replace(/^https?:\/\//, '')}
                           </a>
                         )}
@@ -654,7 +654,7 @@ export default function AdminCreateCompetition() {
                         newRanks[index].placement = val;
                         setRankingStructure(newRanks);
                       }}
-                      className="w-full bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED] font-mono tabular"
+                      className="w-full bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED] font-mono tabular"
                     />
                   </div>
 
@@ -669,7 +669,7 @@ export default function AdminCreateCompetition() {
                         newRanks[index].title = e.target.value;
                         setRankingStructure(newRanks);
                       }}
-                      className="w-full bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+                      className="w-full bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
                     />
                   </div>
 
@@ -686,7 +686,7 @@ export default function AdminCreateCompetition() {
                         newRanks[index].points = val;
                         setRankingStructure(newRanks);
                       }}
-                      className="w-full bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED] font-mono tabular"
+                      className="w-full bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED] font-mono tabular"
                     />
                   </div>
 
@@ -729,7 +729,7 @@ export default function AdminCreateCompetition() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-3 rounded-lg transition-colors flex justify-center items-center gap-2 text-sm disabled:opacity-60 cursor-pointer"
+            className="w-full bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-3 rounded-lg transition-colors flex justify-center items-center gap-2 text-sm disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
               <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />

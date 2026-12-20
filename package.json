@@ -1,5 +1,10 @@
 {
   "name": "srleague",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "build:app": "npm --prefix competition-app run build",
+    "dev:full": "npm --prefix competition-app run build && node scripts/dev-server.js"
+  }
 }

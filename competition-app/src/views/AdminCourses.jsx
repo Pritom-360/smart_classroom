@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { databases, DB_ID, COLLECTIONS, ID, Query, publicPerms, listAll } from '../lib/appwrite';
-import { Link } from 'react-router-dom';
-import { Plus, Trash2, BookOpen, Pencil } from 'lucide-react';
+import AdminDrawer from '../components/AdminDrawer';
+import SortableList from '../components/SortableList';
+import LoadGate, { PageBar } from '../components/LoadGate';
 
 const CATALOG = '__SUBJECTS__';
 const STARTER = ['CSE', 'EEE', 'MATH', 'PHY', 'CHEM', 'ENG', 'BBA', 'GEN'];
-const field = 'border rounded-lg px-3 py-2 bg-transparent';
-const btn = 'inline-flex items-center gap-2 bg-[#0F766E] hover:bg-[#0D9488] text-white px-4 py-2 rounded-lg cursor-pointer disabled:opacity-50';
-const ghost = 'inline-flex items-center gap-2 border px-3 py-2 rounded-lg cursor-pointer hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]';
+const PAGE = 8;
+const field = 'w-full h-10 rounded-lg border border-[#0F1C1A]/15 px-3 bg-transparent';
 
-const blankCourse = { courseCode: '', title: '', subject: 'CSE', role: 'student', longDescription: '' };
-const blankMaterial = { id: '', courseId: '', type: 'pdf', title: '', url: '', youtubeId: '' };
+const blankCourse = { courseCode: '', title: '', subject: 'CSE', role: 'student', longDescription: '', published: true };
+const blankMaterial = { id: '', courseId: '', type: 'pdf', title: '', url: '', youtubeId: '', status: 'approved' };
 
 function namesFrom(text) {
   return [...new Set(String(text || '').split('\n').map((item) => item.trim()).filter(Boolean))];
@@ -24,22 +24,40 @@ export default function AdminCourses() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
-  const [form, setForm] = useState(blankCourse);
-  const [editingCourse, setEditingCourse] = useState('');
-  const [materialForm, setMaterialForm] = useState(blankMaterial);
+  const [query, setQuery] = useState('');
+  const [subjectFilter, setSubjectFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const [courseDraft, setCourseDraft] = useState(null);
+  const [editingId, setEditingId] = useState('');
+  const [materialCourse, setMaterialCourse] = useState(null);
+  const [materialDraft, setMaterialDraft] = useState(null);
   const [newSubject, setNewSubject] = useState('');
-  const [renameTo, setRenameTo] = useState('');
-  const [renameFrom, setRenameFrom] = useState('');
+  const [mergeFrom, setMergeFrom] = useState('');
+  const [mergeTo, setMergeTo] = useState('');
 
   const realCourses = courses.filter((course) => course.courseCode !== CATALOG);
-
   const subjects = useMemo(() => {
     const fromCourses = realCourses.map((course) => course.subject).filter(Boolean);
     const base = extras.length ? extras : STARTER;
-    return [...new Set([...base, ...fromCourses])].sort((a, b) => a.localeCompare(b));
+    return [...new Set([...base, ...fromCourses])];
   }, [realCourses, extras]);
 
-  const courseMaterials = materials.filter((item) => item.courseId === materialForm.courseId);
+  const filtered = realCourses.filter((course) => {
+    const hay = `${course.courseCode} ${course.title}`.toLowerCase();
+    if (query && !hay.includes(query.toLowerCase())) return false;
+    if (subjectFilter !== 'all' && course.subject !== subjectFilter) return false;
+    if (statusFilter === 'published' && course.published === false) return false;
+    if (statusFilter === 'hidden' && course.published !== false) return false;
+    if (statusFilter === 'candidate' && course.role !== 'candidate') return false;
+    return true;
+  }).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
+  const visible = filtered.slice((page - 1) * PAGE, page * PAGE);
+  const courseMaterials = materials
+    .filter((item) => item.courseId === materialCourse?.$id)
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
 
   const load = async () => {
     setLoading(true);
@@ -81,20 +99,12 @@ export default function AdminCourses() {
     return created.$id;
   };
 
-  const addSubject = async (event) => {
-    event.preventDefault();
-    const name = newSubject.trim();
-    if (!name) return;
-    if (subjects.some((item) => item.toLowerCase() === name.toLowerCase())) {
-      setMsg('That subject is already in the list.');
-      return;
-    }
+  const run = async (fn, ok) => {
     setBusy(true);
     setMsg('');
     try {
-      await saveExtras([...subjects, name]);
-      setNewSubject('');
-      setMsg(`Subject “${name}” added. Use it when you create a course.`);
+      await fn();
+      setMsg(ok);
       await load();
     } catch (error) {
       setMsg(error.message);
@@ -103,260 +113,189 @@ export default function AdminCourses() {
     }
   };
 
-  const renameSubject = async (event) => {
-    event.preventDefault();
-    const from = renameFrom.trim();
-    const to = renameTo.trim();
-    if (!from || !to) return;
-    setBusy(true);
-    setMsg('');
-    try {
-      const targets = realCourses.filter((course) => course.subject === from);
-      for (const course of targets) {
-        await databases.updateDocument(DB_ID, COLLECTIONS.courses, course.$id, { subject: to });
-      }
-      await saveExtras(subjects.map((item) => (item === from ? to : item)));
-      setRenameFrom('');
-      setRenameTo('');
-      setMsg(`Renamed ${from} to ${to} on ${targets.length} course${targets.length === 1 ? '' : 's'}.`);
-      await load();
-    } catch (error) {
-      setMsg(error.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const deleteSubject = async (name) => {
-    const used = realCourses.filter((course) => course.subject === name).length;
-    if (used) {
-      setMsg(`${name} is used by ${used} course${used === 1 ? '' : 's'}. Rename it, or edit those courses first.`);
-      return;
-    }
-    if (!window.confirm(`Remove the subject “${name}”?`)) return;
-    setBusy(true);
-    try {
-      await saveExtras(subjects.filter((item) => item !== name));
-      setMsg(`Removed ${name}.`);
-      await load();
-    } catch (error) {
-      setMsg(error.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const saveCourse = async (event) => {
-    event.preventDefault();
-    setBusy(true);
-    setMsg('');
+  const saveCourse = () => run(async () => {
     const payload = {
-      courseCode: form.courseCode.trim().toUpperCase(),
-      title: form.title.trim(),
-      subject: form.subject.trim() || 'GEN',
-      role: form.role,
-      longDescription: form.longDescription || '',
+      courseCode: courseDraft.courseCode.trim().toUpperCase(),
+      title: courseDraft.title.trim(),
+      subject: courseDraft.subject.trim() || 'GEN',
+      role: courseDraft.role === 'candidate' ? 'candidate' : 'student',
+      longDescription: courseDraft.longDescription || '',
+      published: courseDraft.published !== false,
     };
-    try {
-      if (editingCourse) {
-        await databases.updateDocument(DB_ID, COLLECTIONS.courses, editingCourse, payload);
-        setMsg('Course updated');
-      } else {
-        await databases.createDocument(
-          DB_ID,
-          COLLECTIONS.courses,
-          ID.unique(),
-          { ...payload, sortOrder: realCourses.length + 1, published: true },
-          publicPerms()
-        );
-        setMsg('Course created');
-      }
-      setForm({ ...blankCourse, subject: payload.subject });
-      setEditingCourse('');
-      await load();
-    } catch (error) {
-      setMsg(error.message);
-    } finally {
-      setBusy(false);
-    }
-  };
+    if (editingId) await databases.updateDocument(DB_ID, COLLECTIONS.courses, editingId, payload);
+    else await databases.createDocument(DB_ID, COLLECTIONS.courses, ID.unique(), { ...payload, sortOrder: realCourses.length + 1 }, publicPerms());
+    setCourseDraft(null);
+    setEditingId('');
+  }, editingId ? 'Course updated' : 'Course created');
 
-  const saveMaterial = async (event) => {
-    event.preventDefault();
-    setBusy(true);
-    setMsg('');
-    let type = materialForm.type;
-    if (type === 'pdf' && materialForm.url.includes('drive.google.com')) type = 'drive';
+  const saveMaterial = () => run(async () => {
+    let type = materialDraft.type;
+    if (type === 'pdf' && String(materialDraft.url || '').includes('drive.google.com')) type = 'drive';
     const payload = {
-      courseId: materialForm.courseId,
+      courseId: materialCourse.$id,
       type,
-      title: materialForm.title,
-      url: materialForm.url,
-      youtubeId: materialForm.youtubeId,
+      title: materialDraft.title,
+      url: materialDraft.url,
+      youtubeId: materialDraft.youtubeId,
       content: '',
-      sortOrder: 1,
+      sortOrder: materialDraft.sortOrder || courseMaterials.length + 1,
       contributorId: '',
       showContributor: false,
-      status: 'approved',
+      status: materialDraft.status === 'hidden' ? 'hidden' : 'approved',
     };
-    try {
-      if (materialForm.id) {
-        await databases.updateDocument(DB_ID, COLLECTIONS.materials, materialForm.id, payload);
-        setMsg('Material updated');
-      } else {
-        await databases.createDocument(DB_ID, COLLECTIONS.materials, ID.unique(), payload, publicPerms());
-        setMsg('Material added');
-      }
-      setMaterialForm({ ...blankMaterial, courseId: materialForm.courseId });
-      await load();
-    } catch (error) {
-      setMsg(error.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const removeCourse = async (id) => {
-    if (!window.confirm('Delete this course and its materials?')) return;
-    setBusy(true);
-    try {
-      const mats = materials.filter((item) => item.courseId === id);
-      for (const item of mats) await databases.deleteDocument(DB_ID, COLLECTIONS.materials, item.$id);
-      await databases.deleteDocument(DB_ID, COLLECTIONS.courses, id);
-      setMsg('Course deleted');
-      await load();
-    } catch (error) {
-      setMsg(error.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const removeMaterial = async (id) => {
-    if (!window.confirm('Delete this material?')) return;
-    setBusy(true);
-    try {
-      await databases.deleteDocument(DB_ID, COLLECTIONS.materials, id);
-      setMsg('Material deleted');
-      await load();
-    } catch (error) {
-      setMsg(error.message);
-    } finally {
-      setBusy(false);
-    }
-  };
+    if (materialDraft.id) await databases.updateDocument(DB_ID, COLLECTIONS.materials, materialDraft.id, payload);
+    else await databases.createDocument(DB_ID, COLLECTIONS.materials, ID.unique(), payload, publicPerms());
+    setMaterialDraft(null);
+  }, 'Material saved');
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <h1 className="text-2xl font-semibold flex items-center gap-2">
-          <BookOpen className="w-6 h-6 text-[#0F766E]" /> Courses CMS
-        </h1>
-        <Link to="/admin" className="text-sm text-[#0F766E]">Back to admin</Link>
+    <div className="space-y-6">
+      <LoadGate active={loading || busy} label={busy ? 'Saving' : 'Loading notes'} />
+      <div className="flex flex-wrap justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl">Notes & subjects</h1>
+          <p className="text-sm text-[#4A5C58]">Search, publish, reorder, and edit university notes.</p>
+        </div>
+        <button type="button" className="h-10 px-4 rounded-lg bg-[#0F766E] text-white" onClick={() => { setEditingId(''); setCourseDraft({ ...blankCourse, subject: subjects[0] || 'CSE' }); }}>New course</button>
       </div>
-      {msg && <p className="text-sm rounded-lg border border-[#0F1C1A]/10 px-3 py-2">{msg}</p>}
+      {msg && <p className="text-sm rounded-lg border px-3 py-2">{msg}</p>}
 
-      <section className="grid gap-3 p-4 rounded-xl border bg-white dark:bg-[#12201D]">
+      <section className="rounded-2xl border border-[#0F1C1A]/10 bg-[#FFFFFF] dark:bg-[#12201D] p-4 space-y-3">
         <h2 className="font-medium">Subjects</h2>
-        <p className="text-sm text-[#6B7C77]">These group the course pages. Add one that is not in the list, rename it, or remove it when no course uses it.</p>
-        <form onSubmit={addSubject} className="flex flex-wrap gap-2">
-          <input className={`${field} flex-1 min-w-[12rem]`} placeholder="New subject, e.g. LAW" value={newSubject} onChange={(e) => setNewSubject(e.target.value)} />
-          <button className={btn} disabled={busy}>Add subject</button>
+        <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); const name = newSubject.trim(); if (!name) return; run(() => saveExtras([...subjects, name]), `Subject ${name} added`).then(() => setNewSubject('')); }}>
+          <input className={`${field} max-w-xs`} placeholder="New subject" value={newSubject} onChange={(event) => setNewSubject(event.target.value)} />
+          <button className="h-10 px-4 rounded-lg bg-[#0F766E] text-white">Add</button>
         </form>
-        <form onSubmit={renameSubject} className="flex flex-wrap gap-2">
-          <select className={field} value={renameFrom} onChange={(e) => setRenameFrom(e.target.value)} required>
-            <option value="">Rename this subject</option>
+        <form className="flex flex-wrap gap-2" onSubmit={(event) => {
+          event.preventDefault();
+          if (!mergeFrom || !mergeTo || mergeFrom === mergeTo) return;
+          run(async () => {
+            const targets = realCourses.filter((course) => course.subject === mergeFrom);
+            for (const course of targets) await databases.updateDocument(DB_ID, COLLECTIONS.courses, course.$id, { subject: mergeTo });
+            await saveExtras(subjects.filter((item) => item !== mergeFrom).map((item) => (item === mergeFrom ? mergeTo : item)));
+            setMergeFrom('');
+            setMergeTo('');
+          }, `Merged ${mergeFrom} into ${mergeTo}`);
+        }}>
+          <select className={field} value={mergeFrom} onChange={(event) => setMergeFrom(event.target.value)}>
+            <option value="">Merge this subject</option>
             {subjects.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
-          <input className={field} placeholder="New name" value={renameTo} onChange={(e) => setRenameTo(e.target.value)} required />
-          <button className={ghost} disabled={busy}>Rename</button>
+          <select className={field} value={mergeTo} onChange={(event) => setMergeTo(event.target.value)}>
+            <option value="">Into</option>
+            {subjects.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
+          <button className="h-10 px-4 rounded-lg border">Merge duplicate</button>
         </form>
-        <div className="flex flex-wrap gap-2">
-          {subjects.map((item) => (
-            <span key={item} className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm">
-              {item}
-              <button type="button" className="text-red-600 cursor-pointer" onClick={() => deleteSubject(item)} aria-label={`Remove ${item}`}>×</button>
-            </span>
-          ))}
-        </div>
+        <SortableList
+          items={subjects}
+          getId={(item) => item}
+          onReorder={(next) => run(() => saveExtras(next), 'Order saved')}
+          renderItem={(item) => (
+            <div className="rounded-xl border px-3 py-2 flex justify-between gap-2 text-sm">
+              <span>{item} · {realCourses.filter((course) => course.subject === item).length} courses</span>
+              <button type="button" className="text-[#DC2626]" onClick={() => {
+                const used = realCourses.filter((course) => course.subject === item).length;
+                if (used) { setMsg(`${item} is used by ${used} courses. Merge or edit those courses first.`); return; }
+                if (window.confirm(`Remove ${item}?`)) run(() => saveExtras(subjects.filter((name) => name !== item)), `Removed ${item}`);
+              }}>Remove</button>
+            </div>
+          )}
+        />
       </section>
 
-      <form onSubmit={saveCourse} className="grid gap-3 p-4 rounded-xl border bg-white dark:bg-[#12201D]">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-medium">{editingCourse ? 'Edit course' : 'New course'}</h2>
-          {editingCourse && <button type="button" className={ghost} onClick={() => { setEditingCourse(''); setForm(blankCourse); }}>Cancel edit</button>}
-        </div>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <input className={field} placeholder="CSE103" value={form.courseCode} onChange={(e) => setForm({ ...form, courseCode: e.target.value })} required />
-          <input className={field} placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
-          <select className={field} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })}>
-            {subjects.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
-          <select className={field} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-            <option value="student">University</option>
-          </select>
-        </div>
-        <textarea className={field} placeholder="Description" value={form.longDescription} onChange={(e) => setForm({ ...form, longDescription: e.target.value })} />
-        <button className={`${btn} w-fit`} disabled={busy}><Plus className="w-4 h-4" /> {editingCourse ? 'Update course' : 'Create course'}</button>
-      </form>
-
-      <form onSubmit={saveMaterial} className="grid gap-3 p-4 rounded-xl border bg-white dark:bg-[#12201D]">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-medium">{materialForm.id ? 'Edit material' : 'Add material'}</h2>
-          {materialForm.id && <button type="button" className={ghost} onClick={() => setMaterialForm({ ...blankMaterial, courseId: materialForm.courseId })}>Cancel edit</button>}
-        </div>
-        <select className={field} value={materialForm.courseId} onChange={(e) => setMaterialForm({ ...blankMaterial, courseId: e.target.value, type: materialForm.type })} required>
-          <option value="">Select course</option>
-          {realCourses.map((course) => (
-            <option key={course.$id} value={course.$id}>{course.courseCode} — {course.title} ({course.role})</option>
-          ))}
+      <div className="flex flex-wrap gap-2">
+        <input className={`${field} max-w-xs`} placeholder="Search code or title" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+        <select className={`${field} max-w-[10rem]`} value={subjectFilter} onChange={(event) => { setSubjectFilter(event.target.value); setPage(1); }}>
+          <option value="all">All subjects</option>
+          {subjects.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <select className={field} value={materialForm.type} onChange={(e) => setMaterialForm({ ...materialForm, type: e.target.value })}>
-            <option value="youtube">YouTube</option>
-            <option value="pdf">PDF</option>
-            <option value="drive">Google Drive</option>
-            <option value="link">Link</option>
-            <option value="text">Text</option>
-          </select>
-          <input className={field} placeholder="Title" value={materialForm.title} onChange={(e) => setMaterialForm({ ...materialForm, title: e.target.value })} />
-          <input className={field} placeholder="URL" value={materialForm.url} onChange={(e) => setMaterialForm({ ...materialForm, url: e.target.value })} />
-          <input className={field} placeholder="YouTube playlist / video id" value={materialForm.youtubeId} onChange={(e) => setMaterialForm({ ...materialForm, youtubeId: e.target.value })} />
-        </div>
-        <button className={`${btn} w-fit`} disabled={busy}><Plus className="w-4 h-4" /> {materialForm.id ? 'Update material' : 'Add material'}</button>
-        {materialForm.courseId && (
-          <div className="max-h-64 overflow-y-auto space-y-2">
-            {courseMaterials.map((item) => (
-              <div key={item.$id} className="flex items-center justify-between gap-2 text-sm border rounded-lg px-3 py-2">
-                <span className="min-w-0 truncate">{item.type}: {item.title || item.url || 'Untitled'}</span>
-                <span className="flex gap-1 shrink-0">
-                  <button type="button" className="p-2 cursor-pointer" onClick={() => setMaterialForm({ id: item.$id, courseId: item.courseId, type: item.type, title: item.title || '', url: item.url || '', youtubeId: item.youtubeId || '' })} aria-label="Edit material"><Pencil className="w-4 h-4" /></button>
-                  <button type="button" className="p-2 text-red-600 cursor-pointer" onClick={() => removeMaterial(item.$id)} aria-label="Delete material"><Trash2 className="w-4 h-4" /></button>
-                </span>
-              </div>
-            ))}
-            {!courseMaterials.length && <p className="text-sm text-[#6B7C77]">No materials on this course yet.</p>}
+        <select className={`${field} max-w-[12rem]`} value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}>
+          <option value="all">All statuses</option>
+          <option value="published">Published</option>
+          <option value="hidden">Hidden</option>
+          <option value="candidate">Legacy candidate</option>
+        </select>
+      </div>
+
+      <SortableList
+        items={visible}
+        getId={(item) => item.$id}
+        onReorder={(next) => run(async () => {
+          for (let index = 0; index < next.length; index++) {
+            await databases.updateDocument(DB_ID, COLLECTIONS.courses, next[index].$id, { sortOrder: (page - 1) * PAGE + index + 1 });
+          }
+        }, 'Order saved')}
+        renderItem={(course) => (
+          <div className="rounded-xl border border-[#0F1C1A]/10 bg-[#FFFFFF] dark:bg-[#12201D] p-3 flex flex-wrap justify-between gap-3">
+            <div>
+              <p className="font-medium">{course.courseCode} · {course.title}</p>
+              <p className="text-xs text-[#6B7C77]">{course.subject} · {course.published === false ? 'Hidden' : 'Published'} · {materials.filter((item) => item.courseId === course.$id).length} materials{course.role === 'candidate' ? ' · legacy candidate' : ''}</p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-sm">
+              <button type="button" className="underline" onClick={() => run(() => databases.updateDocument(DB_ID, COLLECTIONS.courses, course.$id, { published: course.published === false }), course.published === false ? 'Published' : 'Unpublished')}>{course.published === false ? 'Publish' : 'Unpublish'}</button>
+              <button type="button" className="underline" onClick={() => { setEditingId(course.$id); setCourseDraft({ courseCode: course.courseCode || '', title: course.title || '', subject: course.subject || 'GEN', role: course.role || 'student', longDescription: course.longDescription || '', published: course.published !== false }); }}>Edit</button>
+              <button type="button" className="underline" onClick={() => setMaterialCourse(course)}>Materials</button>
+              <button type="button" className="text-[#DC2626]" onClick={() => { if (window.confirm('Delete this course and its materials?')) run(async () => { for (const item of materials.filter((row) => row.courseId === course.$id)) await databases.deleteDocument(DB_ID, COLLECTIONS.materials, item.$id); await databases.deleteDocument(DB_ID, COLLECTIONS.courses, course.$id); }, 'Course deleted'); }}>Delete</button>
+            </div>
           </div>
         )}
-      </form>
+      />
+      <PageBar page={page} pages={pages} onPage={setPage} />
 
-      <div className="space-y-2">
-        <h2 className="font-medium">All courses {loading ? '…' : `(${realCourses.length})`}</h2>
-        <div className="max-h-[28rem] overflow-y-auto space-y-2 pr-1">
-          {realCourses.map((course) => (
-            <div key={course.$id} className="flex items-center justify-between gap-3 p-3 rounded-lg border bg-white dark:bg-[#12201D]">
-              <div className="min-w-0">
-                <div className="font-medium">{course.courseCode}: {course.title}</div>
-                <div className="text-xs text-[#6B7C77]">{course.subject} · {course.role}</div>
-              </div>
-              <span className="flex gap-1 shrink-0">
-                <button type="button" className="p-2 cursor-pointer" aria-label="Edit course" onClick={() => { setEditingCourse(course.$id); setForm({ courseCode: course.courseCode || '', title: course.title || '', subject: course.subject || 'GEN', role: course.role || 'student', longDescription: course.longDescription || '' }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil className="w-4 h-4" /></button>
-                <button type="button" onClick={() => removeCourse(course.$id)} className="text-red-600 p-2 cursor-pointer" aria-label="Delete course"><Trash2 className="w-4 h-4" /></button>
+      <AdminDrawer open={Boolean(courseDraft)} title={editingId ? 'Edit course' : 'New course'} dirty onClose={() => { setCourseDraft(null); setEditingId(''); }} saving={busy} onSave={saveCourse}>
+        {courseDraft && (
+          <>
+            <input className={field} placeholder="CSE103" value={courseDraft.courseCode} onChange={(event) => setCourseDraft({ ...courseDraft, courseCode: event.target.value })} />
+            <input className={field} placeholder="Title" value={courseDraft.title} onChange={(event) => setCourseDraft({ ...courseDraft, title: event.target.value })} />
+            <select className={field} value={courseDraft.subject} onChange={(event) => setCourseDraft({ ...courseDraft, subject: event.target.value })}>
+              {subjects.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+            <label className="flex gap-2 text-sm"><input type="checkbox" checked={courseDraft.published !== false} onChange={(event) => setCourseDraft({ ...courseDraft, published: event.target.checked })} /> Published</label>
+            <textarea className="w-full min-h-28 rounded-lg border p-3 bg-transparent" placeholder="Description" value={courseDraft.longDescription} onChange={(event) => setCourseDraft({ ...courseDraft, longDescription: event.target.value })} />
+          </>
+        )}
+      </AdminDrawer>
+
+      <AdminDrawer open={Boolean(materialCourse)} title={materialCourse ? `Materials · ${materialCourse.courseCode}` : 'Materials'} onClose={() => { setMaterialCourse(null); setMaterialDraft(null); }}>
+        <button type="button" className="h-10 px-4 rounded-lg bg-[#0F766E] text-white" onClick={() => setMaterialDraft({ ...blankMaterial, courseId: materialCourse.$id })}>Add material</button>
+        <SortableList
+          items={courseMaterials}
+          getId={(item) => item.$id}
+          onReorder={(next) => run(async () => {
+            for (let index = 0; index < next.length; index++) {
+              await databases.updateDocument(DB_ID, COLLECTIONS.materials, next[index].$id, { sortOrder: index + 1 });
+            }
+          }, 'Order saved')}
+          renderItem={(item) => (
+            <div className="rounded-lg border px-3 py-2 flex justify-between gap-2 text-sm">
+              <span>{item.type}: {item.title || 'Untitled'} · {item.status || 'approved'}</span>
+              <span className="flex gap-2">
+                <button type="button" className="underline" onClick={() => setMaterialDraft({ id: item.$id, courseId: item.courseId, type: item.type, title: item.title || '', url: item.url || '', youtubeId: item.youtubeId || '', status: item.status || 'approved', sortOrder: item.sortOrder })}>Edit</button>
+                <button type="button" className="underline" onClick={() => run(() => databases.updateDocument(DB_ID, COLLECTIONS.materials, item.$id, { status: item.status === 'hidden' ? 'approved' : 'hidden' }), 'Material status updated')}>{item.status === 'hidden' ? 'Show' : 'Hide'}</button>
+                <button type="button" className="text-[#DC2626]" onClick={() => { if (window.confirm('Delete this material?')) run(() => databases.deleteDocument(DB_ID, COLLECTIONS.materials, item.$id), 'Material deleted'); }}>Delete</button>
               </span>
             </div>
-          ))}
-        </div>
-      </div>
+          )}
+        />
+      </AdminDrawer>
+
+      <AdminDrawer open={Boolean(materialDraft)} title={materialDraft?.id ? 'Edit material' : 'New material'} dirty onClose={() => setMaterialDraft(null)} saving={busy} onSave={saveMaterial}>
+        {materialDraft && (
+          <>
+            <select className={field} value={materialDraft.type} onChange={(event) => setMaterialDraft({ ...materialDraft, type: event.target.value })}>
+              <option value="youtube">YouTube</option>
+              <option value="pdf">PDF</option>
+              <option value="drive">Google Drive</option>
+              <option value="link">Link</option>
+              <option value="text">Text</option>
+            </select>
+            <input className={field} placeholder="Title" value={materialDraft.title} onChange={(event) => setMaterialDraft({ ...materialDraft, title: event.target.value })} />
+            <input className={field} placeholder="URL" value={materialDraft.url} onChange={(event) => setMaterialDraft({ ...materialDraft, url: event.target.value })} />
+            <input className={field} placeholder="YouTube id" value={materialDraft.youtubeId} onChange={(event) => setMaterialDraft({ ...materialDraft, youtubeId: event.target.value })} />
+          </>
+        )}
+      </AdminDrawer>
     </div>
   );
 }

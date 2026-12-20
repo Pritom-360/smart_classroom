@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 export default function useDocumentMetadata({ title, description, canonicalUrl, ogType = 'website', ogImage }) {
   useEffect(() => {
     // 1. Update document title
-    const fullTitle = `${title} | Catalyst Smart Classroom`;
+    const fullTitle = `${title} | SRLeague`;
     document.title = fullTitle;
 
     // 2. Update meta description

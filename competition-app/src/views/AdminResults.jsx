@@ -235,7 +235,7 @@ export default function AdminResults() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
-        <div className="w-8 h-8 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-[#0F766E] dark:border-[#2DD4BF] border-t-transparent rounded-full animate-spin" />
         <p className="text-xs font-medium text-[#6B7C77] dark:text-[#85858B]">Loading challenge entries...</p>
       </div>
     );
@@ -262,7 +262,7 @@ export default function AdminResults() {
         <div className="space-y-1.5">
           <Link
             to="/admin"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline mb-1"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline mb-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Back to console
           </Link>
@@ -290,9 +290,9 @@ export default function AdminResults() {
         <Link
           to={`/${id}`}
           target="_blank"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 hover:border-[#1E40AF] dark:hover:border-[#60A5FA] rounded-lg text-xs font-medium text-[#0F1C1A] dark:text-[#EDEDED] transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 hover:border-[#0F766E] dark:hover:border-[#2DD4BF] rounded-lg text-xs font-medium text-[#0F1C1A] dark:text-[#EDEDED] transition-colors shrink-0"
         >
-          <ExternalLink className="w-3.5 h-3.5 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
+          <ExternalLink className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" strokeWidth={1.5} />
           <span>Public challenge page</span>
         </Link>
       </div>
@@ -309,7 +309,7 @@ export default function AdminResults() {
         <div className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/12 dark:border-white/10 rounded-xl p-4 sm:p-5 space-y-1.5">
           <div className="flex items-center justify-between text-[#6B7C77] dark:text-[#85858B]">
             <span className="text-xs font-medium">Total enrolled</span>
-            <Users className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
+            <Users className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" strokeWidth={1.5} />
           </div>
           <p className="text-2xl sm:text-3xl font-semibold tabular text-[#0F1C1A] dark:text-[#EDEDED]">{totalCount}</p>
           <p className="text-xs text-[#6B7C77] dark:text-[#85858B]">Participants & teams</p>
@@ -370,7 +370,7 @@ export default function AdminResults() {
             <div className="space-y-1.5">
               <div className="w-full bg-[#E8F0EE] dark:bg-[#1A2B27] rounded-full h-1.5 overflow-hidden">
                 <div
-                  className="bg-[#1E40AF] dark:bg-[#60A5FA] h-full transition-all duration-500"
+                  className="bg-[#0F766E] dark:bg-[#2DD4BF] h-full transition-all duration-500"
                   style={{ width: `${getRanks.length > 0 ? (rankedCount / getRanks.length) * 100 : 0}%` }}
                 />
               </div>
@@ -391,7 +391,7 @@ export default function AdminResults() {
                       winner
                         ? isChampion
                           ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-300/70 dark:border-amber-800/50'
-                          : 'bg-[#1E40AF]/[0.04] dark:bg-[#60A5FA]/[0.06] border-[#1E40AF]/25 dark:border-[#60A5FA]/25'
+                          : 'bg-[#0F766E]/[0.04] dark:bg-[#2DD4BF]/[0.06] border-[#0F766E]/25 dark:border-[#2DD4BF]/25'
                         : 'bg-[#F3F7F6] dark:bg-[#0B1614] border-[#0F1C1A]/15 dark:border-white/10 border-dashed'
                     }`}
                   >
@@ -400,7 +400,7 @@ export default function AdminResults() {
                         winner
                           ? isChampion
                             ? 'bg-[#B45309] text-white'
-                            : 'bg-[#1E40AF] dark:bg-[#60A5FA] text-white dark:text-[#0B1614]'
+                            : 'bg-[#0F766E] dark:bg-[#2DD4BF] text-white dark:text-[#0B1614]'
                           : 'bg-[#E8F0EE] dark:bg-[#1A2B27] text-[#6B7C77] dark:text-[#85858B]'
                       }`}>
                         #{rank.placement}
@@ -463,7 +463,7 @@ export default function AdminResults() {
                     setCurrentPage(1);
                   }}
                   placeholder="Search participant, team, or member..."
-                  className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg pl-9 pr-8 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+                  className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg pl-9 pr-8 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
                 />
                 {searchQuery && (
                   <button
@@ -483,7 +483,7 @@ export default function AdminResults() {
                     setSortBy(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED] cursor-pointer"
+                  className="bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED] cursor-pointer"
                 >
                   <option value="default">Sort: Ranked first</option>
                   <option value="placement">Sort: Placement</option>
@@ -499,7 +499,7 @@ export default function AdminResults() {
                     setPageSize(val);
                     setCurrentPage(1);
                   }}
-                  className="bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED] cursor-pointer"
+                  className="bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED] cursor-pointer"
                 >
                   <option value={10}>10 per page</option>
                   <option value={25}>25 per page</option>
@@ -529,7 +529,7 @@ export default function AdminResults() {
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
                     statusFilter === f.id
-                      ? 'bg-[#1E40AF] dark:bg-[#EDEDED] text-[#FFFFFF] dark:text-[#0B1614]'
+                      ? 'bg-[#0F766E] dark:bg-[#EDEDED] text-[#FFFFFF] dark:text-[#0B1614]'
                       : 'bg-[#E8F0EE]/70 hover:bg-[#E8F0EE] dark:bg-[#1A2B27] dark:hover:bg-[#2E2E32] text-[#4A5C58] dark:text-[#A1A1A6]'
                   }`}
                 >
@@ -559,7 +559,7 @@ export default function AdminResults() {
                   setStatusFilter('all');
                   setCurrentPage(1);
                 }}
-                className="text-[#1E40AF] dark:text-[#60A5FA] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" strokeWidth={1.5} /> Reset filters
               </button>
@@ -582,7 +582,7 @@ export default function AdminResults() {
                   setStatusFilter('all');
                   setCurrentPage(1);
                 }}
-                className="px-4 py-2 bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                className="px-4 py-2 bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] rounded-lg text-xs font-medium transition-colors cursor-pointer"
               >
                 View all participants
               </button>
@@ -601,7 +601,7 @@ export default function AdminResults() {
                       isRanked
                         ? isChampion
                           ? 'border-amber-300 dark:border-amber-700/60'
-                          : 'border-[#1E40AF]/35 dark:border-[#60A5FA]/35'
+                          : 'border-[#0F766E]/35 dark:border-[#2DD4BF]/35'
                         : 'border-[#0F1C1A]/12 dark:border-white/10'
                     }`}
                   >
@@ -611,7 +611,7 @@ export default function AdminResults() {
                           isRanked
                             ? isChampion
                               ? 'bg-[#B45309] text-white'
-                              : 'bg-[#1E40AF] dark:bg-[#60A5FA] text-white dark:text-[#0B1614]'
+                              : 'bg-[#0F766E] dark:bg-[#2DD4BF] text-white dark:text-[#0B1614]'
                             : 'bg-[#E8F0EE] dark:bg-[#1A2B27] text-[#4A5C58] dark:text-[#A1A1A6]'
                         }`}>
                           {isRanked ? (
@@ -683,7 +683,7 @@ export default function AdminResults() {
                             href={reg.submission_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1E40AF]/10 hover:bg-[#1E40AF]/15 dark:bg-[#60A5FA]/15 dark:hover:bg-[#60A5FA]/20 text-[#1E40AF] dark:text-[#60A5FA] rounded-lg text-xs font-medium transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0F766E]/10 hover:bg-[#0F766E]/15 dark:bg-[#2DD4BF]/15 dark:hover:bg-[#2DD4BF]/20 text-[#0F766E] dark:text-[#2DD4BF] rounded-lg text-xs font-medium transition-colors"
                           >
                             <FileText className="w-3.5 h-3.5" strokeWidth={1.5} />
                             <span>View submitted PDF</span>
@@ -696,7 +696,7 @@ export default function AdminResults() {
                         <button
                           type="button"
                           onClick={() => setActiveInspectReg(reg)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] font-medium hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] font-medium hover:underline cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" strokeWidth={1.5} /> Inspect answers
                         </button>
@@ -705,7 +705,7 @@ export default function AdminResults() {
 
                     <div className="pt-3 border-t border-[#0F1C1A]/10 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F3F7F6] dark:bg-[#0B1614] p-3 rounded-lg">
                       <div className="flex items-center gap-2">
-                        <Award className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA] shrink-0" strokeWidth={1.5} />
+                        <Award className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" strokeWidth={1.5} />
                         <span className="text-xs font-semibold text-[#0F1C1A] dark:text-[#EDEDED]">
                           {isRanked ? 'Standing action:' : 'Assign placement:'}
                         </span>
@@ -718,7 +718,7 @@ export default function AdminResults() {
                               disabled={updatingId === reg.id}
                               value={reg.placement}
                               onChange={(e) => declareWinner(reg.id, e.target.value)}
-                              className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-1.5 text-xs font-medium text-[#0F1C1A] dark:text-[#EDEDED] outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] cursor-pointer"
+                              className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-1.5 text-xs font-medium text-[#0F1C1A] dark:text-[#EDEDED] outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] cursor-pointer"
                             >
                               {getRanks.map(rank => {
                                 const currentOccupant = regs.find(r => r.placement === rank.placement && r.id !== reg.id);
@@ -749,7 +749,7 @@ export default function AdminResults() {
                                   declareWinner(reg.id, e.target.value);
                                 }
                               }}
-                              className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 hover:border-[#1E40AF] dark:hover:border-[#60A5FA] rounded-lg px-3 py-1.5 text-xs font-medium text-[#1E40AF] dark:text-[#60A5FA] outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] cursor-pointer"
+                              className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/15 dark:border-white/12 hover:border-[#0F766E] dark:hover:border-[#2DD4BF] rounded-lg px-3 py-1.5 text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] cursor-pointer"
                             >
                               <option value="" disabled>Select placement to award</option>
                               {getRanks.map(rank => {
@@ -774,7 +774,7 @@ export default function AdminResults() {
                                     className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                                       rank.placement === 1
                                         ? 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 text-[#92400E] dark:text-[#FBBF24] border-amber-300/70 dark:border-amber-800/50'
-                                        : 'bg-[#FFFFFF] hover:bg-[#E8F0EE] dark:bg-[#12201D] dark:hover:bg-[#1A2B27] text-[#1E40AF] dark:text-[#60A5FA] border-[#0F1C1A]/15 dark:border-white/12'
+                                        : 'bg-[#FFFFFF] hover:bg-[#E8F0EE] dark:bg-[#12201D] dark:hover:bg-[#1A2B27] text-[#0F766E] dark:text-[#2DD4BF] border-[#0F1C1A]/15 dark:border-white/12'
                                     }`}
                                     title={isTaken ? `Assign ${rank.title} (replaces current holder)` : `Assign ${rank.title}`}
                                   >
@@ -821,7 +821,7 @@ export default function AdminResults() {
                         onClick={() => handlePageChange(p)}
                         className={`w-8 h-8 rounded-lg font-mono text-xs font-medium transition-colors cursor-pointer tabular ${
                           currentPage === p
-                            ? 'bg-[#1E40AF] dark:bg-[#EDEDED] text-[#FFFFFF] dark:text-[#0B1614]'
+                            ? 'bg-[#0F766E] dark:bg-[#EDEDED] text-[#FFFFFF] dark:text-[#0B1614]'
                             : 'bg-[#F3F7F6] hover:bg-[#E8F0EE] dark:bg-[#0B1614] dark:hover:bg-[#1A2B27] text-[#4A5C58] dark:text-[#A1A1A6] border border-[#0F1C1A]/12 dark:border-white/10'
                         }`}
                       >
@@ -858,7 +858,7 @@ export default function AdminResults() {
             </button>
 
             <div className="space-y-1">
-              <span className="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-[#E8F0EE] dark:bg-[#1A2B27] text-[#1E40AF] dark:text-[#60A5FA]">
+              <span className="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-[#E8F0EE] dark:bg-[#1A2B27] text-[#0F766E] dark:text-[#2DD4BF]">
                 Entry inspection
               </span>
               <h2 className="font-display text-2xl font-medium text-[#0F1C1A] dark:text-[#EDEDED]">
@@ -910,7 +910,7 @@ export default function AdminResults() {
                   href={activeInspectReg.submission_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-2.5 bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium rounded-lg text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
+                  className="w-full py-2.5 bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium rounded-lg text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
                 >
                   <FileText className="w-4 h-4" strokeWidth={1.5} />
                   <span>Open submitted PDF document</span>

@@ -79,7 +79,7 @@ export async function getSettings() {
   try {
     const doc = await aw(`/databases/${DB}/collections/${C.settings}/documents/site`);
     return {
-      brandName: doc.brandName || 'NoteLab',
+      brandName: doc.brandName || 'SRLeague',
       currency: doc.currency || 'BDT',
       bkashNumber: doc.bkashNumber || process.env.BKASH_NUMBER || '',
       adminEmail: doc.adminEmail || process.env.ADMIN_ALERT_EMAIL || '',
@@ -88,7 +88,7 @@ export async function getSettings() {
     };
   } catch {
     return {
-      brandName: 'NoteLab',
+      brandName: 'SRLeague',
       currency: 'BDT',
       bkashNumber: process.env.BKASH_NUMBER || '',
       adminEmail: process.env.ADMIN_ALERT_EMAIL || '',
@@ -100,7 +100,7 @@ export async function getSettings() {
 
 export async function saveSettings(data) {
   const payload = {
-    brandName: String(data.brandName || 'NoteLab').slice(0, 80),
+    brandName: String(data.brandName || 'SRLeague').slice(0, 80),
     currency: 'BDT',
     bkashNumber: String(data.bkashNumber || '').slice(0, 32),
     adminEmail: String(data.adminEmail || '').slice(0, 255),
@@ -156,6 +156,20 @@ export async function progressFor(email, code) {
     { method: 'equal', attribute: 'userEmail', values: [email] },
     { method: 'equal', attribute: 'courseCode', values: [code] },
   ]);
+}
+
+export function courseProgress(lessons, progressRows) {
+  const ordered = [...(lessons || [])].sort((a, b) => Number(a.lessonNumber) - Number(b.lessonNumber));
+  const valid = new Set(ordered.map((lesson) => Number(lesson.lessonNumber)));
+  const done = new Set();
+  for (const row of progressRows || []) {
+    const number = Number(row.lessonNumber ?? row);
+    if (valid.has(number)) done.add(number);
+  }
+  const total = ordered.length;
+  const completed = done.size;
+  const percent = total ? Math.min(100, Math.max(0, Math.round((completed / total) * 100))) : 0;
+  return { lessons: ordered, completed, total, percent, completedNumbers: [...done] };
 }
 
 export async function createEnrollment(user, code) {
@@ -258,18 +272,17 @@ export async function createOrder(data) {
   });
 }
 
-export async function sendMail(to, subject, html, bcc) {
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM || 'NoteLab <onboarding@resend.dev>';
-  if (!key || !to) return false;
-  const payload = { from, to: [to], subject, html };
-  if (bcc) payload.bcc = [bcc];
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+export async function sendMail(to, subject, html, bccOrOpts) {
+  const opts = bccOrOpts && typeof bccOrOpts === 'object' ? bccOrOpts : { bcc: bccOrOpts };
+  const { sendGovernedMail } = await import('./mail-governor.js');
+  const result = await sendGovernedMail({
+    to,
+    subject,
+    html,
+    bcc: opts.bcc,
+    tier: opts.tier || 'EVENT',
   });
-  return res.ok;
+  return result.ok;
 }
 
 export async function profileEmails() {
@@ -306,7 +319,7 @@ export async function notifyOne(email, message, link) {
 export async function saveImage(dataUrl) {
   if (!dataUrl) return '';
   if (/^https?:\/\//i.test(dataUrl)) return dataUrl.slice(0, 1000);
-  const match = String(dataUrl).match(/^data:([^;]+);base64,(.+)$/);
+  const match = String(dataUrl).match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/i);
   if (!match || !KEY) return '';
   const bytes = Buffer.from(match[2], 'base64');
   if (bytes.length > 1500000) {

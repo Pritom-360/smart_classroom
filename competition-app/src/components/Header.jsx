@@ -3,33 +3,29 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Sun, Moon, LogOut, LayoutDashboard, Shield, Menu, X, ShoppingBag } from 'lucide-react';
 import NotificationBell from './NotificationBell';
+import GlobalSearch from './GlobalSearch';
 import { useCart } from '../portal/CartContext';
+import { readTheme, writeTheme } from '../lib/theme';
+
+const linkClass = 'px-2 py-2 rounded-[6px] whitespace-nowrap hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors';
 
 export default function Header() {
   const { user, profile, signOut } = useAuth();
   const cart = useCart();
   const navigate = useNavigate();
   const location = useLocation();
-  const [theme, setTheme] = useState(localStorage.getItem('comp_theme') || 'light');
+  const [theme, setTheme] = useState(readTheme);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
-    const root = window.document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    localStorage.setItem('comp_theme', theme);
+    writeTheme(theme);
   }, [theme]);
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setMoreOpen(false);
   }, [location.pathname]);
-
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'light' ? 'dark' : 'light');
-  };
 
   const handleLogout = async () => {
     try {
@@ -40,238 +36,99 @@ export default function Header() {
     }
   };
 
-  const isChallengesActive =
-    location.pathname === '/' ||
-    location.pathname.startsWith('/compete') ||
-    (!['/leaderboard', '/login', '/register', '/dashboard', '/library', '/viewer', '/contribute', '/reset-password', '/courses', '/workshops', '/cart', '/classroom', '/my-courses', '/welcome'].includes(location.pathname) &&
-      !location.pathname.startsWith('/admin'));
-  const isLeaderboardActive = location.pathname === '/leaderboard';
   const isAdmin = Boolean(user?.labels?.includes('admin') || profile?.role === 'admin');
+  const competeActive = location.pathname === '/' || location.pathname.startsWith('/compete');
 
   return (
     <header className="sticky top-0 z-50 bg-[#FFFFFF]/85 dark:bg-[#12201D]/85 backdrop-blur-md border-b border-[#0F1C1A]/10 dark:border-[#EDEDED]/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-
-        {/* Brand Mark & Wordmark */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         <a href="/" className="flex items-center gap-2.5 shrink-0">
-          <img
-            src={`${import.meta.env.BASE_URL}srleague.png?v=2`}
-            alt="SRLeague"
-            className="w-7 h-7 object-contain rounded-[4px]"
-          />
-          <span className="font-semibold text-[16px] leading-none tracking-[-0.01em] text-[#0F1C1A] dark:text-[#EDEDED]">
-            SRLeague
-          </span>
+          <img src={`${import.meta.env.BASE_URL}srleague.png?v=2`} alt="SRLeague" className="w-7 h-7 object-contain rounded-[4px]" />
+          <span className="font-semibold text-[16px] leading-none tracking-[-0.01em] text-[#0F1C1A] dark:text-[#EDEDED]">SRLeague</span>
         </a>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1 text-[14px] text-[#4A5C58] dark:text-[#A1A1A6]">
-          <a
-            href="/"
-            className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
-          >
-            Home
-          </a>
-          <a
-            href="/subjects.html"
-            className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
-          >
-            Courses
-          </a>
-          <a
-            href="/simulators.html"
-            className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
-          >
-            Labs
-          </a>
-          <Link
-            to="/compete"
-            className={`relative px-2.5 py-2 rounded-[6px] transition-colors ${
-              isChallengesActive
-                ? 'font-medium text-[#0F1C1A] dark:text-[#EDEDED] after:content-[""] after:absolute after:left-2.5 after:right-2.5 after:bottom-[-13px] after:h-[2px] after:bg-[#0F766E] dark:after:bg-[#2DD4BF]'
-                : 'hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED]'
-            }`}
-          >
-            Compete
-          </Link>
-          <Link
-            to="/courses"
-            className={`relative px-2.5 py-2 rounded-[6px] transition-colors ${
-              location.pathname === '/courses' || location.pathname === '/classroom' || location.pathname === '/my-courses'
-                ? 'font-medium text-[#0F1C1A] dark:text-[#EDEDED]'
-                : 'hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED]'
-            }`}
-          >
-            Learn
-          </Link>
-          <Link
-            to="/workshops"
-            className={`relative px-2.5 py-2 rounded-[6px] transition-colors ${
-              location.pathname === '/workshops'
-                ? 'font-medium text-[#0F1C1A] dark:text-[#EDEDED]'
-                : 'hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED]'
-            }`}
-          >
-            Workshops
-          </Link>
-          <Link
-            to="/leaderboard"
-            className={`relative px-2.5 py-2 rounded-[6px] transition-colors ${
-              isLeaderboardActive
-                ? 'font-medium text-[#0F1C1A] dark:text-[#EDEDED] after:content-[""] after:absolute after:left-2.5 after:right-2.5 after:bottom-[-13px] after:h-[2px] after:bg-[#0F766E] dark:after:bg-[#2DD4BF]'
-                : 'hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED]'
-            }`}
-          >
-            Leaderboard
-          </Link>
-          {user && (
-            <Link
-              to="/welcome"
-              className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
-            >
-              My plan
-            </Link>
-          )}
-          {user && (
-            <Link
-              to="/my-courses"
-              className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
-            >
-              My courses
-            </Link>
-          )}
-          {user && (
-            <Link
-              to="/library"
-              className="px-2.5 py-2 rounded-[6px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
-            >
-              Library
-            </Link>
-          )}
+        <nav className="hidden lg:flex items-center gap-0.5 text-[14px] text-[#4A5C58] dark:text-[#A1A1A6] min-w-0">
+          <a href="/" className={linkClass}>Home</a>
+          <a href="/subjects.html" className={linkClass}>Courses</a>
+          <a href="/simulators.html" className={linkClass}>Labs</a>
+          <Link to="/compete" className={`${linkClass} ${competeActive ? 'font-medium text-[#0F1C1A] dark:text-[#EDEDED]' : ''}`}>Compete</Link>
+          <Link to="/courses" className={linkClass}>Learn</Link>
+          <Link to="/workshops" className={linkClass}>Workshops</Link>
+          <Link to="/league" className={`${linkClass} ${location.pathname.startsWith('/league') || location.pathname.startsWith('/u/') ? 'font-medium text-[#0F1C1A] dark:text-[#EDEDED]' : ''}`}>League</Link>
+          <Link to="/gigs" className={`${linkClass} ${location.pathname.startsWith('/gigs') ? 'font-medium text-[#0F1C1A] dark:text-[#EDEDED]' : ''}`}>Gigs</Link>
+          {user && <Link to="/welcome" className={linkClass}>My plan</Link>}
+          <div className="relative">
+            <button type="button" className={linkClass} aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)}>More</button>
+            {moreOpen && (
+              <div className="absolute right-0 mt-2 w-44 rounded-xl border border-[#0F1C1A]/10 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#12201D] p-2 shadow-lg">
+                {user && <Link to="/my-courses" className="block px-3 py-2 rounded-lg hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">My courses</Link>}
+                {user && <Link to="/profile/edit" className="block px-3 py-2 rounded-lg hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">My profile</Link>}
+                {user && <Link to="/library" className="block px-3 py-2 rounded-lg hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">Library</Link>}
+                {user && <Link to="/pro" className="block px-3 py-2 rounded-lg hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">Pro Pass</Link>}
+                {user && <Link to="/verify" className="block px-3 py-2 rounded-lg hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">Verify student</Link>}
+                <Link to="/contribute" className="block px-3 py-2 rounded-lg hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">Contribute</Link>
+              </div>
+            )}
+          </div>
         </nav>
 
-        {/* Controls */}
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => cart?.setOpen(true)}
-            className="relative w-8 h-8 rounded-[8px] bg-[#E8F0EE] dark:bg-[#1A2B27] flex items-center justify-center"
-            aria-label="Open cart"
-          >
+        <div className="flex items-center gap-2 shrink-0">
+          <GlobalSearch />
+          <button type="button" onClick={() => cart?.setOpen(true)} className="relative w-8 h-8 rounded-[8px] bg-[#E8F0EE] dark:bg-[#1A2B27] flex items-center justify-center" aria-label="Open cart">
             <ShoppingBag className="w-4 h-4" />
-            {cart?.items?.length > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#0F766E] text-white text-[10px] leading-4">{cart.items.length}</span>
-            )}
+            {cart?.items?.length > 0 && <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#0F766E] text-white text-[10px] leading-4">{cart.items.length}</span>}
           </button>
           <NotificationBell />
-          <button
-            onClick={toggleTheme}
-            className="w-8 h-8 rounded-[8px] bg-[#E8F0EE] dark:bg-[#1A2B27] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Toggle theme"
-          >
-            {theme === 'light' ? <Moon className="w-4 h-4" strokeWidth={1.5} /> : <Sun className="w-4 h-4" strokeWidth={1.5} />}
+          <button type="button" onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))} className="w-8 h-8 rounded-[8px] bg-[#E8F0EE] dark:bg-[#1A2B27] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 flex items-center justify-center" aria-label="Toggle theme">
+            {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
           </button>
-
-          {/* Desktop Auth Controls */}
-          <div className="hidden sm:flex items-center gap-2.5">
+          <div className="hidden sm:flex items-center gap-2">
             {user ? (
               <>
                 {isAdmin && (
-                  <Link
-                    to="/admin"
-                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] bg-[#B45309]/10 dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#D97706] text-[13px] font-medium border border-[#B45309]/20 dark:border-[#D97706]/25 hover:bg-[#B45309]/15 transition-colors"
-                  >
-                    <Shield className="w-4 h-4" strokeWidth={1.5} />
-                    Admin
+                  <Link to="/admin" className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] bg-[#B45309]/10 text-[#B45309] text-[13px] font-medium border border-[#B45309]/20">
+                    <Shield className="w-4 h-4" /> Admin
                   </Link>
                 )}
-
-                <Link
-                  to="/dashboard"
-                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-[8px] bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] text-[13px] font-medium transition-colors"
-                >
-                  <LayoutDashboard className="w-4 h-4" strokeWidth={1.5} />
-                  Dashboard
+                <Link to="/dashboard" className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] bg-[#0F766E] text-white text-[13px] font-medium whitespace-nowrap">
+                  <LayoutDashboard className="w-4 h-4" /> Dashboard
                 </Link>
-
-                <button
-                  onClick={handleLogout}
-                  className="w-8 h-8 rounded-[8px] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] text-[#6B7C77] dark:text-[#85858B] hover:text-[#DC2626] dark:hover:text-[#E5484D] flex items-center justify-center transition-colors cursor-pointer"
-                  title="Sign out"
-                  aria-label="Sign out"
-                >
-                  <LogOut className="w-4 h-4" strokeWidth={1.5} />
+                <button type="button" onClick={handleLogout} className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[#6B7C77] hover:text-[#DC2626]" aria-label="Sign out">
+                  <LogOut className="w-4 h-4" />
                 </button>
               </>
             ) : (
               <>
-                <Link
-                  to="/login"
-                  className="px-2.5 py-1.5 text-[14px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED] transition-colors"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center h-8 px-3.5 rounded-[8px] bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] text-[13px] font-medium transition-colors"
-                >
-                  Register
-                </Link>
+                <Link to="/login" className="px-2 py-1.5 text-[14px] font-medium whitespace-nowrap">Sign in</Link>
+                <Link to="/register" className="inline-flex items-center h-8 px-3 rounded-[8px] bg-[#0F766E] text-white text-[13px] font-medium">Register</Link>
               </>
             )}
           </div>
-
-          {/* Mobile Menu Toggle */}
-          <button
-            onClick={() => setMobileMenuOpen(prev => !prev)}
-            className="md:hidden w-9 h-9 rounded-[8px] bg-[#E8F0EE] dark:bg-[#1A2B27] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[#0F1C1A] dark:text-[#EDEDED] flex items-center justify-center cursor-pointer"
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-          >
-            {mobileMenuOpen ? <X className="w-4 h-4" strokeWidth={1.5} /> : <Menu className="w-4 h-4" strokeWidth={1.5} />}
+          <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} className="lg:hidden w-9 h-9 rounded-[8px] bg-[#E8F0EE] dark:bg-[#1A2B27] flex items-center justify-center" aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}>
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 bg-[#FFFFFF] dark:bg-[#12201D] px-4 py-4 space-y-2">
-          <div className="flex flex-col space-y-1 text-[14px]">
-            <a href="/" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">Home</a>
-            <a href="/subjects.html" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">Courses</a>
-            <a href="/simulators.html" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27]">Labs</a>
-            <Link to="/compete" className={`px-3 py-2 rounded-[8px] ${isChallengesActive ? 'bg-[#E8F0EE] dark:bg-[#1A2B27] font-medium text-[#0F1C1A] dark:text-[#EDEDED]' : 'text-[#4A5C58] dark:text-[#A1A1A6]'}`}>Compete</Link>
-            <Link to="/courses" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6]">Learn</Link>
-            <Link to="/workshops" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6]">Workshops</Link>
-            <Link to="/leaderboard" className={`px-3 py-2 rounded-[8px] ${isLeaderboardActive ? 'bg-[#E8F0EE] dark:bg-[#1A2B27] font-medium text-[#0F1C1A] dark:text-[#EDEDED]' : 'text-[#4A5C58] dark:text-[#A1A1A6]'}`}>Leaderboard</Link>
-            {user && <Link to="/welcome" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6]">My plan</Link>}
-            {user && <Link to="/my-courses" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6]">My courses</Link>}
-            {user && <Link to="/library" className="px-3 py-2 rounded-[8px] text-[#4A5C58] dark:text-[#A1A1A6]">Library</Link>}
-          </div>
-
-          <div className="pt-3 border-t border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 flex flex-wrap items-center gap-2">
+        <div className="lg:hidden border-t border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 bg-[#FFFFFF] dark:bg-[#12201D] px-4 py-4 space-y-1 text-[14px]">
+          <a href="/" className="block px-3 py-2 rounded-[8px]">Home</a>
+          <a href="/subjects.html" className="block px-3 py-2 rounded-[8px]">Courses</a>
+          <a href="/simulators.html" className="block px-3 py-2 rounded-[8px]">Labs</a>
+          <Link to="/workshops" className="block px-3 py-2 rounded-[8px]">Workshops</Link>
+          {user && <Link to="/welcome" className="block px-3 py-2 rounded-[8px]">My plan</Link>}
+          {user && <Link to="/my-courses" className="block px-3 py-2 rounded-[8px]">My courses</Link>}
+          {user && <Link to="/pro" className="block px-3 py-2 rounded-[8px]">Pro Pass</Link>}
+          {user && <Link to="/verify" className="block px-3 py-2 rounded-[8px]">Verify student</Link>}
+          <Link to="/contribute" className="block px-3 py-2 rounded-[8px]">Contribute</Link>
+          <div className="pt-3 border-t flex flex-wrap gap-2">
             {user ? (
               <>
-                {isAdmin && (
-                  <Link to="/admin" className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] bg-[#B45309]/10 text-[#B45309] dark:text-[#D97706] text-[13px] font-medium">
-                    <Shield className="w-4 h-4" strokeWidth={1.5} /> Admin
-                  </Link>
-                )}
-                <Link to="/dashboard" className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[8px] bg-[#0F766E] dark:bg-[#EDEDED] text-[#FFFFFF] dark:text-[#0B1614] text-[13px] font-medium">
-                  <LayoutDashboard className="w-4 h-4" strokeWidth={1.5} /> Dashboard
-                </Link>
-                <button onClick={handleLogout} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[13px] text-[#DC2626] dark:text-[#E5484D]">
-                  <LogOut className="w-4 h-4" strokeWidth={1.5} /> Sign out
-                </button>
+                {isAdmin && <Link to="/admin" className="h-9 px-3 inline-flex items-center rounded-[8px] bg-[#B45309]/10 text-[#B45309] text-[13px]">Admin</Link>}
+                <button type="button" onClick={handleLogout} className="h-9 px-3 rounded-[8px] border text-[13px] text-[#DC2626]">Sign out</button>
               </>
             ) : (
-              <>
-                <Link to="/login" className="h-9 px-3.5 inline-flex items-center rounded-[8px] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 text-[13px] font-medium text-[#0F1C1A] dark:text-[#EDEDED]">
-                  Sign in
-                </Link>
-                <Link to="/register" className="h-9 px-3.5 inline-flex items-center rounded-[8px] bg-[#0F766E] dark:bg-[#EDEDED] text-[#FFFFFF] dark:text-[#0B1614] text-[13px] font-medium">
-                  Register
-                </Link>
-              </>
+              <Link to="/register" className="h-9 px-3 inline-flex items-center rounded-[8px] bg-[#0F766E] text-white text-[13px]">Register</Link>
             )}
           </div>
         </div>

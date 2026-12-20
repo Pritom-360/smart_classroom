@@ -41,7 +41,7 @@ export default function AdminSecurity() {
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-5">
       <div className="flex justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-wide text-[#0F766E]">NoteLab SOC</p>
+          <p className="text-xs uppercase tracking-wide text-[#0F766E]">SRLeague security</p>
           <h1 className="font-display text-3xl">Security</h1>
         </div>
         <div className="flex gap-3 items-start">

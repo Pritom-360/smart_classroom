@@ -232,9 +232,25 @@ export default async function handler(req, res) {
     return;
   }
   const url = new URL(req.url || '/', SITE);
-  const view = req.query?.view || url.searchParams.get('view') || 'sitemap';
-  const kind = req.query?.kind || url.searchParams.get('kind') || '';
-  const id = decodeURIComponent(req.query?.id || url.searchParams.get('id') || '');
+  const forwarded = String(req.headers?.['x-forwarded-uri'] || req.headers?.['x-invoke-path'] || '');
+  let publicPath = url.pathname;
+  try {
+    if (forwarded) publicPath = new URL(forwarded, SITE).pathname;
+  } catch {
+    /* keep req.url path */
+  }
+  let view = req.query?.view || url.searchParams.get('view') || '';
+  let kind = req.query?.kind || url.searchParams.get('kind') || '';
+  let id = decodeURIComponent(req.query?.id || url.searchParams.get('id') || '');
+  if (publicPath === '/sitemap.xml' || url.pathname === '/sitemap.xml') view = view || 'sitemap';
+  if (publicPath === '/s' || publicPath === '/s/' || url.pathname === '/s') view = view || 'index';
+  const pageMatch = (publicPath.startsWith('/s/') ? publicPath : url.pathname).match(/^\/s\/([^/]+)\/([^/]+)\/?$/);
+  if (pageMatch) {
+    view = 'page';
+    kind = kind || decodeURIComponent(pageMatch[1]);
+    id = id || decodeURIComponent(pageMatch[2]);
+  }
+  if (!view) view = 'sitemap';
   try {
     const items = await inventory();
     res.setHeader('Cache-Control', 'public, max-age=1800');

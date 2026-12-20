@@ -116,12 +116,14 @@ export async function requireUser(req) {
 }
 
 export function cronAuthorized(req) {
-  const secret = process.env.DIGEST_CRON_SECRET || '';
-  if (secret.length < 16) return false;
+  const secrets = [process.env.DIGEST_CRON_SECRET, process.env.CRON_SECRET]
+    .map((value) => String(value || ''))
+    .filter((value) => value.length >= 16);
+  if (!secrets.length) return false;
   const header = req.headers.authorization || '';
   const bearer = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
   const alt = String(req.headers['x-cron-secret'] || '');
-  return safeEqual(bearer, secret) || safeEqual(alt, secret);
+  return secrets.some((secret) => safeEqual(bearer, secret) || safeEqual(alt, secret));
 }
 
 export function fail(res, status, error) {

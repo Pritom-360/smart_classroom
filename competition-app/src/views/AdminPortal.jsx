@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../portal/client';
 import { readCache, writeCache } from '../portal/cache';
 import LoadGate, { PageBar } from '../components/LoadGate';
+import SortableList from '../components/SortableList';
 
 const CACHE_KEY = 'admin-portal';
 const PAGE = 6;
@@ -123,9 +124,10 @@ export default function AdminPortal() {
 
       {data && tab === 'Settings' && (
         <form className="grid sm:grid-cols-2 gap-3" onSubmit={(event) => { event.preventDefault(); act({ op: 'settings', ...Object.fromEntries(new FormData(event.target)) }); }}>
+          {!data.settings?.bkashNumber && <p className="sm:col-span-2 text-sm rounded-lg border border-[#EA580C]/40 bg-[#EA580C]/10 px-3 py-2">bKash number is blank. Paid checkout cannot show a payment number until this is saved.</p>}
           {['brandName', 'bkashNumber', 'adminEmail', 'signatoryName', 'signatoryTitle'].map((key) => (
             <label key={key} className="text-sm">{key}
-              <input name={key} defaultValue={data.settings[key] || ''} className={`mt-1 ${field}`} />
+              <input name={key} defaultValue={data.settings[key] || ''} className={`mt-1 ${field} ${key === 'bkashNumber' && !data.settings?.bkashNumber ? 'border-[#EA580C]' : ''}`} />
             </label>
           ))}
           <button className={primary} disabled={busy}>Save settings</button>
@@ -207,16 +209,27 @@ export default function AdminPortal() {
             </div>
             <button className={primary} disabled={busy}>{lesson.id ? 'Update lesson' : 'Add lesson'}</button>
           </form>
-          <div className="max-h-80 overflow-y-auto border border-[#0F1C1A]/10 rounded-xl">
-            {lessonPage.rows.map((item) => (
-              <div key={item.id} className="flex justify-between gap-2 text-sm px-3 py-2 border-b border-[#0F1C1A]/10 last:border-0">
-                <span>{item.courseCode} #{item.lessonNumber} {item.title}</span>
-                <span className="flex gap-2 shrink-0">
-                  <button type="button" className="underline cursor-pointer" onClick={() => setLesson(item)}>Edit</button>
-                  <button type="button" className="underline cursor-pointer" disabled={busy} onClick={() => act({ op: 'lesson.delete', id: item.id })}>Delete</button>
-                </span>
-              </div>
-            ))}
+          <div className="max-h-[28rem] overflow-y-auto">
+            <SortableList
+              items={[...lessons].sort((a, b) => String(a.courseCode).localeCompare(b.courseCode) || a.lessonNumber - b.lessonNumber)}
+              getId={(item) => item.id}
+              onReorder={async (next) => {
+                const codes = [...new Set(next.map((item) => item.courseCode))];
+                for (const code of codes) {
+                  const ids = next.filter((item) => item.courseCode === code).map((item) => item.id);
+                  if (code && ids.length) await act({ op: 'lesson.reorder', courseCode: code, ids });
+                }
+              }}
+              renderItem={(item) => (
+                <div className="flex justify-between gap-2 text-sm px-3 py-2 border border-[#0F1C1A]/10 rounded-xl">
+                  <span>{item.courseCode} · Lesson {item.lessonNumber} · {item.title}</span>
+                  <span className="flex gap-2 shrink-0">
+                    <button type="button" className="underline cursor-pointer" onClick={() => setLesson(item)}>Edit</button>
+                    <button type="button" className="underline cursor-pointer" disabled={busy} onClick={() => act({ op: 'lesson.delete', id: item.id })}>Delete</button>
+                  </span>
+                </div>
+              )}
+            />
             {!lessons.length && <p className="text-sm p-3 text-[#6B7C77]">No lessons yet.</p>}
           </div>
           <PageBar page={lessonPage.page} pages={lessonPage.pages} onPage={setPage} />

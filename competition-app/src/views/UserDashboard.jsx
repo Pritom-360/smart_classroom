@@ -21,10 +21,11 @@ import {
 } from 'lucide-react';
 import useDocumentMetadata from '../hooks/useDocumentMetadata';
 import { compressImage } from '../utils/imageCompressor';
+import { Link } from 'react-router-dom';
 
 export default function UserDashboard() {
   useDocumentMetadata({
-    title: 'Participant Dashboard - Catalyst Competitions',
+    title: 'Dashboard',
     description: 'Access your registered segments, download your participant credential card and certificate, and submit PDF project reports.',
     canonicalUrl: 'https://www.catalyst-smart-classroom.me/competition.html#/dashboard'
   });
@@ -561,7 +562,7 @@ https://www.catalyst-smart-classroom.me/competition.html
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-[#0F766E] dark:border-[#2DD4BF] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -572,6 +573,7 @@ https://www.catalyst-smart-classroom.me/competition.html
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#0F1C1A]/12 dark:border-white/10 pb-6">
         <div>
           <span className="font-mono text-xs text-[#6B7C77] dark:text-[#85858B]">Participant workspace</span>
+          <Link to="/league?tab=proposals" className="ml-3 text-sm underline">League proposals</Link>
           <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-[#0F1C1A] dark:text-[#EDEDED] mt-1">
             {profile?.full_name || user?.email?.split('@')[0] || 'Participant'}
           </h1>
@@ -579,7 +581,7 @@ https://www.catalyst-smart-classroom.me/competition.html
 
         <div className="flex items-center gap-4">
           <div className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/12 dark:border-white/10 rounded-xl px-4 py-3 flex items-center gap-3">
-            <div className="w-9 h-9 bg-[#E8F0EE] dark:bg-[#1A2B27] rounded-lg flex items-center justify-center text-[#1E40AF] dark:text-[#60A5FA]">
+            <div className="w-9 h-9 bg-[#E8F0EE] dark:bg-[#1A2B27] rounded-lg flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF]">
               <Trophy className="w-4 h-4" strokeWidth={1.5} />
             </div>
             <div>
@@ -618,7 +620,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                       onClick={() => setActiveTab(reg.id)}
                       className={`w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors text-sm font-medium flex items-center justify-between cursor-pointer ${
                         isActive
-                          ? 'bg-[#FFFFFF] dark:bg-[#12201D] border-[#0F1C1A]/15 dark:border-white/15 border-l-2 border-l-[#1E40AF] dark:border-l-[#60A5FA] text-[#1E40AF] dark:text-[#60A5FA]'
+                          ? 'bg-[#FFFFFF] dark:bg-[#12201D] border-[#0F1C1A]/15 dark:border-white/15 border-l-2 border-l-[#0F766E] dark:border-l-[#2DD4BF] text-[#0F766E] dark:text-[#2DD4BF]'
                           : 'bg-transparent border-transparent text-[#4A5C58] dark:text-[#A1A1A6] hover:bg-[#E8F0EE]/70 dark:hover:bg-[#1A2B27]'
                       }`}
                     >
@@ -639,7 +641,7 @@ https://www.catalyst-smart-classroom.me/competition.html
               onClick={() => setActiveTab('settings')}
               className={`w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors text-sm font-medium flex items-center gap-2.5 cursor-pointer ${
                 activeTab === 'settings'
-                  ? 'bg-[#FFFFFF] dark:bg-[#12201D] border-[#0F1C1A]/15 dark:border-white/15 border-l-2 border-l-[#1E40AF] dark:border-l-[#60A5FA] text-[#1E40AF] dark:text-[#60A5FA]'
+                  ? 'bg-[#FFFFFF] dark:bg-[#12201D] border-[#0F1C1A]/15 dark:border-white/15 border-l-2 border-l-[#0F766E] dark:border-l-[#2DD4BF] text-[#0F766E] dark:text-[#2DD4BF]'
                   : 'bg-transparent border-transparent text-[#4A5C58] dark:text-[#A1A1A6] hover:bg-[#E8F0EE]/70 dark:hover:bg-[#1A2B27]'
               }`}
             >
@@ -674,7 +676,7 @@ https://www.catalyst-smart-classroom.me/competition.html
 
               {/* Profile form */}
               <form onSubmit={handleUpdateProfile} className="space-y-4">
-                <h3 className="text-sm font-semibold text-[#0F1C1A] dark:text-[#EDEDED] border-l-2 border-[#1E40AF] dark:border-[#60A5FA] pl-2.5">
+                <h3 className="text-sm font-semibold text-[#0F1C1A] dark:text-[#EDEDED] border-l-2 border-[#0F766E] dark:border-[#2DD4BF] pl-2.5">
                   Profile information
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -694,7 +696,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED] text-sm"
+                      className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED] text-sm"
                       placeholder="Your full name"
                     />
                   </div>
@@ -703,7 +705,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                   <button
                     type="submit"
                     disabled={settingsLoading}
-                    className="bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium px-4 py-2 rounded-lg text-xs transition-colors disabled:opacity-60 cursor-pointer"
+                    className="bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium px-4 py-2 rounded-lg text-xs transition-colors disabled:opacity-60 cursor-pointer"
                   >
                     {settingsLoading ? 'Saving...' : 'Save profile name'}
                   </button>
@@ -714,7 +716,7 @@ https://www.catalyst-smart-classroom.me/competition.html
 
               {/* Password form */}
               <form onSubmit={handleUpdatePassword} className="space-y-4">
-                <h3 className="text-sm font-semibold text-[#0F1C1A] dark:text-[#EDEDED] border-l-2 border-[#1E40AF] dark:border-[#60A5FA] pl-2.5">
+                <h3 className="text-sm font-semibold text-[#0F1C1A] dark:text-[#EDEDED] border-l-2 border-[#0F766E] dark:border-[#2DD4BF] pl-2.5">
                   Change password
                 </h3>
                 <p className="text-xs text-[#4A5C58] dark:text-[#A1A1A6]">
@@ -728,7 +730,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                       <button
                         type="button"
                         onClick={handleRequestPasswordReset}
-                        className="text-xs text-[#1E40AF] dark:text-[#60A5FA] hover:underline font-medium focus:outline-none cursor-pointer"
+                        className="text-xs text-[#0F766E] dark:text-[#2DD4BF] hover:underline font-medium focus:outline-none cursor-pointer"
                       >
                         Reset via email
                       </button>
@@ -738,7 +740,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                       type="password"
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="w-full max-w-md bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED] text-sm"
+                      className="w-full max-w-md bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED] text-sm"
                       placeholder="Current password"
                     />
                   </div>
@@ -751,7 +753,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                         type="password"
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
-                        className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED] text-sm"
+                        className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED] text-sm"
                         placeholder="Minimum 6 characters"
                       />
                     </div>
@@ -762,7 +764,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                         type="password"
                         value={confirmNewPassword}
                         onChange={(e) => setConfirmNewPassword(e.target.value)}
-                        className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED] text-sm"
+                        className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED] text-sm"
                         placeholder="Repeat new password"
                       />
                     </div>
@@ -773,7 +775,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                   <button
                     type="submit"
                     disabled={settingsLoading}
-                    className="bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium px-4 py-2 rounded-lg text-xs transition-colors disabled:opacity-60 cursor-pointer"
+                    className="bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium px-4 py-2 rounded-lg text-xs transition-colors disabled:opacity-60 cursor-pointer"
                   >
                     {settingsLoading ? 'Updating...' : 'Update password'}
                   </button>
@@ -816,7 +818,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                         left: 0,
                         right: 0,
                         height: '3px',
-                        backgroundColor: '#1E40AF'
+                        backgroundColor: '#0F766E'
                       }} />
 
                       {/* Header: Brass chip & Verified state */}
@@ -839,8 +841,8 @@ https://www.catalyst-smart-classroom.me/competition.html
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                          <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#1E40AF' }} />
-                          <span style={{ fontSize: '9px', fontWeight: 600, color: '#1E40AF', letterSpacing: '0.06em', fontFamily: '"JetBrains Mono", monospace' }}>
+                          <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#0F766E' }} />
+                          <span style={{ fontSize: '9px', fontWeight: 600, color: '#0F766E', letterSpacing: '0.06em', fontFamily: '"JetBrains Mono", monospace' }}>
                             VERIFIED
                           </span>
                         </div>
@@ -877,7 +879,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                           <p style={{
                             fontSize: '11px',
                             fontWeight: 600,
-                            color: '#1E40AF',
+                            color: '#0F766E',
                             margin: '0 0 10px 0'
                           }}>
                             Team {activeReg.team_name}
@@ -983,7 +985,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                       type="button"
                       onClick={() => handleDownloadBadge(activeReg.id, activeReg.competitions?.title)}
                       disabled={downloading}
-                      className="flex-1 bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 text-xs transition-colors disabled:opacity-60 cursor-pointer"
+                      className="flex-1 bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 text-xs transition-colors disabled:opacity-60 cursor-pointer"
                     >
                       <Download className="w-4 h-4" strokeWidth={1.5} />
                       <span>{downloading ? 'Preparing...' : 'Download card'}</span>
@@ -1037,7 +1039,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                   {/* Certificate Section */}
                   <div className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/12 dark:border-white/10 rounded-xl p-6 space-y-4">
                     <div className="flex items-center gap-2">
-                      <Trophy className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
+                      <Trophy className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" strokeWidth={1.5} />
                       <h3 className="text-sm font-semibold text-[#0F1C1A] dark:text-[#EDEDED]">Official certificate</h3>
                     </div>
                     <p className="text-xs text-[#4A5C58] dark:text-[#A1A1A6] leading-relaxed">
@@ -1051,7 +1053,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                           <div className="space-y-1">
                             <p className="font-semibold text-[#0F1C1A] dark:text-[#EDEDED]">Certificate issued</p>
                             <p className="text-xs text-[#4A5C58] dark:text-[#A1A1A6] leading-relaxed">
-                              Issued under <strong className="text-[#1E40AF] dark:text-[#60A5FA]">"{activeReg.certificate_name}"</strong>. The name is permanent, and you may re-download anytime.
+                              Issued under <strong className="text-[#0F766E] dark:text-[#2DD4BF]">"{activeReg.certificate_name}"</strong>. The name is permanent, and you may re-download anytime.
                             </p>
                           </div>
                         </div>
@@ -1075,7 +1077,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                             type="button"
                             onClick={() => handleDownloadCertificate('pdf')}
                             disabled={generatingCert}
-                            className="flex-1 bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 rounded-lg text-xs transition-colors flex justify-center items-center gap-1.5 cursor-pointer"
+                            className="flex-1 bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 rounded-lg text-xs transition-colors flex justify-center items-center gap-1.5 cursor-pointer"
                           >
                             {generatingCert ? (
                               <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -1098,14 +1100,14 @@ https://www.catalyst-smart-classroom.me/competition.html
                             placeholder="e.g. Pritom Bhowmik"
                             value={certificateName}
                             onChange={(e) => setCertificateName(e.target.value)}
-                            className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-xs text-[#0F1C1A] dark:text-[#EDEDED]"
+                            className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-xs text-[#0F1C1A] dark:text-[#EDEDED]"
                           />
                         </div>
                         <button
                           type="button"
                           onClick={handleApplyCertificate}
                           disabled={!certificateName.trim()}
-                          className="w-full bg-[#1E40AF] hover:bg-[#1E3A8A] disabled:opacity-50 text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 rounded-lg transition-colors text-xs flex justify-center items-center gap-1.5 cursor-pointer"
+                          className="w-full bg-[#0F766E] hover:bg-[#0D5F59] disabled:opacity-50 text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 rounded-lg transition-colors text-xs flex justify-center items-center gap-1.5 cursor-pointer"
                         >
                           <CheckCircle className="w-4 h-4" strokeWidth={1.5} /> Apply for certificate
                         </button>
@@ -1136,7 +1138,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                             type="button"
                             onClick={() => handleDownloadCertificate('pdf')}
                             disabled={generatingCert}
-                            className="flex-1 bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 rounded-lg text-xs transition-colors flex justify-center items-center gap-1.5 cursor-pointer"
+                            className="flex-1 bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 rounded-lg text-xs transition-colors flex justify-center items-center gap-1.5 cursor-pointer"
                           >
                             {generatingCert ? (
                               <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -1154,7 +1156,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                             setCertificateApplied(false);
                             setCertificateName('');
                           }}
-                          className="w-full text-center text-xs font-medium text-[#6B7C77] hover:text-[#1E40AF] dark:text-[#85858B] dark:hover:text-[#60A5FA] transition-colors pt-1 cursor-pointer"
+                          className="w-full text-center text-xs font-medium text-[#6B7C77] hover:text-[#0F766E] dark:text-[#85858B] dark:hover:text-[#2DD4BF] transition-colors pt-1 cursor-pointer"
                         >
                           Change name or re-apply
                         </button>
@@ -1166,7 +1168,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                 {/* Submission Window Panel */}
                 <div className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/12 dark:border-white/10 rounded-xl p-6 sm:p-8 space-y-6">
                   <h2 className="text-sm font-semibold text-[#0F1C1A] dark:text-[#EDEDED] flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
+                    <FileText className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" strokeWidth={1.5} />
                     <span>Project submission</span>
                   </h2>
 
@@ -1202,7 +1204,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                           <button
                             type="button"
                             onClick={() => setReSubmitting(prev => ({ ...prev, [activeReg.id]: true }))}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium rounded-lg text-xs transition-colors w-full sm:w-auto justify-center cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium rounded-lg text-xs transition-colors w-full sm:w-auto justify-center cursor-pointer"
                           >
                             <Upload className="w-3.5 h-3.5" strokeWidth={1.5} /> Replace submission
                           </button>
@@ -1255,9 +1257,9 @@ https://www.catalyst-smart-classroom.me/competition.html
                             <div className={`border border-dashed rounded-lg p-6 text-center transition-colors relative ${
                               timeline?.disabled
                                 ? 'border-[#0F1C1A]/12 dark:border-white/10 bg-[#E8F0EE]/40 dark:bg-[#1A2B27]/40 opacity-60 cursor-not-allowed'
-                                : 'border-[#0F1C1A]/25 dark:border-white/20 hover:border-[#1E40AF] dark:hover:border-[#60A5FA] cursor-pointer'
+                                : 'border-[#0F1C1A]/25 dark:border-white/20 hover:border-[#0F766E] dark:hover:border-[#2DD4BF] cursor-pointer'
                             }`}>
-                              <Upload className={`w-6 h-6 mx-auto mb-2 ${timeline?.disabled ? 'text-[#6B7C77]' : 'text-[#1E40AF] dark:text-[#60A5FA]'}`} strokeWidth={1.5} />
+                              <Upload className={`w-6 h-6 mx-auto mb-2 ${timeline?.disabled ? 'text-[#6B7C77]' : 'text-[#0F766E] dark:text-[#2DD4BF]'}`} strokeWidth={1.5} />
                               <p className="text-xs text-[#4A5C58] dark:text-[#A1A1A6] font-medium">
                                 {timeline?.status === 'pending' ? 'Submission window not open' : timeline?.status === 'closed' ? 'Submission closed' : 'Select or drop PDF file'}
                               </p>
@@ -1305,7 +1307,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                             <div className="space-y-1">
                               <div className="w-full bg-[#E8F0EE] dark:bg-[#1A2B27] rounded-full h-1.5 overflow-hidden">
                                 <div
-                                  className="bg-[#1E40AF] dark:bg-[#60A5FA] h-full transition-all duration-300"
+                                  className="bg-[#0F766E] dark:bg-[#2DD4BF] h-full transition-all duration-300"
                                   style={{ width: `${progress[activeReg.id]}%` }}
                                 />
                               </div>
@@ -1320,7 +1322,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                             type="button"
                             onClick={() => handleUploadSubmission(activeReg.id)}
                             disabled={!selectedFile || uploading[activeReg.id] || timeline?.disabled}
-                            className="w-full bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 rounded-lg transition-colors flex justify-center items-center gap-2 text-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                            className="w-full bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 rounded-lg transition-colors flex justify-center items-center gap-2 text-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                           >
                             {uploading[activeReg.id] ? (
                               <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -1342,7 +1344,7 @@ https://www.catalyst-smart-classroom.me/competition.html
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/12 dark:border-white/10 rounded-xl p-6 space-y-4">
                   <h3 className="text-sm font-semibold text-[#0F1C1A] dark:text-[#EDEDED] flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
+                    <FileText className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" strokeWidth={1.5} />
                     <span>Rulebook & guidelines</span>
                   </h3>
                   <div className="space-y-4">
@@ -1350,7 +1352,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                       href="https://drive.google.com/file/d/1vJQep5_L7nwJN5Y3sy9r0qe8ncBqUqtL/view?usp=sharing"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs sm:text-sm font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline break-all inline-flex items-center gap-1.5"
+                      className="text-xs sm:text-sm font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline break-all inline-flex items-center gap-1.5"
                     >
                       <span>Open competition rulebook (Google Drive)</span>
                       <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
@@ -1364,7 +1366,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                         href="https://discord.gg/Y9aAT5ER8E"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs sm:text-sm font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline inline-flex items-center gap-1.5"
+                        className="text-xs sm:text-sm font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline inline-flex items-center gap-1.5"
                       >
                         <span>discord.gg/Y9aAT5ER8E</span>
                         <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
@@ -1388,7 +1390,7 @@ https://www.catalyst-smart-classroom.me/competition.html
               <div className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/12 dark:border-white/10 rounded-xl p-6 sm:p-8 space-y-4">
                 <div className="flex items-center justify-between border-b border-[#0F1C1A]/10 dark:border-white/10 pb-4">
                   <h3 className="text-sm font-semibold text-[#0F1C1A] dark:text-[#EDEDED] flex items-center gap-2">
-                    <Award className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
+                    <Award className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" strokeWidth={1.5} />
                     <span>Segment leaderboard & participants</span>
                   </h3>
                   <span className="font-mono text-xs text-[#4A5C58] dark:text-[#A1A1A6] bg-[#E8F0EE] dark:bg-[#1A2B27] px-2.5 py-1 rounded-md tabular">
@@ -1398,7 +1400,7 @@ https://www.catalyst-smart-classroom.me/competition.html
 
                 {loadingLeaderboard ? (
                   <div className="flex justify-center items-center py-10">
-                    <div className="w-6 h-6 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin" />
+                    <div className="w-6 h-6 border-2 border-[#0F766E] dark:border-[#2DD4BF] border-t-transparent rounded-full animate-spin" />
                   </div>
                 ) : segmentRegistrations.length === 0 ? (
                   <p className="text-xs text-[#6B7C77] dark:text-[#85858B] text-center py-6">
@@ -1426,7 +1428,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                           key={reg.id}
                           className={`p-4 rounded-xl border transition-colors ${
                             reg.id === activeReg.id
-                              ? 'bg-[#1E40AF]/[0.04] dark:bg-[#60A5FA]/[0.06] border-[#1E40AF]/30 dark:border-[#60A5FA]/30'
+                              ? 'bg-[#0F766E]/[0.04] dark:bg-[#2DD4BF]/[0.06] border-[#0F766E]/30 dark:border-[#2DD4BF]/30'
                               : reg.placement === 1
                               ? 'bg-amber-50/60 dark:bg-amber-950/15 border-amber-300/60 dark:border-amber-800/40'
                               : 'bg-[#F3F7F6]/70 dark:bg-[#0B1614]/60 border-[#0F1C1A]/10 dark:border-white/10'
@@ -1448,7 +1450,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                               <h4 className="font-semibold text-sm text-[#0F1C1A] dark:text-[#EDEDED] flex items-center gap-2">
                                 <span>{activeReg.competitions?.type === 'team' ? reg.team_name : reg.profiles?.full_name}</span>
                                 {reg.id === activeReg.id && (
-                                  <span className="bg-[#1E40AF] dark:bg-[#60A5FA] text-[#FFFFFF] dark:text-[#0B1614] text-[10px] font-semibold px-1.5 py-0.5 rounded">
+                                  <span className="bg-[#0F766E] dark:bg-[#2DD4BF] text-[#FFFFFF] dark:text-[#0B1614] text-[10px] font-semibold px-1.5 py-0.5 rounded">
                                     You
                                   </span>
                                 )}
@@ -1479,7 +1481,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                               reg.status === 'submitted'
                                 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400'
                                 : isWinner
-                                ? 'bg-[#1E40AF]/10 text-[#1E40AF] dark:bg-[#60A5FA]/15 dark:text-[#60A5FA]'
+                                ? 'bg-[#0F766E]/10 text-[#0F766E] dark:bg-[#2DD4BF]/15 dark:text-[#2DD4BF]'
                                 : 'bg-[#E8F0EE] text-[#4A5C58] dark:bg-[#1A2B27] dark:text-[#A1A1A6]'
                             }`}>
                               {reg.status}
@@ -1518,7 +1520,7 @@ https://www.catalyst-smart-classroom.me/competition.html
             <button
               type="button"
               onClick={() => setShowSuccessOverlay(false)}
-              className="w-full bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 rounded-lg transition-colors text-sm cursor-pointer"
+              className="w-full bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium py-2.5 rounded-lg transition-colors text-sm cursor-pointer"
             >
               Back to dashboard
             </button>
@@ -1546,7 +1548,7 @@ https://www.catalyst-smart-classroom.me/competition.html
               color: '#0F1C1A',
               padding: '48px',
               boxSizing: 'border-box',
-              border: '16px solid #1E3A8A',
+              border: '16px solid #0D5F59',
               position: 'relative',
               display: 'flex',
               flexDirection: 'column',
@@ -1573,13 +1575,13 @@ https://www.catalyst-smart-classroom.me/competition.html
               pointerEvents: 'none',
               zIndex: 0
             }}>
-              <Trophy style={{ width: '320px', height: '320px', color: '#1E3A8A' }} />
+              <Trophy style={{ width: '320px', height: '320px', color: '#0D5F59' }} />
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <img src={`${import.meta.env.BASE_URL}srleague.png?v=2`} alt="SRLeague" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
-                <span style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '0.14em', color: '#1E3A8A', fontFamily: '"JetBrains Mono", monospace' }}>
+                <span style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '0.14em', color: '#0D5F59', fontFamily: '"JetBrains Mono", monospace' }}>
                   CATALYST SMART CLASSROOM
                 </span>
               </div>
@@ -1593,7 +1595,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                 fontFamily: '"Newsreader", Georgia, serif',
                 fontSize: '36px',
                 fontWeight: 500,
-                color: '#1E3A8A',
+                color: '#0D5F59',
                 letterSpacing: '0.02em',
                 margin: 0
               }}>
@@ -1623,7 +1625,7 @@ https://www.catalyst-smart-classroom.me/competition.html
 
               <p style={{ fontSize: '13px', color: '#4A5C58', maxWidth: '580px', margin: '0 auto', lineHeight: 1.6 }}>
                 for {activeReg.status === 'winner' || activeReg.status === 'runner_up' ? 'securing a podium placement' : 'active participation'} in the challenge segment{' '}
-                <strong style={{ color: '#1E3A8A', fontWeight: 600 }}>{activeReg.competitions?.title}</strong>.
+                <strong style={{ color: '#0D5F59', fontWeight: 600 }}>{activeReg.competitions?.title}</strong>.
                 {activeReg.team_name && (
                   <span> Representing <strong style={{ color: '#0F1C1A', fontWeight: 600 }}>{activeReg.team_name}</strong>.</span>
                 )}
@@ -1730,7 +1732,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                 <span className="font-mono text-[10px] text-[#6B7C77] dark:text-[#85858B] block mb-1">
                   Name to print on certificate
                 </span>
-                <p className="font-display text-xl font-medium text-[#1E40AF] dark:text-[#60A5FA]">
+                <p className="font-display text-xl font-medium text-[#0F766E] dark:text-[#2DD4BF]">
                   {certificateName}
                 </p>
               </div>
@@ -1751,7 +1753,7 @@ https://www.catalyst-smart-classroom.me/competition.html
               <button
                 type="button"
                 onClick={confirmAndGenerateCertificate}
-                className="px-4 py-2 bg-[#1E40AF] hover:bg-[#1E3A8A] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium text-xs rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 bg-[#0F766E] hover:bg-[#0D5F59] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] font-medium text-xs rounded-lg transition-colors cursor-pointer"
               >
                 Yes, confirm & generate
               </button>
@@ -1766,7 +1768,7 @@ https://www.catalyst-smart-classroom.me/competition.html
           href="mailto:pritombhowmik360@gmail.com?subject=Catalyst%20Smart%20Classroom%20Support%20Request"
           className="flex items-center gap-2 px-4 py-2.5 bg-[#FFFFFF] dark:bg-[#12201D] hover:bg-[#E8F0EE] dark:hover:bg-[#1A2B27] text-[#0F1C1A] dark:text-[#EDEDED] rounded-lg shadow-md border border-[#0F1C1A]/15 dark:border-white/12 transition-colors font-medium text-xs cursor-pointer"
         >
-          <Mail className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
+          <Mail className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" strokeWidth={1.5} />
           <span>Help & support</span>
         </a>
       </div>

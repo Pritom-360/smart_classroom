@@ -2,6 +2,12 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "catalyst-smart-classroom\\.vercel\\.app" }],
+      "destination": "https://www.catalyst-smart-classroom.me/:path*",
+      "permanent": true
+    },
+    {
       "source": "/competition.html",
       "destination": "/app/#/compete",
       "permanent": true
@@ -25,7 +31,7 @@
   "rewrites": [
     {
       "source": "/sitemap.xml",
-      "destination": "/api/catalog"
+      "destination": "/api/catalog?view=sitemap"
     },
     {
       "source": "/s",
@@ -42,6 +48,12 @@
     {
       "source": "/app/:path*",
       "destination": "/app/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/daily-digest",
+      "schedule": "0 2 * * *"
     }
   ],
   "headers": [

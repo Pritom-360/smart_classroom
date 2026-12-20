@@ -17,6 +17,18 @@ import {
   upsertDoc,
 } from '../lib/portal-data.js';
 
+async function renumberLessons(courseCode) {
+  const lessons = await lessonsFor(courseCode);
+  for (let index = 0; index < lessons.length; index++) {
+    await upsertDoc(C.lessons, lessons[index].$id, { lessonNumber: 1000 + index });
+  }
+  for (let index = 0; index < lessons.length; index++) {
+    await upsertDoc(C.lessons, lessons[index].$id, { lessonNumber: index + 1 });
+  }
+  const course = await courseByCode(courseCode);
+  if (course) await upsertDoc(C.courses, course.$id, { totalLessons: lessons.length });
+}
+
 function cleanCourse(body) {
   return {
     courseCode: String(body.courseCode || '').trim().toUpperCase().slice(0, 32),
@@ -150,11 +162,7 @@ export default async function handler(req, res) {
         duration: String(body.duration || '').slice(0, 32),
       };
       await upsertDoc(C.lessons, body.id || '', data);
-      const count = (await lessonsFor(data.courseCode)).length;
-      const course = await courseByCode(data.courseCode);
-      if (course) {
-        await upsertDoc(C.courses, course.$id, { totalLessons: count });
-      }
+      await renumberLessons(data.courseCode);
       res.status(200).json({ ok: true });
       return;
     }
@@ -162,10 +170,29 @@ export default async function handler(req, res) {
     if (op === 'lesson.delete') {
       const lesson = (await listAll(C.lessons)).find((doc) => doc.$id === body.id);
       await removeDoc(C.lessons, body.id);
-      if (lesson) {
-        const course = await courseByCode(lesson.courseCode);
-        if (course) await upsertDoc(C.courses, course.$id, { totalLessons: (await lessonsFor(lesson.courseCode)).length });
+      if (lesson) await renumberLessons(lesson.courseCode);
+      res.status(200).json({ ok: true });
+      return;
+    }
+
+    if (op === 'lesson.reorder') {
+      const code = String(body.courseCode || '').toUpperCase();
+      const ids = Array.isArray(body.ids) ? body.ids.map(String) : [];
+      const lessons = await lessonsFor(code);
+      const byId = new Map(lessons.map((lesson) => [lesson.$id, lesson]));
+      const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+      if (!code || ordered.length !== lessons.length) {
+        fail(res, 400, 'Send every lesson id for this course, in the new order');
+        return;
       }
+      for (let index = 0; index < ordered.length; index++) {
+        await upsertDoc(C.lessons, ordered[index].$id, { lessonNumber: 1000 + index });
+      }
+      for (let index = 0; index < ordered.length; index++) {
+        await upsertDoc(C.lessons, ordered[index].$id, { lessonNumber: index + 1 });
+      }
+      const course = await courseByCode(code);
+      if (course) await upsertDoc(C.courses, course.$id, { totalLessons: ordered.length });
       res.status(200).json({ ok: true });
       return;
     }
@@ -184,8 +211,9 @@ export default async function handler(req, res) {
       await upsertDoc(C.orders, order.$id, { status: 'APPROVED' });
       await sendMail(
         order.userEmail,
-        'Your NoteLab course is unlocked',
-        `<p>Hi ${order.userName},</p><p>Payment approved. Open My Courses to start.</p>`
+        'Your SRLeague course is unlocked',
+        `<p>Hi ${order.userName},</p><p>Payment approved. Open My Courses to start.</p>`,
+        { tier: 'CRITICAL' }
       );
       await notifyOne(String(order.userEmail).toLowerCase(), 'Your course is unlocked', '/my-courses');
       res.status(200).json({ ok: true });

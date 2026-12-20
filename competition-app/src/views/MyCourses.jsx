@@ -51,7 +51,7 @@ export default function MyCourses() {
           <div className="bg-[#FFFFFF] dark:bg-[#12201D] rounded-2xl p-4 max-w-3xl w-full">
             <div id="certificate-sheet" className="bg-[#fffaf3] text-[#0F1C1A] aspect-[297/210] p-10 border-8 border-[#0F766E] flex flex-col justify-between">
               <div>
-                <p className="tracking-[0.2em] text-xs">{settings?.brandName || 'NoteLab'}</p>
+                <p className="tracking-[0.2em] text-xs">{settings?.brandName || 'SRLeague'}</p>
                 <h2 className="font-display text-4xl mt-6">Certificate of completion</h2>
                 <p className="mt-4 text-lg">{certificate.title}</p>
                 <p className="mt-2">Credential {certificate.courseCode}-{Date.now().toString(36).toUpperCase()}</p>

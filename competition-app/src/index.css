@@ -52,4 +52,17 @@
   [aria-busy="true"] {
     cursor: wait;
   }
+
+  html, body {
+    overflow-x: hidden;
+  }
+
+  .srl-card {
+    transition: transform 180ms var(--ease-unslop), box-shadow 180ms var(--ease-unslop);
+  }
+
+  .srl-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 28, 26, 0.08);
+  }
 }

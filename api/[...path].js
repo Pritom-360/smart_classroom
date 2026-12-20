@@ -18,6 +18,22 @@ import adminMentor from '../server/routes/admin-mentor.js';
 import adminPortal from '../server/routes/admin-portal.js';
 import adminSecurity from '../server/routes/admin-security.js';
 import workshopReminders from '../server/routes/workshop-reminders.js';
+import studyPlan from '../server/routes/study-plan.js';
+import dailyDigest from '../server/routes/daily-digest.js';
+import adminOverview from '../server/routes/admin-overview.js';
+import adminResources from '../server/routes/admin-resources.js';
+import adminUsers from '../server/routes/admin-users.js';
+import league from '../server/routes/league.js';
+import leagueMatch from '../server/routes/league-match.js';
+import onboarding from '../server/routes/onboarding.js';
+import adminLeague from '../server/routes/admin-league.js';
+import leaderboard from '../server/routes/leaderboard.js';
+import search from '../server/routes/search.js';
+import quickRegister from '../server/routes/quick-register.js';
+import gigs from '../server/routes/gigs.js';
+import billing from '../server/routes/billing.js';
+import verify from '../server/routes/verify.js';
+import adminPlatform from '../server/routes/admin-platform.js';
 
 const routes = {
   'learn-public': learnPublic,
@@ -40,19 +56,50 @@ const routes = {
   'admin-portal': adminPortal,
   'admin-security': adminSecurity,
   'cron/workshop-reminders': workshopReminders,
+  'study-plan': studyPlan,
+  'daily-digest': dailyDigest,
+  'cron/daily-digest': dailyDigest,
+  'admin-overview': adminOverview,
+  'admin-resources': adminResources,
+  'admin-users': adminUsers,
+  league,
+  'league-match': leagueMatch,
+  onboarding,
+  'admin-league': adminLeague,
+  leaderboard,
+  search,
+  'quick-register': quickRegister,
+  gigs,
+  billing,
+  verify,
+  'admin-platform': adminPlatform,
 };
 
-function routeKey(req) {
-  const keys = [];
-  try {
-    const pathname = new URL(req.url || '/', 'https://www.catalyst-smart-classroom.me').pathname;
-    keys.push(pathname.replace(/^\/api\/?/, '').replace(/^\//, ''));
-  } catch {
-    keys.push(String(req.url || '').split('?')[0].replace(/^\/api\/?/, '').replace(/^\//, ''));
+function pathnameOf(req) {
+  const candidates = [req.url, req.headers?.['x-forwarded-uri'], req.headers?.['x-invoke-path'], req.headers?.['x-matched-path']];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    try {
+      return new URL(String(raw), 'https://www.catalyst-smart-classroom.me').pathname;
+    } catch {
+      const path = String(raw).split('?')[0];
+      if (path.startsWith('/')) return path;
+    }
   }
+  return '/';
+}
+
+function routeKey(req) {
+  const pathname = pathnameOf(req);
+  if (pathname === '/sitemap.xml' || pathname === '/s' || pathname === '/s/' || pathname.startsWith('/s/')) {
+    return 'catalog';
+  }
+  const keys = [];
+  keys.push(pathname.replace(/^\/api\/?/, '').replace(/^\//, ''));
   const raw = req.query && req.query.path;
   if (Array.isArray(raw)) keys.push(raw.join('/'));
   else if (raw) keys.push(String(raw));
+  if (req.query?.view || req.query?.kind || pathname === '/api/catalog') keys.push('catalog');
   return keys.find((key) => routes[key]) || '';
 }
 

@@ -124,18 +124,12 @@ export default async function handler(req, res) {
 
     let sent = 0;
     for (const to of recipients) {
-      const mailRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${RESEND_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: RESEND_FROM,
-          to: [to],
-          subject: 'NoteLab weekly digest',
-          html: bodyHtml,
-        }),
+      const { sendGovernedMail } = await import('../lib/mail-governor.js');
+      const mailRes = await sendGovernedMail({
+        to,
+        subject: 'SRLeague weekly digest',
+        html: bodyHtml,
+        tier: 'RETENTION',
       });
       if (mailRes.ok) sent += 1;
       await aw(`/databases/${DB}/collections/mail_logs/documents`, {

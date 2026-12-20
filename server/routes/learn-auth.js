@@ -3,6 +3,7 @@ import { guardRequest } from '../lib/shield.js';
 import {
   bumpCoupon,
   courseByCode,
+  courseProgress,
   createEnrollment,
   createOrder,
   enrollmentFor,
@@ -62,13 +63,15 @@ export default async function handler(req, res) {
           await revokeEnrollment(enrollment);
           continue;
         }
+        const lessons = await lessonsFor(enrollment.courseCode);
         const done = await progressFor(user.email, enrollment.courseCode);
-        const total = Math.max(course.totalLessons, done.length);
+        const progress = courseProgress(lessons, done);
         mine.push({
           ...course,
-          completed: done.length,
-          total: course.totalLessons || total,
-          percent: course.totalLessons ? Math.round((done.length / course.totalLessons) * 100) : 0,
+          totalLessons: progress.total,
+          completed: progress.completed,
+          total: progress.total,
+          percent: progress.percent,
         });
       }
       res.status(200).json({ courses: mine, settings: await getSettings() });
@@ -105,13 +108,17 @@ export default async function handler(req, res) {
         });
         return;
       }
-      const lessons = (await lessonsFor(course.courseCode)).map(lessonPayload);
-      const done = (await progressFor(user.email, course.courseCode)).map((row) => Number(row.lessonNumber));
+      const rawLessons = await lessonsFor(course.courseCode);
+      const progressRows = await progressFor(user.email, course.courseCode);
+      const progress = courseProgress(rawLessons, progressRows);
       res.status(200).json({
         locked: false,
-        course: publicCourse(course),
-        lessons,
-        completed: done,
+        course: { ...publicCourse(course), totalLessons: progress.total },
+        lessons: progress.lessons.map(lessonPayload),
+        completed: progress.completedNumbers,
+        completedCount: progress.completed,
+        total: progress.total,
+        percent: progress.percent,
         settings: await getSettings(),
       });
       return;
@@ -219,7 +226,8 @@ export default async function handler(req, res) {
       await sendMail(
         user.email,
         status === 'APPROVED' ? `Enrolled: ${titles}` : `Order received: ${titles}`,
-        `<p>Hi ${name},</p><p>Order ${order.$id} for ${titles} is ${status}. Amount: ৳${total}.</p>`
+        `<p>Hi ${name},</p><p>Order ${order.$id} for ${titles} is ${status}. Amount: ৳${total}.</p>`,
+        { tier: 'CRITICAL' }
       );
       if (settings.adminEmail) {
         await sendMail(
@@ -237,7 +245,8 @@ export default async function handler(req, res) {
       const course = await courseByCode(code);
       const lessons = await lessonsFor(code);
       const done = await progressFor(user.email, code);
-      if (!course || !lessons.length || done.length < lessons.length) {
+      const progress = courseProgress(lessons, done);
+      if (!course || !progress.total || progress.completed < progress.total) {
         fail(res, 400, 'Finish the course before reviewing');
         return;
       }

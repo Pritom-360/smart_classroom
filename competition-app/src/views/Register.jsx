@@ -330,7 +330,7 @@ export default function Register() {
         <div className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[16px] p-6 sm:p-8 space-y-5">
 
           <div className="space-y-2">
-            <div className="w-10 h-10 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-[8px] flex items-center justify-center">
+            <div className="w-10 h-10 bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] rounded-[8px] flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" strokeWidth={1.5} />
             </div>
             <h2 className="font-display text-[26px] text-[#0F1C1A] dark:text-[#EDEDED] leading-tight">
@@ -347,7 +347,7 @@ export default function Register() {
                 ? 'bg-[#DC2626]/10 text-[#DC2626] dark:text-[#E5484D] border-[#DC2626]/25'
                 : isLowTime
                 ? 'bg-[#B45309]/10 text-[#B45309] dark:text-[#D97706] border-[#B45309]/25'
-                : 'bg-[#1E40AF]/10 text-[#1E40AF] dark:text-[#60A5FA] border-[#1E40AF]/20'
+                : 'bg-[#0F766E]/10 text-[#0F766E] dark:text-[#2DD4BF] border-[#0F766E]/20'
             }`}>
               <Timer className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>{isExpired ? 'Expired (00:00)' : `Valid for ${formatTime(expiresIn)}`}</span>
@@ -390,7 +390,7 @@ export default function Register() {
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9a-zA-Z]/g, '').trim())}
                 placeholder="123456"
-                className="w-full h-12 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-[#EDEDED]/15 focus:border-[#1E40AF] dark:focus:border-[#60A5FA] rounded-[8px] px-4 text-center font-mono text-[20px] tracking-[0.2em] outline-none text-[#0F1C1A] dark:text-[#EDEDED] tabular"
+                className="w-full h-12 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-[#EDEDED]/15 focus:border-[#0F766E] dark:focus:border-[#2DD4BF] rounded-[8px] px-4 text-center font-mono text-[20px] tracking-[0.2em] outline-none text-[#0F1C1A] dark:text-[#EDEDED] tabular"
                 autoFocus
               />
             </div>
@@ -398,7 +398,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={otpLoading || otpCode.trim().length < 6 || isExpired}
-              className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors flex items-center justify-center gap-2 text-[14px] disabled:opacity-50 cursor-pointer"
+              className="w-full h-11 bg-[#0F766E] hover:bg-[#0D5F59] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors flex items-center justify-center gap-2 text-[14px] disabled:opacity-50 cursor-pointer"
             >
               {otpLoading ? (
                 <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
@@ -434,7 +434,7 @@ export default function Register() {
               type="button"
               disabled={otpLoading}
               onClick={handleCheckEmailLink}
-              className="w-full h-9 px-4 rounded-[8px] border border-[#1E40AF]/25 dark:border-[#60A5FA]/25 bg-[#1E40AF]/5 dark:bg-[#60A5FA]/10 text-[#1E40AF] dark:text-[#60A5FA] text-[13px] font-medium transition-colors flex items-center justify-center cursor-pointer"
+              className="w-full h-9 px-4 rounded-[8px] border border-[#0F766E]/25 dark:border-[#2DD4BF]/25 bg-[#0F766E]/5 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] text-[13px] font-medium transition-colors flex items-center justify-center cursor-pointer"
             >
               Clicked the email link? Continue
             </button>
@@ -449,7 +449,7 @@ export default function Register() {
             <button
               type="button"
               onClick={handleSwitchAccount}
-              className="text-[13px] font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-[13px] font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Change email address
             </button>
@@ -464,7 +464,7 @@ export default function Register() {
       <div className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[16px] p-6 sm:p-8 space-y-5">
 
         <div className="space-y-2">
-          <div className="w-10 h-10 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-[8px] flex items-center justify-center">
+          <div className="w-10 h-10 bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] rounded-[8px] flex items-center justify-center">
             <UserPlus className="w-5 h-5" strokeWidth={1.5} />
           </div>
           <h2 className="font-display text-[28px] text-[#0F1C1A] dark:text-[#EDEDED] leading-tight">
@@ -508,7 +508,7 @@ export default function Register() {
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+              className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
               placeholder="Arup Bhowmik Pritom"
             />
           </div>
@@ -522,7 +522,7 @@ export default function Register() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+              className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
               placeholder="you@example.com"
             />
           </div>
@@ -536,7 +536,7 @@ export default function Register() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+              className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
               placeholder="Minimum 6 characters"
             />
           </div>
@@ -544,7 +544,7 @@ export default function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors flex justify-center items-center gap-2 text-[14px] disabled:opacity-60 cursor-pointer"
+            className="w-full h-11 bg-[#0F766E] hover:bg-[#0D5F59] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors flex justify-center items-center gap-2 text-[14px] disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
               <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
@@ -556,7 +556,7 @@ export default function Register() {
 
         <div className="text-center text-[13px] text-[#4A5C58] dark:text-[#A1A1A6]">
           Already registered?{' '}
-          <Link to="/login" className="text-[#1E40AF] dark:text-[#60A5FA] font-medium hover:underline">
+          <Link to="/login" className="text-[#0F766E] dark:text-[#2DD4BF] font-medium hover:underline">
             Sign in
           </Link>
         </div>

@@ -5,7 +5,8 @@ import { useCart } from '../portal/CartContext';
 import { api, taka } from '../portal/client';
 import { readCache, writeCache } from '../portal/cache';
 import { rememberReturn } from '../portal/returnTo';
-import LoadGate, { PageBar } from '../components/LoadGate';
+import { PageBar } from '../components/LoadGate';
+import { CardSkeletons } from '../components/Skeleton';
 
 const PAGE = 6;
 
@@ -28,7 +29,7 @@ export default function CourseCatalog() {
         setCourses(data.courses || []);
         writeCache('learn-public', data);
       })
-      .catch(() => { if (!cached) setError('Course list is not reachable from this preview. It loads after the site is deployed.'); })
+      .catch(() => { if (!cached) setError('Course list could not be loaded. Start the local server with npm run dev, then open http://localhost:3000.'); })
       .finally(() => setLoading(false));
     if (user) {
       api('/api/learn-auth', { auth: true, method: 'POST', body: { op: 'mine' } })
@@ -62,8 +63,7 @@ export default function CourseCatalog() {
         <h1 className="font-display text-4xl">Courses</h1>
         <p className="text-[#4A5C58] dark:text-[#A1A1A6] mt-2">Free and paid courses. University notes stay on the Courses page.</p>
       </div>
-      <LoadGate active={loading && !courses.length} label="Loading courses" />
-      {busy && <LoadGate active label="Opening the course" />}
+      {loading && !courses.length && <CardSkeletons count={3} />}
       {error && <p className="text-sm text-[#DC2626]">{error}</p>}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {visible.map((course) => (

@@ -10,7 +10,6 @@ import CompetitionDetails from './views/CompetitionDetails';
 import Login from './views/Login';
 import Register from './views/Register';
 import UserDashboard from './views/UserDashboard';
-import GlobalLeaderboard from './views/GlobalLeaderboard';
 import AdminPanel from './views/AdminPanel';
 import AdminCreateCompetition from './views/AdminCreateCompetition';
 import AdminResults from './views/AdminResults';
@@ -32,6 +31,25 @@ import Classroom from './views/Classroom';
 import CartCheckout from './views/CartCheckout';
 import Workshops from './views/Workshops';
 import AdminPortal from './views/AdminPortal';
+import AdminHome from './views/AdminHome';
+import AdminUsers from './views/AdminUsers';
+import AdminResources from './views/AdminResources';
+import AdminSettings from './views/AdminSettings';
+import AdminSurveys from './views/AdminSurveys';
+import AdminCommunity from './views/AdminCommunity';
+import League from './views/League';
+import ProfileEdit from './views/ProfileEdit';
+import PublicProfile from './views/PublicProfile';
+import SquadRoom from './views/SquadRoom';
+import Gigs from './views/Gigs';
+import GigDetail from './views/GigDetail';
+import ProPass from './views/ProPass';
+import VerifyStudent from './views/VerifyStudent';
+import AdminPlatform from './views/AdminPlatform';
+import BottomNav from './components/BottomNav';
+import OnboardingGate from './components/OnboardingGate';
+import AdminLayout from './components/AdminLayout';
+import RouteTitle from './components/RouteTitle';
 import CartDrawer from './components/CartDrawer';
 import BroadcastPopup from './components/BroadcastPopup';
 import { CartProvider } from './portal/CartContext';
@@ -61,10 +79,12 @@ export default function App() {
       <CartProvider>
       <Router>
         <div className="min-h-screen bg-[#F3F7F6] dark:bg-[#0B1614] text-[#0F1C1A] dark:text-[#EDEDED] flex flex-col transition-colors duration-200">
+          <RouteTitle />
+          <OnboardingGate />
           <BroadcastPopup />
           <Header />
           <CartDrawer />
-          <main className="flex-grow">
+          <main className="flex-grow pb-20 lg:pb-0">
             <Routes>
               {/* Portal home + compete */}
               <Route path="/" element={<Hub />} />
@@ -76,12 +96,20 @@ export default function App() {
               <Route path="/classroom" element={<ProtectedRoute><Classroom /></ProtectedRoute>} />
               <Route path="/my-courses" element={<ProtectedRoute><MyCourses /></ProtectedRoute>} />
               <Route path="/welcome" element={<ProtectedRoute><Welcome /></ProtectedRoute>} />
+              <Route path="/league" element={<League />} />
+              <Route path="/gigs" element={<Gigs />} />
+              <Route path="/gigs/:id" element={<GigDetail />} />
+              <Route path="/pro" element={<ProPass />} />
+              <Route path="/verify" element={<ProtectedRoute><VerifyStudent /></ProtectedRoute>} />
+              <Route path="/league/squad/:id" element={<ProtectedRoute><SquadRoom /></ProtectedRoute>} />
+              <Route path="/profile/edit" element={<ProtectedRoute><ProfileEdit /></ProtectedRoute>} />
+              <Route path="/u/:userId" element={<PublicProfile />} />
+              <Route path="/leaderboard" element={<Navigate to="/league?tab=rankings" replace />} />
               <Route path="/:id" element={<CompetitionDetails />} />
               <Route path="/competition/:id" element={<CompetitionDetails />} />
               <Route path="/challenge/:id" element={<CompetitionDetails />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
-              <Route path="/leaderboard" element={<GlobalLeaderboard />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/viewer" element={<Viewer />} />
               <Route path="/contribute" element={<Contribute />} />
@@ -107,103 +135,36 @@ export default function App() {
                 path="/admin"
                 element={
                   <AdminRoute>
-                    <AdminPanel />
+                    <AdminLayout />
                   </AdminRoute>
                 }
-              />
-              <Route
-                path="/admin/create"
-                element={
-                  <AdminRoute>
-                    <AdminCreateCompetition />
-                  </AdminRoute>
-                }
-              />
-              <Route
-                path="/admin/edit/:id"
-                element={
-                  <AdminRoute>
-                    <AdminCreateCompetition />
-                  </AdminRoute>
-                }
-              />
-              <Route
-                path="/admin/results/:id"
-                element={
-                  <AdminRoute>
-                    <AdminResults />
-                  </AdminRoute>
-                }
-              />
-              <Route
-                path="/admin/courses"
-                element={
-                  <AdminRoute>
-                    <AdminCourses />
-                  </AdminRoute>
-                }
-              />
-              <Route
-                path="/admin/contributions"
-                element={
-                  <AdminRoute>
-                    <AdminContributions />
-                  </AdminRoute>
-                }
-              />
-              <Route
-                path="/admin/portal"
-                element={
-                  <AdminRoute>
-                    <AdminPortal />
-                  </AdminRoute>
-                }
-              />
-              <Route
-                path="/admin/security"
-                element={
-                  <AdminRoute>
-                    <AdminSecurity />
-                  </AdminRoute>
-                }
-              />
-              <Route
-                path="/admin/mentor"
-                element={
-                  <AdminRoute>
-                    <AdminMentor />
-                  </AdminRoute>
-                }
-              />
-              <Route
-                path="/admin/seo"
-                element={
-                  <AdminRoute>
-                    <AdminSeo />
-                  </AdminRoute>
-                }
-              />
-              <Route
-                path="/admin/broadcasts"
-                element={
-                  <AdminRoute>
-                    <AdminBroadcast />
-                  </AdminRoute>
-                }
-              />
-              <Route
-                path="/admin/mail"
-                element={
-                  <AdminRoute>
-                    <AdminMail />
-                  </AdminRoute>
-                }
-              />
+              >
+                <Route index element={<AdminHome />} />
+                <Route path="competitions" element={<AdminPanel />} />
+                <Route path="create" element={<AdminCreateCompetition />} />
+                <Route path="edit/:id" element={<AdminCreateCompetition />} />
+                <Route path="results/:id" element={<AdminResults />} />
+                <Route path="courses" element={<AdminCourses />} />
+                <Route path="contributions" element={<AdminContributions />} />
+                <Route path="portal" element={<AdminPortal />} />
+                <Route path="resources" element={<AdminResources />} />
+                <Route path="users" element={<AdminUsers />} />
+                <Route path="surveys" element={<AdminSurveys />} />
+                <Route path="community" element={<AdminCommunity />} />
+                <Route path="platform" element={<AdminPlatform />} />
+                <Route path="security" element={<AdminSecurity />} />
+                <Route path="mentor" element={<AdminMentor />} />
+                <Route path="seo" element={<AdminSeo />} />
+                <Route path="broadcasts" element={<AdminBroadcast />} />
+                <Route path="settings" element={<AdminSettings />} />
+                <Route path="mail" element={<AdminMail />} />
+              </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
           <Footer />
+          <BottomNav />
         </div>
       </Router>
       </CartProvider>

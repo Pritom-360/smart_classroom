@@ -35,19 +35,13 @@ export default async function handler(req, res) {
     fail(res, 400, 'Name, a valid email, and a message are required.');
     return;
   }
-  const mail = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${RESEND_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: RESEND_FROM,
-      to: [TO],
-      reply_to: email,
-      subject: `SRLeague contact: ${TYPES[kind]}`,
-      html: `<p><strong>${escapeHtml(name)}</strong> &lt;${escapeHtml(email)}&gt;</p><p>${escapeHtml(TYPES[kind])}</p><p>${escapeHtml(message).replaceAll('\n', '<br>')}</p>`,
-    }),
+  const { sendGovernedMail } = await import('../lib/mail-governor.js');
+  const mail = await sendGovernedMail({
+    to: TO,
+    replyTo: email,
+    tier: 'CRITICAL',
+    subject: `SRLeague contact: ${TYPES[kind]}`,
+    html: `<p><strong>${escapeHtml(name)}</strong> &lt;${escapeHtml(email)}&gt;</p><p>${escapeHtml(TYPES[kind])}</p><p>${escapeHtml(message).replaceAll('\n', '<br>')}</p>`,
   });
   if (!mail.ok) {
     fail(res, 502, 'Could not send the message. Email pritombhowmik360@gmail.com instead.');

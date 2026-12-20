@@ -80,7 +80,7 @@ export default function Hub() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-7 h-7 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-7 h-7 border-2 border-[#0F766E] dark:border-[#2DD4BF] border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -91,7 +91,7 @@ export default function Hub() {
       <section className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[16px] p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
         <div className="space-y-4 max-w-2xl">
           <div className="inline-flex items-center gap-2 font-mono text-[12px] text-[#6B7C77] dark:text-[#85858B]">
-            <span className="w-4 h-[2px] bg-[#1E40AF] dark:bg-[#60A5FA]" aria-hidden="true"></span>
+            <span className="w-4 h-[2px] bg-[#0F766E] dark:bg-[#2DD4BF]" aria-hidden="true"></span>
             <span>SRLeague Compete</span>
           </div>
           <h1 className="font-display text-[36px] sm:text-[48px] leading-[1.08] tracking-[-0.025em] text-[#0F1C1A] dark:text-[#EDEDED]">
@@ -116,7 +116,7 @@ export default function Hub() {
             <button
               type="button"
               onClick={() => document.getElementById('active-challenges')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-              className="inline-flex items-center h-10 px-4 rounded-[8px] bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] text-[14px] font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center h-10 px-4 rounded-[8px] bg-[#0F766E] hover:bg-[#0D5F59] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] text-[14px] font-medium transition-colors cursor-pointer"
             >
               View active challenges
             </button>
@@ -187,7 +187,7 @@ export default function Hub() {
               <Link
                 key={comp.id}
                 to={`/compete/${comp.id}`}
-                className="group bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-5 hover:border-[#1E40AF] dark:hover:border-[#60A5FA] transition-colors flex flex-col justify-between"
+                className="group bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-5 hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -200,7 +200,7 @@ export default function Hub() {
                       {comp.type === 'team' ? `Team (max ${comp.max_team_size || 4})` : 'Solo'}
                     </span>
                   </div>
-                  <h3 className="text-[18px] font-medium text-[#0F1C1A] dark:text-[#EDEDED] group-hover:text-[#1E40AF] dark:group-hover:text-[#60A5FA] transition-colors">
+                  <h3 className="text-[18px] font-medium text-[#0F1C1A] dark:text-[#EDEDED] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors">
                     {comp.title}
                   </h3>
                   <p className="text-[14px] text-[#4A5C58] dark:text-[#A1A1A6] line-clamp-2 leading-relaxed">
@@ -212,7 +212,7 @@ export default function Hub() {
                     <Calendar className="w-4 h-4" strokeWidth={1.5} />
                     Ends {new Date(comp.deadline).toLocaleDateString()}
                   </span>
-                  <span className="inline-flex items-center gap-1 font-medium text-[#1E40AF] dark:text-[#60A5FA]">
+                  <span className="inline-flex items-center gap-1 font-medium text-[#0F766E] dark:text-[#2DD4BF]">
                     View details <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
                   </span>
                 </div>
@@ -290,7 +290,7 @@ export default function Hub() {
                     href={sp.website_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center p-4 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[12px] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] transition-colors h-24"
+                    className="flex items-center justify-center p-4 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[12px] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors h-24"
                   >
                     {sp.logo_url ? (
                       <img
@@ -342,7 +342,7 @@ export default function Hub() {
             >
               <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
-            <div className="w-10 h-10 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-[8px] flex items-center justify-center">
+            <div className="w-10 h-10 bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] rounded-[8px] flex items-center justify-center">
               <Trophy className="w-5 h-5" strokeWidth={1.5} />
             </div>
             <div className="space-y-1.5">
@@ -356,7 +356,7 @@ export default function Hub() {
                 href="https://wa.me/8801737697736"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full h-10 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] text-[14px] flex items-center justify-center gap-2 transition-colors"
+                className="w-full h-10 bg-[#0F766E] hover:bg-[#0D5F59] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] text-[14px] flex items-center justify-center gap-2 transition-colors"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                   <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.859-4.407 9.862-9.83.001-2.628-1.02-5.1-2.875-6.958C16.604 1.97 14.148 1.95 11.53 1.95c-5.438 0-9.863 4.41-9.866 9.833-.001 2.028.528 4.017 1.53 5.781l-.992 3.624 3.73-.978L6.647 19.15z"/>

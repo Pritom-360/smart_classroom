@@ -1,6 +1,7 @@
 import { randomInt } from 'crypto';
 import { aw, DB, KEY, q, rateLimit, clientIp, escapeHtml, hashCode, fail } from '../lib/guard.js';
 import { guardRequest } from '../lib/shield.js';
+import { sendGovernedMail } from '../lib/mail-governor.js';
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const RESEND_FROM = process.env.RESEND_FROM || 'SRLeague <hello@catalyst-smart-classroom.me>';
@@ -133,40 +134,25 @@ export default async function handler(req, res) {
     }
 
     const title = purpose === 'recovery' ? 'Reset your SRLeague password' : 'Verify your SRLeague account';
-    const mailRes = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${RESEND_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: RESEND_FROM,
-        to: [safeEmail],
-        subject: title,
-        html: `<div style="font-family:system-ui,sans-serif;line-height:1.5">
+    const mailRes = await sendGovernedMail({
+      to: safeEmail,
+      subject: title,
+      tier: 'CRITICAL',
+      html: `<div style="font-family:system-ui,sans-serif;line-height:1.5">
           <h2>SRLeague</h2>
           <p>Hi ${escapeHtml(fullName)},</p>
           <p>Your verification code is:</p>
           <p style="font-size:28px;font-weight:700;letter-spacing:4px">${otp}</p>
           <p>This code expires in 10 minutes. If you did not ask for it, ignore this email.</p>
         </div>`,
-      }),
     });
 
     if (!mailRes.ok) {
-      const detail = await mailRes.text();
-      console.error('otp resend', mailRes.status);
+      console.error('otp resend');
       if (savedId) {
         await aw(`/databases/${DB}/collections/otp_codes/documents/${savedId}`, { method: 'DELETE' }).catch(() => null);
       }
-      const testingOnly = /only send testing emails/i.test(detail);
-      fail(
-        res,
-        502,
-        testingOnly
-          ? 'Recovery email is not live yet. Verify catalyst-smart-classroom.me in Resend, then try again.'
-          : 'Could not send email'
-      );
+      fail(res, 502, 'Could not send email');
       return;
     }
 

@@ -46,6 +46,7 @@ export default function AdminBroadcast() {
   const [wide, setWide] = useState(true);
   const [busy, setBusy] = useState(false);
   const [total, setTotal] = useState(0);
+  const [budget, setBudget] = useState(null);
   const set = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target.value }));
 
   const preview = useMemo(
@@ -69,7 +70,10 @@ export default function AdminBroadcast() {
 
   useEffect(() => {
     api('/api/admin-broadcast', { auth: true })
-      .then((data) => setCampaigns(data.campaigns || []))
+      .then((data) => {
+        setCampaigns(data.campaigns || []);
+        setBudget(data.budget || null);
+      })
       .catch((error) => setMsg(error.message));
   }, []);
 
@@ -144,6 +148,16 @@ export default function AdminBroadcast() {
         <Link to="/admin" className="text-sm underline">Back</Link>
       </div>
       <p className="text-sm text-[#6B7C77]">Use {'{{name}}'} for the student’s name. One send can include 200 addresses. Use the range to send the next group.</p>
+      {budget && <p className="text-sm rounded-xl border px-3 py-2">Today’s mail budget: {budget.totalSent}/{budget.ceiling} sent. Broadcast room {budget.broadcastRoom}. OTP reserve left {budget.otpReserve}. {budget.reason}</p>}
+      <div className="rounded-2xl border border-[#0F1C1A]/10 p-4 space-y-2">
+        <h2 className="font-medium">Daily study digest</h2>
+        <p className="text-sm text-[#6B7C77]">Preview the deterministic digest, send a test to yourself, or run today’s capped send. Cron stays off until you enable it in Mentor settings.</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={ghost} onClick={async () => { const data = await api('/api/daily-digest', { auth: true, method: 'POST', body: { op: 'preview' } }); setMsg(data.body || data.subject); }}>Preview my digest</button>
+          <button type="button" className={ghost} onClick={async () => { const data = await api('/api/daily-digest', { auth: true, method: 'POST', body: { op: 'test' } }); setMsg(data.ok ? 'Test digest sent to you.' : 'Test digest failed.'); }}>Send test digest to me</button>
+          <button type="button" className={ghost} onClick={async () => { const data = await api('/api/daily-digest', { auth: true, method: 'POST', body: { op: 'run' } }); setMsg(`Digest sent ${data.sent}, skipped ${data.skipped}, failed ${data.failed}.`); }}>Run digest now</button>
+        </div>
+      </div>
       <div className="grid lg:grid-cols-2 gap-6 items-start">
         <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); send('send'); }}>
           <input value={form.subject} onChange={set('subject')} placeholder="Subject" className={field} />
@@ -155,7 +169,8 @@ export default function AdminBroadcast() {
           <select value={form.segment} onChange={set('segment')} className={field}>
             <option value="all">All members</option>
             <option value="verified">Verified emails</option>
-            <option value="role-admin">Profile role admin</option>
+            <option value="learners">Active learners</option>
+            <option value="admin">Admin</option>
             <option value="custom">Custom list</option>
           </select>
           {form.segment === 'custom' && (

@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../portal/client';
 import { readCache, writeCache } from '../portal/cache';
 import { rememberReturn } from '../portal/returnTo';
-import LoadGate, { PageBar } from '../components/LoadGate';
+import { PageBar } from '../components/LoadGate';
+import { CardSkeletons } from '../components/Skeleton';
 
 function youtubeFrom(url) {
   const raw = String(url || '');
@@ -49,6 +50,7 @@ export default function Workshops() {
   const [loading, setLoading] = useState(!cached);
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState('');
 
   useEffect(() => {
     api('/api/workshops')
@@ -56,7 +58,7 @@ export default function Workshops() {
         setRows(data.workshops || []);
         writeCache('workshops', data);
       })
-      .catch(() => { if (!cached) setError('Workshop list is not reachable from this preview. It loads after the site is deployed.'); })
+      .catch(() => { if (!cached) setError('Workshop list could not be loaded. Start the local server with npm run dev, then open http://localhost:3000.'); })
       .finally(() => setLoading(false));
   }, []);
 
@@ -75,12 +77,14 @@ export default function Workshops() {
     }
     setBusy(true);
     try {
-      const data = await api('/api/workshops', { auth: true, method: 'POST', body: { workshopId: workshop.id } });
-      if (workshop.status === 'active' && data.meetingLink) {
-        window.open(data.meetingLink, '_blank', 'noopener,noreferrer');
+      const data = await api('/api/quick-register', { auth: true, method: 'POST', body: { kind: 'workshop', id: workshop.id } });
+      setConfirm(data.already ? `Already registered for ${data.title}.` : `Registered for ${data.title}.`);
+      const accessData = await api('/api/workshops', { auth: true, method: 'POST', body: { workshopId: workshop.id } });
+      if (workshop.status === 'active' && accessData.meetingLink) {
+        window.open(accessData.meetingLink, '_blank', 'noopener,noreferrer');
         return;
       }
-      if (data.recordingUrl) setCinema(data);
+      if (accessData.recordingUrl) setCinema(accessData);
     } finally {
       setBusy(false);
     }
@@ -113,7 +117,8 @@ export default function Workshops() {
         <p className="text-xs uppercase tracking-wide text-[#0F766E]">SRLeague</p>
         <h1 className="font-display text-4xl">Workshops</h1>
       </div>
-      <LoadGate active={(loading && !rows.length) || busy} label={busy ? 'Opening the workshop' : 'Loading workshops'} />
+      {loading && !rows.length && <CardSkeletons />}
+      {confirm && <p className="text-sm text-[#16A34A] font-medium">{confirm}</p>}
       {error && <p className="text-sm text-[#DC2626]">{error}</p>}
       <section id="live-workshops" className="space-y-3">
         <h2 className="font-display text-2xl">Live and upcoming</h2>

@@ -117,8 +117,8 @@
       description: s.description,
       keywords: s.keywords || '',
       icon: s.icon || 'fas fa-cube',
-      url: s.url,
-      downloadUrl: s.downloadUrl || s.url,
+      url: s.downloadLink || s.url,
+      downloadUrl: s.downloadLink || s.downloadUrl || s.url,
     }));
   }
 

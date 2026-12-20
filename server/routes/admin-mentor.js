@@ -26,6 +26,14 @@ export default async function handler(req, res) {
         welcome: doc?.welcome || '',
         dailyLimit: Number(doc?.dailyLimit || 20),
         contextLimit: Number(doc?.contextLimit || 6),
+        planChatDailyLimit: Number(doc?.planChatDailyLimit || 5),
+        planAuditDailyLimit: Number(doc?.planAuditDailyLimit || 1),
+        globalDailyAiBudget: Number(doc?.globalDailyAiBudget || 85),
+        digestDailyCap: Number(doc?.digestDailyCap || 65),
+        digestEnabled: Boolean(doc?.digestEnabled),
+        leagueMatchDailyLimit: Number(doc?.leagueMatchDailyLimit || 3),
+        profileNudgeEnabled: Boolean(doc?.profileNudgeEnabled),
+        mailDailyCeiling: Number(doc?.mailDailyCeiling || 98),
       });
       return;
     }
@@ -39,22 +47,44 @@ export default async function handler(req, res) {
       welcome: String(req.body?.welcome || '').slice(0, 400),
       dailyLimit: Math.min(40, Math.max(5, Number(req.body?.dailyLimit || 20))),
       contextLimit: Math.min(8, Math.max(2, Number(req.body?.contextLimit || 6))),
+      planChatDailyLimit: Math.min(12, Math.max(1, Number(req.body?.planChatDailyLimit || 5))),
+      planAuditDailyLimit: Math.min(3, Math.max(1, Number(req.body?.planAuditDailyLimit || 1))),
+      globalDailyAiBudget: Math.min(95, Math.max(10, Number(req.body?.globalDailyAiBudget || 85))),
+      digestDailyCap: Math.min(65, Math.max(1, Number(req.body?.digestDailyCap || 65))),
+      digestEnabled: Boolean(req.body?.digestEnabled),
+      leagueMatchDailyLimit: Math.min(6, Math.max(1, Number(req.body?.leagueMatchDailyLimit || 3))),
+      profileNudgeEnabled: Boolean(req.body?.profileNudgeEnabled),
+      mailDailyCeiling: Math.min(98, Math.max(40, Number(req.body?.mailDailyCeiling || 98))),
     };
     const existing = await read();
-    if (existing) {
-      await aw(`/databases/${DB}/collections/mentor_settings/documents/default`, {
-        method: 'PATCH',
-        body: { data },
-      });
-    } else {
-      await aw(`/databases/${DB}/collections/mentor_settings/documents`, {
-        method: 'POST',
-        body: {
-          documentId: 'default',
-          data,
-          permissions: ['read("label:admin")', 'update("label:admin")', 'delete("label:admin")'],
-        },
-      });
+    const core = {
+      enabled: data.enabled,
+      mentorName: data.mentorName,
+      welcome: data.welcome,
+      dailyLimit: data.dailyLimit,
+      contextLimit: data.contextLimit,
+    };
+    const write = async (payload) => {
+      if (existing) {
+        await aw(`/databases/${DB}/collections/mentor_settings/documents/default`, {
+          method: 'PATCH',
+          body: { data: payload },
+        });
+      } else {
+        await aw(`/databases/${DB}/collections/mentor_settings/documents`, {
+          method: 'POST',
+          body: {
+            documentId: 'default',
+            data: payload,
+            permissions: ['read("label:admin")', 'update("label:admin")', 'delete("label:admin")'],
+          },
+        });
+      }
+    };
+    try {
+      await write(data);
+    } catch {
+      await write(core);
     }
     res.status(200).json({ ok: true, ...data });
   } catch (error) {

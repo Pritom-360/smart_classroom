@@ -2,6 +2,7 @@ import { fail, requireAdmin } from '../lib/guard.js';
 import { aw, DB, q } from '../lib/guard.js';
 import { guardRequest } from '../lib/shield.js';
 import { formatEmail, isValidEmail, renderEmail } from '../../lib/email/template.js';
+import { broadcastRoom, sendGovernedMail } from '../lib/mail-governor.js';
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const RESEND_FROM = process.env.RESEND_FROM || 'SRLeague <hello@catalyst-smart-classroom.me>';
@@ -14,43 +15,74 @@ function sleep(ms) {
 async function listDocs(collectionId) {
   const docs = [];
   let offset = 0;
-  while (docs.length < 500) {
+  while (docs.length < 5000) {
     const page = await aw(
       `/databases/${DB}/collections/${collectionId}/documents?` +
         `queries[]=${q({ method: 'limit', values: [100] })}&queries[]=${q({ method: 'offset', values: [offset] })}`
     );
     docs.push(...(page.documents || []));
-    if (!page.documents?.length || docs.length >= page.total) break;
+    if (!page.documents?.length || docs.length >= (page.total || 0)) break;
     offset += 100;
   }
   return docs;
 }
 
+async function listUsers() {
+  const users = [];
+  let offset = 0;
+  while (users.length < 5000) {
+    const page = await aw(
+      `/users?queries[]=${q({ method: 'limit', values: [100] })}&queries[]=${q({ method: 'offset', values: [offset] })}`
+    );
+    const batch = page.users || [];
+    users.push(...batch);
+    if (!batch.length || users.length >= (page.total || 0)) break;
+    offset += 100;
+  }
+  return users;
+}
+
+function addPerson(map, email, name) {
+  const clean = formatEmail(email);
+  if (!isValidEmail(clean)) return;
+  const prev = map.get(clean);
+  map.set(clean, { email: clean, name: name || prev?.name || '' });
+}
+
 async function recipientRows(segment, customText) {
   if (segment === 'custom') {
-    return [...new Set(String(customText || '').split(/[\s,;]+/).map(formatEmail).filter(isValidEmail))].map((email) => ({
-      email,
-      name: '',
-    }));
+    return [...new Set(String(customText || '').match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [])]
+      .map(formatEmail)
+      .filter(isValidEmail)
+      .map((email) => ({ email, name: '' }));
   }
-  const profiles = await listDocs('profiles');
-  let rows = profiles
-    .map((doc) => ({ email: formatEmail(doc.email), name: doc.fullName || '' }))
-    .filter((row) => isValidEmail(row.email));
-  if (segment === 'role-admin') {
-    rows = profiles
-      .filter((doc) => doc.role === 'admin')
-      .map((doc) => ({ email: formatEmail(doc.email), name: doc.fullName || '' }))
-      .filter((row) => isValidEmail(row.email));
-  }
+
+  const [profiles, users] = await Promise.all([
+    listDocs('profiles').catch(() => []),
+    listUsers().catch(() => []),
+  ]);
+  const people = new Map();
+  for (const user of users) addPerson(people, user.email, user.name);
+  for (const doc of profiles) addPerson(people, doc.email, doc.fullName);
+
+  let rows = [...people.values()];
   if (segment === 'verified') {
-    const users = await aw(`/users?queries[]=${q({ method: 'limit', values: [100] })}`).catch(() => ({ users: [] }));
-    const verified = new Set((users.users || []).filter((user) => user.emailVerification).map((user) => formatEmail(user.email)));
+    const verified = new Set(users.filter((user) => user.emailVerification).map((user) => formatEmail(user.email)));
     rows = rows.filter((row) => verified.has(row.email));
+  } else if (segment === 'role-admin' || segment === 'admin') {
+    const admins = new Set(
+      users.filter((user) => Array.isArray(user.labels) && user.labels.includes('admin')).map((user) => formatEmail(user.email))
+    );
+    rows = rows.filter((row) => admins.has(row.email));
+  } else if (segment === 'learners') {
+    const enrollments = await listDocs('learn_enrollments').catch(() => []);
+    const active = new Set(
+      enrollments.filter((row) => row.status === 'active').map((row) => formatEmail(row.userEmail)).filter(isValidEmail)
+    );
+    rows = rows.filter((row) => active.has(row.email));
   }
-  const unique = new Map();
-  rows.forEach((row) => unique.set(row.email, row));
-  return [...unique.values()];
+  rows.sort((a, b) => a.email.localeCompare(b.email));
+  return rows;
 }
 
 function sliceRange(rows, fromRaw, toRaw) {
@@ -65,12 +97,8 @@ function sliceRange(rows, fromRaw, toRaw) {
 
 async function sendOne(to, subject, html) {
   if (!RESEND_KEY) return false;
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${RESEND_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: RESEND_FROM, to: [to], subject, html }),
-  });
-  return res.ok;
+  const result = await sendGovernedMail({ to, subject, html, tier: 'BROADCAST' });
+  return result.ok;
 }
 
 export default async function handler(req, res) {
@@ -80,12 +108,17 @@ export default async function handler(req, res) {
     fail(res, admin.status, admin.error);
     return;
   }
-  if (!RESEND_KEY) {
-    fail(res, 500, 'Email is not configured');
-    return;
-  }
   try {
     const body = req.body || {};
+    if (req.method === 'POST' && body.op === 'count') {
+      const rows = await recipientRows(body.segment || 'all', body.custom);
+      res.status(200).json({ total: rows.length });
+      return;
+    }
+    if (!RESEND_KEY) {
+      fail(res, 500, 'Email is not configured');
+      return;
+    }
     const subject = String(body.subject || '').trim().slice(0, 180);
     const title = String(body.title || subject || 'SRLeague').slice(0, 120);
     const message = String(body.message || '').slice(0, 5000);
@@ -103,7 +136,9 @@ export default async function handler(req, res) {
       const page = await aw(
         `/databases/${DB}/collections/mail_campaigns/documents?queries[]=${q({ method: 'orderDesc', attribute: '$createdAt' })}&queries[]=${q({ method: 'limit', values: [15] })}`
       );
+      const budget = await broadcastRoom();
       res.status(200).json({
+        budget,
         preview: htmlFor('Student'),
         campaigns: (page.documents || []).map((doc) => ({
           id: doc.$id,
@@ -118,11 +153,6 @@ export default async function handler(req, res) {
     }
     if (req.method !== 'POST') {
       fail(res, 405, 'Method not allowed');
-      return;
-    }
-    if (body.op === 'count') {
-      const rows = await recipientRows(body.segment || 'all', body.custom);
-      res.status(200).json({ total: rows.length });
       return;
     }
     if (!subject || !message) {

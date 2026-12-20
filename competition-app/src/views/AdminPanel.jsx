@@ -278,7 +278,7 @@ export default function AdminPanel() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-[#0F766E] dark:border-[#2DD4BF] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -304,63 +304,13 @@ export default function AdminPanel() {
             Organize competition segments, inspect team rosters, edit custom forms, and publish winners.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2 self-start sm:self-auto">
-          <Link
-            to="/admin/portal"
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-[#0F766E] text-[#FFFFFF] dark:bg-[#EDEDED] dark:text-[#0B1614] text-xs font-medium rounded-lg"
-          >
-            Courses & workshops
-          </Link>
-          <Link
-            to="/admin/courses"
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#0F1C1A]/15 text-xs font-medium rounded-lg"
-          >
-            Courses CMS
-          </Link>
-          <Link
-            to="/admin/contributions"
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#0F1C1A]/15 text-xs font-medium rounded-lg"
-          >
-            Subject proposals
-          </Link>
-          <Link
-            to="/admin/security"
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#0F1C1A]/15 text-xs font-medium rounded-lg"
-          >
-            Security
-          </Link>
-          <Link
-            to="/admin/mentor"
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#0F1C1A]/15 text-xs font-medium rounded-lg"
-          >
-            Mentor
-          </Link>
-          <Link
-            to="/admin/seo"
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#0F1C1A]/15 text-xs font-medium rounded-lg"
-          >
-            Keywords
-          </Link>
-          <Link
-            to="/admin/broadcasts"
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#0F1C1A]/15 text-xs font-medium rounded-lg"
-          >
-            Broadcasts
-          </Link>
-          <Link
-            to="/admin/mail"
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 border border-[#0F1C1A]/15 text-xs font-medium rounded-lg"
-          >
-            Mail center
-          </Link>
-          <Link
-            to="/admin/create"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0F766E] hover:bg-[#0D9488] text-[#FFFFFF] dark:bg-[#EDEDED] dark:hover:bg-[#E0DDD5] dark:text-[#0B1614] text-xs font-medium rounded-lg transition-colors"
-          >
-            <Plus className="w-4 h-4" strokeWidth={1.5} />
-            <span>Create challenge</span>
-          </Link>
-        </div>
+        <Link
+          to="/admin/create"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0F766E] hover:bg-[#0D9488] text-white text-xs font-medium rounded-lg"
+        >
+          <Plus className="w-4 h-4" strokeWidth={1.5} />
+          <span>Create challenge</span>
+        </Link>
       </div>
 
       {/* Admin stats */}
@@ -386,7 +336,7 @@ export default function AdminPanel() {
           onClick={() => setActiveTab('comps')}
           className={`pb-3.5 border-b-2 transition-colors cursor-pointer ${
             activeTab === 'comps'
-              ? 'border-[#1E40AF] dark:border-[#60A5FA] text-[#1E40AF] dark:text-[#60A5FA]'
+              ? 'border-[#0F766E] dark:border-[#2DD4BF] text-[#0F766E] dark:text-[#2DD4BF]'
               : 'border-transparent text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED]'
           }`}
         >
@@ -397,7 +347,7 @@ export default function AdminPanel() {
           onClick={() => setActiveTab('regs')}
           className={`pb-3.5 border-b-2 transition-colors cursor-pointer ${
             activeTab === 'regs'
-              ? 'border-[#1E40AF] dark:border-[#60A5FA] text-[#1E40AF] dark:text-[#60A5FA]'
+              ? 'border-[#0F766E] dark:border-[#2DD4BF] text-[#0F766E] dark:text-[#2DD4BF]'
               : 'border-transparent text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED]'
           }`}
         >
@@ -408,7 +358,7 @@ export default function AdminPanel() {
           onClick={() => setActiveTab('leaderboard')}
           className={`pb-3.5 border-b-2 transition-colors cursor-pointer ${
             activeTab === 'leaderboard'
-              ? 'border-[#1E40AF] dark:border-[#60A5FA] text-[#1E40AF] dark:text-[#60A5FA]'
+              ? 'border-[#0F766E] dark:border-[#2DD4BF] text-[#0F766E] dark:text-[#2DD4BF]'
               : 'border-transparent text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F1C1A] dark:hover:text-[#EDEDED]'
           }`}
         >
@@ -443,7 +393,7 @@ export default function AdminPanel() {
                       <select
                         value={comp.status}
                         onChange={(e) => handleUpdateStatus(comp.id, e.target.value)}
-                        className="bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0F1C1A] dark:text-[#EDEDED] focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] outline-none"
+                        className="bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0F1C1A] dark:text-[#EDEDED] focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] outline-none"
                       >
                         <option value="draft">Draft</option>
                         <option value="active">Active</option>
@@ -456,7 +406,7 @@ export default function AdminPanel() {
                     <td className="py-4 px-6 text-right space-x-2 whitespace-nowrap">
                       <Link
                         to={`/admin/edit/${comp.id}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-lg hover:bg-[#1E40AF]/15 dark:hover:bg-[#60A5FA]/20 text-xs font-medium transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] rounded-lg hover:bg-[#0F766E]/15 dark:hover:bg-[#2DD4BF]/20 text-xs font-medium transition-colors"
                         title="Edit Challenge"
                       >
                         <Edit className="w-3.5 h-3.5" strokeWidth={1.5} /> Edit
@@ -493,7 +443,7 @@ export default function AdminPanel() {
               <select
                 value={selectedCompId}
                 onChange={(e) => setSelectedCompId(e.target.value)}
-                className="bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs font-medium text-[#0F1C1A] dark:text-[#EDEDED] focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] outline-none"
+                className="bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg px-3 py-2 text-xs font-medium text-[#0F1C1A] dark:text-[#EDEDED] focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] outline-none"
               >
                 <option value="all">All segments</option>
                 {comps.map(comp => (
@@ -583,7 +533,7 @@ export default function AdminPanel() {
                 value={leaderboardSearch}
                 onChange={(e) => setLeaderboardSearch(e.target.value)}
                 placeholder="Search by name or email..."
-                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg pl-9 pr-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/15 dark:border-white/12 rounded-lg pl-9 pr-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#0F766E] dark:focus:ring-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
               />
             </div>
             <div className="font-mono text-xs text-[#4A5C58] dark:text-[#A1A1A6] tabular">
@@ -637,7 +587,7 @@ export default function AdminPanel() {
                               {u.avatar ? (
                                 <img src={u.avatar} alt={u.name} className="w-8 h-8 rounded-full border border-[#0F1C1A]/12 dark:border-white/10" />
                               ) : (
-                                <div className="w-8 h-8 bg-[#E8F0EE] dark:bg-[#1A2B27] text-[#1E40AF] dark:text-[#60A5FA] rounded-full flex items-center justify-center font-semibold text-xs uppercase">
+                                <div className="w-8 h-8 bg-[#E8F0EE] dark:bg-[#1A2B27] text-[#0F766E] dark:text-[#2DD4BF] rounded-full flex items-center justify-center font-semibold text-xs uppercase">
                                   {u.name.charAt(0)}
                                 </div>
                               )}
@@ -653,7 +603,7 @@ export default function AdminPanel() {
                               <Award className="w-3 h-3" strokeWidth={1.5} /> {u.wins}
                             </span>
                           </td>
-                          <td className="py-4 px-6 text-right font-mono font-semibold text-[#1E40AF] dark:text-[#60A5FA] text-sm tabular">
+                          <td className="py-4 px-6 text-right font-mono font-semibold text-[#0F766E] dark:text-[#2DD4BF] text-sm tabular">
                             {u.points} <span className="text-[10px] text-[#6B7C77] dark:text-[#85858B] ml-0.5">pts</span>
                           </td>
                         </tr>
@@ -676,7 +626,7 @@ export default function AdminPanel() {
                 {selectedUser.avatar ? (
                   <img src={selectedUser.avatar} alt={selectedUser.name} className="w-11 h-11 rounded-full border border-[#0F1C1A]/12 dark:border-white/10" />
                 ) : (
-                  <div className="w-11 h-11 bg-[#E8F0EE] dark:bg-[#1A2B27] text-[#1E40AF] dark:text-[#60A5FA] rounded-full flex items-center justify-center font-semibold text-base uppercase">
+                  <div className="w-11 h-11 bg-[#E8F0EE] dark:bg-[#1A2B27] text-[#0F766E] dark:text-[#2DD4BF] rounded-full flex items-center justify-center font-semibold text-base uppercase">
                     {selectedUser.name.charAt(0)}
                   </div>
                 )}
@@ -698,7 +648,7 @@ export default function AdminPanel() {
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div className="bg-[#F3F7F6] dark:bg-[#0B1614] p-3 rounded-xl border border-[#0F1C1A]/10 dark:border-white/10">
                   <span className="text-xs text-[#6B7C77] dark:text-[#85858B] block">Points</span>
-                  <span className="font-mono text-xl font-semibold text-[#1E40AF] dark:text-[#60A5FA] tabular">{selectedUser.points}</span>
+                  <span className="font-mono text-xl font-semibold text-[#0F766E] dark:text-[#2DD4BF] tabular">{selectedUser.points}</span>
                 </div>
                 <div className="bg-[#F3F7F6] dark:bg-[#0B1614] p-3 rounded-xl border border-[#0F1C1A]/10 dark:border-white/10">
                   <span className="text-xs text-[#6B7C77] dark:text-[#85858B] block">Joined</span>

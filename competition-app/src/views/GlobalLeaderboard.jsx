@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../utils/supabase';
 import { Award, Search } from 'lucide-react';
 import useDocumentMetadata from '../hooks/useDocumentMetadata';
 
 export default function GlobalLeaderboard() {
   useDocumentMetadata({
-    title: 'Global Leaderboard - Catalyst Challenges',
-    description: 'Track candidate scores and rankings based on completed academic research and robotics segments.',
+    title: 'Leaderboard',
+    description: 'Track scores and rankings from SRLeague student challenges.',
     canonicalUrl: 'https://www.catalyst-smart-classroom.me/competition.html#/leaderboard'
   });
 
@@ -17,121 +16,13 @@ export default function GlobalLeaderboard() {
   const ITEMS_PER_PAGE = 10;
 
   useEffect(() => {
-    async function calculateScores() {
+    async function loadLeaderboard() {
       try {
         setLoading(true);
-
-        const { data: allProfiles, error: profErr } = await supabase
-          .from('profiles')
-          .select('id, full_name, email, avatar_url');
-
-        if (profErr) throw profErr;
-
-        const { data: regs, error: regsErr } = await supabase
-          .from('registrations')
-          .select(`
-            id,
-            status,
-            placement,
-            user_id,
-            team_name,
-            profiles (
-              full_name,
-              avatar_url,
-              email
-            ),
-            competitions (
-              type,
-              ranking_structure
-            ),
-            team_members (
-              member_name,
-              member_email
-            )
-          `);
-
-        if (regsErr) throw regsErr;
-
-        const userScores = {};
-
-        const addPoints = (userId, name, email, avatar, isWin, placementVal, compObj) => {
-          if (!userId) return;
-          if (!userScores[userId]) {
-            userScores[userId] = {
-              name: name || email?.split('@')[0] || 'Anonymous User',
-              avatar: avatar || null,
-              email: email || '',
-              participations: 0,
-              wins: 0,
-              points: 0
-            };
-          }
-
-          userScores[userId].participations += 1;
-          userScores[userId].points += 10;
-
-          if (isWin) {
-            userScores[userId].wins += 1;
-            const ranks = compObj?.ranking_structure || [
-              { placement: 1, title: 'Champion', points: 100 },
-              { placement: 2, title: '1st Runner Up', points: 60 },
-              { placement: 3, title: '2nd Runner Up', points: 40 }
-            ];
-            const rankMatch = Array.isArray(ranks) && ranks.find(r => r.placement === placementVal);
-            if (rankMatch) {
-              userScores[userId].points += Number(rankMatch.points) || 0;
-            } else {
-              if (placementVal === 1) userScores[userId].points += 100;
-              else if (placementVal === 2) userScores[userId].points += 60;
-              else if (placementVal === 3) userScores[userId].points += 40;
-            }
-          }
-        };
-
-        regs.forEach(reg => {
-          const isWin = reg.status === 'winner' || reg.status === 'runner_up';
-          const placementVal = reg.placement;
-
-          const leaderProfile = reg.profiles;
-          if (leaderProfile) {
-            addPoints(
-              reg.user_id,
-              leaderProfile.full_name,
-              leaderProfile.email,
-              leaderProfile.avatar_url,
-              isWin,
-              placementVal,
-              reg.competitions
-            );
-          }
-
-          const isTeam = reg.competitions?.type === 'team';
-          if (isTeam && reg.team_members && reg.team_members.length > 0) {
-            reg.team_members.forEach(member => {
-              if (member.member_email) {
-                const matchProf = allProfiles?.find(
-                  p => p.email?.toLowerCase() === member.member_email.toLowerCase()
-                );
-                if (matchProf) {
-                  addPoints(
-                    matchProf.id,
-                    matchProf.full_name,
-                    matchProf.email,
-                    matchProf.avatar_url,
-                    isWin,
-                    placementVal,
-                    reg.competitions
-                  );
-                }
-              }
-            });
-          }
-        });
-
-        const sorted = Object.values(userScores)
-          .map(({ email, ...rest }) => rest)
-          .sort((a, b) => b.points - a.points);
-        setLeaderboard(sorted);
+        const res = await fetch('/api/leaderboard');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Leaderboard could not be loaded');
+        setLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []);
       } catch (err) {
         console.error('Error calculating leaderboard:', err.message);
       } finally {
@@ -139,7 +30,7 @@ export default function GlobalLeaderboard() {
       }
     }
 
-    calculateScores();
+    loadLeaderboard();
   }, []);
 
   const filteredLeaderboard = leaderboard.filter(user =>
@@ -159,7 +50,7 @@ export default function GlobalLeaderboard() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-7 h-7 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-7 h-7 border-2 border-[#0F766E] dark:border-[#2DD4BF] border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -185,7 +76,7 @@ export default function GlobalLeaderboard() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search participants"
-            className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] pl-9 pr-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+            className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] pl-9 pr-3 text-[14px] outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
           />
         </div>
         <div className="font-mono text-[12px] text-[#6B7C77] dark:text-[#85858B] tabular">
@@ -235,7 +126,7 @@ export default function GlobalLeaderboard() {
                           {user.avatar ? (
                             <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 object-cover" />
                           ) : (
-                            <div className="w-8 h-8 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-full flex items-center justify-center font-medium text-[12px] uppercase">
+                            <div className="w-8 h-8 bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] rounded-full flex items-center justify-center font-medium text-[12px] uppercase">
                               {user.name.charAt(0)}
                             </div>
                           )}
@@ -250,7 +141,7 @@ export default function GlobalLeaderboard() {
                           <Award className="w-3.5 h-3.5" strokeWidth={1.5} /> {user.wins}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-right pr-6 font-mono font-medium text-[#1E40AF] dark:text-[#60A5FA] tabular">
+                      <td className="px-5 py-3.5 text-right pr-6 font-mono font-medium text-[#0F766E] dark:text-[#2DD4BF] tabular">
                         {user.points}
                       </td>
                     </tr>

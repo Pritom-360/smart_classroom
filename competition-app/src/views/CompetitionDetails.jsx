@@ -7,6 +7,8 @@ import { Trophy, Calendar, Users, Award, FileText, ArrowLeft, Plus, Minus, UserC
 import useDocumentMetadata from '../hooks/useDocumentMetadata';
 import { compressImage } from '../utils/imageCompressor';
 import { sendAdminMail } from '../lib/mail';
+import QuickRegister from '../components/QuickRegister';
+import RankingsHub from './RankingsHub';
 
 const renderClickableText = (text) => {
   if (!text) return null;
@@ -22,7 +24,7 @@ const renderClickableText = (text) => {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#1E40AF] dark:text-[#60A5FA] hover:underline font-medium break-all"
+          className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline font-medium break-all"
         >
           {part}
         </a>
@@ -339,7 +341,7 @@ export default function CompetitionDetails() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-7 h-7 border-2 border-[#1E40AF] dark:border-[#60A5FA] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-7 h-7 border-2 border-[#0F766E] dark:border-[#2DD4BF] border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -349,7 +351,7 @@ export default function CompetitionDetails() {
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-3">
         <ShieldAlert className="w-8 h-8 text-[#DC2626] dark:text-[#E5484D] mx-auto" strokeWidth={1.5} />
         <h2 className="font-display text-[24px] text-[#0F1C1A] dark:text-[#EDEDED]">Competition not found</h2>
-        <Link to="/" className="text-[14px] text-[#1E40AF] dark:text-[#60A5FA] font-medium hover:underline inline-block">
+        <Link to="/" className="text-[14px] text-[#0F766E] dark:text-[#2DD4BF] font-medium hover:underline inline-block">
           Back to challenges
         </Link>
       </div>
@@ -362,7 +364,7 @@ export default function CompetitionDetails() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      <Link to="/" className="inline-flex items-center gap-2 text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] transition-colors">
+      <Link to="/" className="inline-flex items-center gap-2 text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] transition-colors">
         <ArrowLeft className="w-4 h-4" strokeWidth={1.5} /> Back to challenges
       </Link>
 
@@ -370,7 +372,7 @@ export default function CompetitionDetails() {
         {/* Left Col: Rules & Details */}
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-6 sm:p-8 space-y-5">
-            <span className="inline-flex items-center font-mono text-[12px] px-2.5 py-1 bg-[#1E40AF]/10 dark:bg-[#60A5FA]/15 text-[#1E40AF] dark:text-[#60A5FA] rounded-[6px] capitalize">
+            <span className="inline-flex items-center font-mono text-[12px] px-2.5 py-1 bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] rounded-[6px] capitalize">
               {comp.status}
             </span>
             <h1 className="font-display text-[32px] sm:text-[38px] text-[#0F1C1A] dark:text-[#EDEDED] leading-[1.12] tracking-[-0.02em]">
@@ -406,7 +408,7 @@ export default function CompetitionDetails() {
             {/* Rulebook */}
             <div className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-6">
               <h3 className="text-[16px] font-medium text-[#0F1C1A] dark:text-[#EDEDED] mb-3 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} /> Rulebook and guidelines
+                <FileText className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" strokeWidth={1.5} /> Rulebook and guidelines
               </h3>
               <p className="text-[14px] text-[#4A5C58] dark:text-[#A1A1A6] whitespace-pre-line leading-relaxed">
                 {renderClickableText(comp.rules) || 'No rules configured.'}
@@ -438,7 +440,7 @@ export default function CompetitionDetails() {
                         href={sp.website_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex flex-col items-center justify-center p-3 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] transition-colors h-20"
+                        className="flex flex-col items-center justify-center p-3 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors h-20"
                       >
                         {sp.logo_url ? (
                           <img src={sp.logo_url} alt={sp.name} className="max-h-14 w-auto max-w-[90%] object-contain" />
@@ -461,92 +463,8 @@ export default function CompetitionDetails() {
             </div>
           )}
 
-          {/* Segment Leaderboard */}
-          <div className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 pb-3">
-              <h3 className="text-[16px] font-medium text-[#0F1C1A] dark:text-[#EDEDED] flex items-center gap-2">
-                <Award className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} /> Segment leaderboard and participants
-              </h3>
-              <span className="font-mono text-[12px] text-[#6B7C77] dark:text-[#85858B] tabular">
-                {segmentRegistrations.length} registered
-              </span>
-            </div>
+          <RankingsHub competitionId={comp.id} />
 
-            {segmentRegistrations.length === 0 ? (
-              <p className="text-[14px] text-[#6B7C77] dark:text-[#85858B]">No registrations for this competition yet.</p>
-            ) : (
-              <div className="max-h-80 overflow-y-auto pr-1 space-y-2.5">
-                {segmentRegistrations.map((reg) => {
-                  const isWinner = reg.status === 'winner' || reg.status === 'runner_up';
-
-                  const getRankTitle = (placement) => {
-                    if (comp && comp.ranking_structure && Array.isArray(comp.ranking_structure)) {
-                      const match = comp.ranking_structure.find(r => r.placement === placement);
-                      if (match) return match.title;
-                    }
-                    if (placement === 1) return 'Champion';
-                    if (placement === 2) return '1st Runner Up';
-                    if (placement === 3) return '2nd Runner Up';
-                    return `${placement}th Place`;
-                  };
-
-                  return (
-                    <div
-                      key={reg.id}
-                      className={`p-4 rounded-[8px] border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                        reg.placement === 1
-                          ? 'bg-[#B45309]/5 dark:bg-[#D97706]/10 border-[#B45309]/30 dark:border-[#D97706]/30'
-                          : 'bg-[#F3F7F6] dark:bg-[#0B1614] border-[#0F1C1A]/10 dark:border-[#EDEDED]/10'
-                      }`}
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          {reg.placement && (
-                            <span className="font-mono text-[11px] font-medium px-2 py-0.5 rounded-[4px] bg-[#B45309]/10 dark:bg-[#D97706]/15 text-[#B45309] dark:text-[#D97706] tabular">
-                              #{String(reg.placement).padStart(2, '0')} {getRankTitle(reg.placement)}
-                            </span>
-                          )}
-                          <h4 className="font-medium text-[14px] text-[#0F1C1A] dark:text-[#EDEDED]">
-                            {comp.type === 'team' ? reg.team_name : reg.profiles?.full_name}
-                          </h4>
-                        </div>
-
-                        {comp.type === 'team' && (
-                          <div className="space-y-1 mt-1 pl-2.5 border-l border-[#0F1C1A]/15 dark:border-[#EDEDED]/15 text-[12px] text-[#4A5C58] dark:text-[#A1A1A6]">
-                            <p>
-                              Leader: <span className="text-[#0F1C1A] dark:text-[#EDEDED] font-medium">{reg.profiles?.full_name}</span> ({reg.profiles?.email})
-                            </p>
-                            {reg.team_members && reg.team_members.length > 0 && (
-                              <p className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[#6B7C77] dark:text-[#85858B]">Members:</span>
-                                {reg.team_members.map((m, i) => (
-                                  <span key={i} className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 px-1.5 py-0.5 rounded-[4px] text-[11px]">
-                                    {m.member_name} ({m.member_email})
-                                  </span>
-                                ))}
-                              </p>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="shrink-0">
-                        <span className={`font-mono text-[11px] px-2 py-0.5 rounded-[4px] capitalize ${
-                          reg.status === 'submitted'
-                            ? 'bg-[#16A34A]/10 text-[#16A34A] dark:bg-[#4CC38A]/15 dark:text-[#4CC38A]'
-                            : isWinner
-                            ? 'bg-[#B45309]/10 text-[#B45309] dark:bg-[#D97706]/15 dark:text-[#D97706]'
-                            : 'bg-[#E8F0EE] text-[#4A5C58] dark:bg-[#1A2B27] dark:text-[#A1A1A6]'
-                        }`}>
-                          {reg.status.replace('_', ' ')}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
         </div>
 
         {/* Right Col: Registration Gate */}
@@ -561,7 +479,7 @@ export default function CompetitionDetails() {
             </div>
           ) : !user ? (
             <div className="bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-6 space-y-4">
-              <UserCheck className="w-6 h-6 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
+              <UserCheck className="w-6 h-6 text-[#0F766E] dark:text-[#2DD4BF]" strokeWidth={1.5} />
               <div className="space-y-1">
                 <h3 className="font-medium text-[17px] text-[#0F1C1A] dark:text-[#EDEDED]">Participate in segment</h3>
                 <p className="text-[13px] text-[#4A5C58] dark:text-[#A1A1A6] leading-relaxed">
@@ -570,7 +488,7 @@ export default function CompetitionDetails() {
               </div>
               <Link
                 to="/login"
-                className="flex items-center justify-center w-full h-10 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors text-[14px]"
+                className="flex items-center justify-center w-full h-10 bg-[#0F766E] hover:bg-[#0D5F59] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors text-[14px]"
               >
                 Sign in to register
               </Link>
@@ -586,7 +504,7 @@ export default function CompetitionDetails() {
               </div>
               <Link
                 to="/dashboard"
-                className="flex items-center justify-center w-full h-10 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors text-[14px]"
+                className="flex items-center justify-center w-full h-10 bg-[#0F766E] hover:bg-[#0D5F59] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors text-[14px]"
               >
                 Go to dashboard
               </Link>
@@ -610,7 +528,7 @@ export default function CompetitionDetails() {
                 </div>
               )}
 
-              {comp.type === 'team' && (
+              {comp.type === 'team' && (comp.custom_fields || []).some((field) => field.type === 'file') && (
                 <div className="space-y-4 pb-4 border-b border-[#0F1C1A]/10 dark:border-[#EDEDED]/10">
                   <div className="space-y-1.5">
                     <label className="text-[13px] font-medium text-[#4A5C58] dark:text-[#A1A1A6] block">
@@ -622,7 +540,7 @@ export default function CompetitionDetails() {
                       value={teamName}
                       onChange={(e) => setTeamName(e.target.value)}
                       placeholder="Robo Rangers"
-                      className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[14px] text-[#0F1C1A] dark:text-[#EDEDED]"
+                      className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[14px] text-[#0F1C1A] dark:text-[#EDEDED]"
                     />
                   </div>
 
@@ -635,7 +553,7 @@ export default function CompetitionDetails() {
                         <button
                           type="button"
                           onClick={handleAddTeamMember}
-                          className="text-[12px] text-[#1E40AF] dark:text-[#60A5FA] font-medium inline-flex items-center gap-1 hover:underline cursor-pointer"
+                          className="text-[12px] text-[#0F766E] dark:text-[#2DD4BF] font-medium inline-flex items-center gap-1 hover:underline cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" strokeWidth={1.5} /> Add member
                         </button>
@@ -649,7 +567,7 @@ export default function CompetitionDetails() {
                           value={member.name || ''}
                           onChange={(e) => handleTeamMemberChange(idx, 'name', e.target.value)}
                           placeholder={`Member #${idx + 2} name`}
-                          className="w-full h-9 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[6px] px-3 outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[13px] text-[#0F1C1A] dark:text-[#EDEDED]"
+                          className="w-full h-9 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[6px] px-3 outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[13px] text-[#0F1C1A] dark:text-[#EDEDED]"
                         />
                         <div className="flex items-center gap-2">
                           <input
@@ -658,7 +576,7 @@ export default function CompetitionDetails() {
                             value={member.email || ''}
                             onChange={(e) => handleTeamMemberChange(idx, 'email', e.target.value)}
                             placeholder={`Member #${idx + 2} email`}
-                            className="flex-1 h-9 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[6px] px-3 outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[13px] text-[#0F1C1A] dark:text-[#EDEDED]"
+                            className="flex-1 h-9 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[6px] px-3 outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[13px] text-[#0F1C1A] dark:text-[#EDEDED]"
                           />
                           {teamMembers.length > 1 && (
                             <button
@@ -677,11 +595,15 @@ export default function CompetitionDetails() {
                 </div>
               )}
 
-              <FormRenderer
-                fields={comp.custom_fields || []}
-                onSubmit={handleRegister}
-                loading={regLoading}
-              />
+              {(comp.custom_fields || []).some((field) => field.type === 'file') ? (
+                <FormRenderer
+                  fields={comp.custom_fields || []}
+                  onSubmit={handleRegister}
+                  loading={regLoading}
+                />
+              ) : (
+                <QuickRegister kind="competition" id={comp.id} onDone={() => setRegistered(true)} />
+              )}
             </div>
           )}
         </div>

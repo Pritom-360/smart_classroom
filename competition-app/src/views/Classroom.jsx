@@ -49,12 +49,15 @@ export default function Classroom() {
     if (code) load().catch((error) => setData({ error: error.message }));
   }, [user, code]);
 
-  const lessons = data?.lessons || [];
-  const completed = new Set(data?.completed || []);
+  const lessons = [...(data?.lessons || [])].sort((a, b) => Number(a.lessonNumber) - Number(b.lessonNumber));
+  const completed = new Set((data?.completed || []).map(Number));
   const lesson = lessons[index];
   const unlocked = index === 0 || (lessons[index - 1] && completed.has(Number(lessons[index - 1].lessonNumber)));
   const currentDone = lesson ? completed.has(Number(lesson.lessonNumber)) : false;
-  const percent = lessons.length ? Math.round((completed.size / lessons.length) * 100) : 0;
+  const completedValid = lessons.filter((item) => completed.has(Number(item.lessonNumber))).length;
+  const percent = typeof data?.percent === 'number'
+    ? data.percent
+    : (lessons.length ? Math.min(100, Math.max(0, Math.round((completedValid / lessons.length) * 100))) : 0);
 
   useEffect(() => {
     setNotes(localStorage.getItem(`notelab_notes_${code}_${index}`) || '');
@@ -87,7 +90,9 @@ export default function Classroom() {
     if (completed.has(Number(lessonNumber))) return;
     await api('/api/learn-auth', { auth: true, method: 'POST', body: { op: 'progress', courseCode: code, lessonNumber } });
     const next = await load();
-    if ((next.completed || []).length >= (next.lessons || []).length && next.lessons?.length) setCelebrate(true);
+    const total = (next.lessons || []).length;
+    const done = (next.lessons || []).filter((item) => (next.completed || []).map(Number).includes(Number(item.lessonNumber))).length;
+    if (total && done >= total) setCelebrate(true);
   };
 
   if (!data) return <div className="min-h-[50vh] flex items-center justify-center">Loading classroom…</div>;
@@ -118,7 +123,7 @@ export default function Classroom() {
           const open = itemIndex === 0 || completed.has(Number(lessons[itemIndex - 1].lessonNumber));
           return (
             <button key={item.lessonNumber} type="button" disabled={!open} onClick={() => setIndex(itemIndex)} className={`block w-full text-left text-sm rounded-lg px-3 py-2 ${itemIndex === index ? 'bg-[#0F766E] text-white' : 'bg-[#FFFFFF] dark:bg-[#12201D]'} disabled:opacity-40`}>
-              {open ? '' : 'Locked · '}{item.lessonNumber}. {item.title}
+              {open ? '' : 'Locked · '}{itemIndex + 1}. {item.title}
             </button>
           );
         })}

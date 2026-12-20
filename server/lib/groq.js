@@ -1,6 +1,6 @@
 const MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
 
-export async function groqText(messages, maxTokens = 280) {
+export async function groqChat(messages, maxTokens = 600) {
   const key = process.env.GROQ_API_KEY;
   if (!key) {
     const err = new Error('AI is not configured');
@@ -16,19 +16,40 @@ export async function groqText(messages, maxTokens = 280) {
     body: JSON.stringify({
       model: MODEL,
       temperature: 0.4,
-      max_tokens: Math.max(maxTokens, 500),
+      max_tokens: Math.min(700, Math.max(450, maxTokens)),
       reasoning_effort: 'low',
       messages,
     }),
   });
   const data = await res.json().catch(() => ({}));
+  const limits = {
+    remainingRequests: res.headers.get('x-ratelimit-remaining-requests'),
+    remainingTokens: res.headers.get('x-ratelimit-remaining-tokens'),
+    resetRequests: res.headers.get('x-ratelimit-reset-requests'),
+  };
+  if (res.status === 429) {
+    const err = new Error('AI daily limit reached');
+    err.status = 429;
+    err.limits = limits;
+    throw err;
+  }
   if (!res.ok) {
     const err = new Error('AI request failed');
     err.status = 502;
     err.detail = String(data.error?.message || '').replace(key, '');
+    err.limits = limits;
     throw err;
   }
-  return String(data.choices?.[0]?.message?.content || '').trim().slice(0, 900);
+  return {
+    text: String(data.choices?.[0]?.message?.content || '').trim(),
+    limits,
+    usage: data.usage || null,
+  };
+}
+
+export async function groqText(messages, maxTokens = 280) {
+  const result = await groqChat(messages, Math.max(maxTokens, 500));
+  return result.text.slice(0, 900);
 }
 
 export async function groqJson(instruction) {

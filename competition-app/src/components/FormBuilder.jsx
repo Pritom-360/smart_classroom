@@ -39,7 +39,7 @@ export default function FormBuilder({ fields, onChange }) {
     <div className="space-y-6">
       <div className="bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[12px] p-5 space-y-4">
         <h4 className="text-[14px] font-medium text-[#0F1C1A] dark:text-[#EDEDED] flex items-center gap-2">
-          <Settings className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" strokeWidth={1.5} />
+          <Settings className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" strokeWidth={1.5} />
           Add custom form field
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
@@ -50,7 +50,7 @@ export default function FormBuilder({ fields, onChange }) {
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
               placeholder="GitHub repository link"
-              className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+              className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
             />
           </div>
 
@@ -59,7 +59,7 @@ export default function FormBuilder({ fields, onChange }) {
             <select
               value={newType}
               onChange={(e) => setNewType(e.target.value)}
-              className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+              className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
             >
               <option value="text">Text input</option>
               <option value="textarea">Textarea (paragraph)</option>
@@ -77,7 +77,7 @@ export default function FormBuilder({ fields, onChange }) {
                 id="field-required"
                 checked={newRequired}
                 onChange={(e) => setNewRequired(e.target.checked)}
-                className="w-4 h-4 accent-[#1E40AF] dark:accent-[#60A5FA] rounded-[4px]"
+                className="w-4 h-4 accent-[#0F766E] dark:accent-[#2DD4BF] rounded-[4px]"
               />
               <label htmlFor="field-required" className="ml-2 text-[14px] text-[#4A5C58] dark:text-[#A1A1A6]">Mandatory field</label>
             </div>
@@ -86,7 +86,7 @@ export default function FormBuilder({ fields, onChange }) {
           <button
             type="button"
             onClick={addField}
-            className="h-10 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium px-4 rounded-[8px] text-[14px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="h-10 bg-[#0F766E] hover:bg-[#0D5F59] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium px-4 rounded-[8px] text-[14px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" strokeWidth={1.5} /> Add field
           </button>
@@ -100,7 +100,7 @@ export default function FormBuilder({ fields, onChange }) {
               value={newOptions}
               onChange={(e) => setNewOptions(e.target.value)}
               placeholder="Undergraduate, Master's, PhD, Other"
-              className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+              className="w-full h-10 bg-[#FFFFFF] dark:bg-[#12201D] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
             />
           </div>
         )}

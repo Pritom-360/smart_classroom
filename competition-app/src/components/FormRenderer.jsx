@@ -56,7 +56,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
                 required={field.required}
                 value={value}
                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 py-2.5 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED] min-h-[96px]"
+                className="w-full bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 py-2.5 text-[14px] outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED] min-h-[96px]"
                 placeholder={field.label}
               />
             )}
@@ -66,7 +66,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
                 required={field.required}
                 value={value}
                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+                className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
               >
                 <option value="" disabled>Select option</option>
                 {field.options?.map(opt => (
@@ -78,7 +78,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
             {field.type === 'file' && (
               <div className="space-y-2">
                 <div className="flex items-center gap-3 flex-wrap">
-                  <label className="inline-flex items-center gap-2 h-9 px-3.5 bg-[#1E40AF]/10 hover:bg-[#1E40AF]/15 dark:bg-[#60A5FA]/15 dark:hover:bg-[#60A5FA]/20 text-[#1E40AF] dark:text-[#60A5FA] font-medium rounded-[8px] border border-[#1E40AF]/20 dark:border-[#60A5FA]/25 cursor-pointer transition-colors text-[13px]">
+                  <label className="inline-flex items-center gap-2 h-9 px-3.5 bg-[#0F766E]/10 hover:bg-[#0F766E]/15 dark:bg-[#2DD4BF]/15 dark:hover:bg-[#2DD4BF]/20 text-[#0F766E] dark:text-[#2DD4BF] font-medium rounded-[8px] border border-[#0F766E]/20 dark:border-[#2DD4BF]/25 cursor-pointer transition-colors text-[13px]">
                     <Upload className="w-4 h-4" strokeWidth={1.5} />
                     Choose PDF
                     <input
@@ -112,7 +112,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
                   type="url"
                   value={value}
                   onChange={(e) => handleInputChange(field.id, e.target.value)}
-                  className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] pl-9 pr-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+                  className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] pl-9 pr-3 text-[14px] outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
                   placeholder="https://"
                 />
               </div>
@@ -124,7 +124,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
                 type="text"
                 value={value}
                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] text-[#0F1C1A] dark:text-[#EDEDED]"
+                className="w-full h-10 bg-[#F3F7F6] dark:bg-[#0B1614] border border-[#0F1C1A]/10 dark:border-[#EDEDED]/10 rounded-[8px] px-3 text-[14px] outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] text-[#0F1C1A] dark:text-[#EDEDED]"
                 placeholder={field.label}
               />
             )}
@@ -135,7 +135,7 @@ export default function FormRenderer({ fields, onSubmit, loading }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full h-11 bg-[#1E40AF] hover:bg-[#1E3A8A] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors flex justify-center items-center gap-2 text-[14px] disabled:opacity-60 cursor-pointer"
+        className="w-full h-11 bg-[#0F766E] hover:bg-[#0D5F59] dark:bg-[#EDEDED] dark:hover:bg-[#D4D4D8] text-[#FFFFFF] dark:text-[#0B1614] font-medium rounded-[8px] transition-colors flex justify-center items-center gap-2 text-[14px] disabled:opacity-60 cursor-pointer"
       >
         {loading ? (
           <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>

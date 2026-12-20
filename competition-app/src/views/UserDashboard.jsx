@@ -23,6 +23,7 @@ import useDocumentMetadata from '../hooks/useDocumentMetadata';
 import { compressImage } from '../utils/imageCompressor';
 import { Link } from 'react-router-dom';
 import ProfileProgress from '../components/ProfileProgress';
+import { api } from '../portal/client';
 
 export default function UserDashboard() {
   useDocumentMetadata({
@@ -102,39 +103,16 @@ export default function UserDashboard() {
     async function fetchSegmentLeaderboard() {
       try {
         setLoadingLeaderboard(true);
-        const { data: regsData, error: regsErr } = await supabase
-          .from('registrations')
-          .select(`
-            id,
-            status,
-            placement,
-            team_name,
-            profiles (
-              id,
-              full_name,
-              avatar_url,
-              email
-            ),
-            team_members (
-              member_name,
-              member_email
-            )
-          `)
-          .eq('competition_id', active.competition_id);
-
-        if (regsErr) throw regsErr;
-
-        const sortedRegs = (regsData || []).sort((a, b) => {
-          if (a.placement !== null && b.placement === null) return -1;
-          if (a.placement === null && b.placement !== null) return 1;
-          if (a.placement !== null && b.placement !== null) {
-            return a.placement - b.placement;
-          }
-          const statusOrder = { submitted: 1, registered: 2 };
-          const aOrder = statusOrder[a.status] || 99;
-          const bOrder = statusOrder[b.status] || 99;
-          return aOrder - bOrder;
-        });
+        const board = await fetch(`/api/leaderboard?competitionId=${encodeURIComponent(active.competition_id)}`).then((res) => res.json());
+        const sortedRegs = (board.leaderboard || []).map((row) => ({
+          id: row.userId,
+          user_id: row.userId,
+          status: row.placement ? 'winner' : 'registered',
+          placement: row.placement || null,
+          team_name: row.name,
+          profiles: { full_name: row.name, avatar_url: row.avatar || '' },
+          team_members: [],
+        }));
 
         setSegmentRegistrations(sortedRegs);
       } catch (err) {
@@ -153,70 +131,8 @@ export default function UserDashboard() {
     async function fetchDashboardData() {
       try {
         setLoading(true);
-        const [leaderRegsRes, memberRegsRes] = await Promise.all([
-          supabase
-            .from('registrations')
-            .select(`
-              *,
-              profiles (
-                id,
-                full_name,
-                avatar_url,
-                email
-              ),
-              competitions (
-                id,
-                title,
-                type,
-                status,
-                deadline,
-                submission_start,
-                submission_end,
-                sponsors,
-                signature_url,
-                description
-              )
-            `)
-            .eq('user_id', user.id),
-          supabase
-            .from('registrations')
-            .select(`
-              *,
-              profiles (
-                id,
-                full_name,
-                avatar_url,
-                email
-              ),
-              competitions (
-                id,
-                title,
-                type,
-                status,
-                deadline,
-                submission_start,
-                submission_end,
-                sponsors,
-                signature_url,
-                description
-              ),
-              team_members!inner(
-                member_email
-              )
-            `)
-            .ilike('team_members.member_email', (user.email || '').trim())
-        ]);
-
-        if (leaderRegsRes.error) throw leaderRegsRes.error;
-        if (memberRegsRes.error) throw memberRegsRes.error;
-
-        const leaderRegs = leaderRegsRes.data || [];
-        const memberRegs = memberRegsRes.data || [];
-
-        const combinedMap = new Map();
-        leaderRegs.forEach(r => combinedMap.set(r.id, r));
-        memberRegs.forEach(r => combinedMap.set(r.id, r));
-        const regs = Array.from(combinedMap.values());
+        const mine = await api('/api/quick-register?kind=my-registrations', { auth: true });
+        const regs = mine.registrations || [];
 
         setRegistrations(regs);
         if (regs.length > 0) {
@@ -1451,7 +1367,7 @@ https://www.catalyst-smart-classroom.me/competition.html
                               )}
                               <h4 className="font-semibold text-sm text-[#0F1C1A] dark:text-[#EDEDED] flex items-center gap-2">
                                 <span>{activeReg.competitions?.type === 'team' ? reg.team_name : reg.profiles?.full_name}</span>
-                                {reg.id === activeReg.id && (
+                                {(reg.user_id === user?.id || reg.id === activeReg.id) && (
                                   <span className="bg-[#0F766E] dark:bg-[#2DD4BF] text-[#FFFFFF] dark:text-[#0B1614] text-[10px] font-semibold px-1.5 py-0.5 rounded">
                                     You
                                   </span>

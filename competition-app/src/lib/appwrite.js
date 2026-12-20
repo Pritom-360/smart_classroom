@@ -52,9 +52,8 @@ export function publicPerms() {
 
 export function profilePerms(userId) {
   return [
-    Permission.read(Role.users()),
+    Permission.read(Role.user(userId)),
     Permission.update(Role.user(userId)),
-    Permission.delete(Role.user(userId)),
     Permission.read(ADMIN_LABEL),
     Permission.update(ADMIN_LABEL),
     Permission.delete(ADMIN_LABEL),

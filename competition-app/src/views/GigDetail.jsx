@@ -40,7 +40,7 @@ export default function GigDetail() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
       <div className="flex flex-wrap gap-3 text-sm">
-        <Link to="/gigs" className="underline">Back to Gigs</Link>
+        <Link to="/microjobs" className="underline">Back to Microjobs</Link>
         <button type="button" className="underline" onClick={() => navigator.clipboard.writeText(`${window.location.origin}/gigs/${gig.slug || gig.id}`)}>Copy public link</button>
       </div>
       <div>
@@ -71,7 +71,7 @@ export default function GigDetail() {
           <button className="h-10 px-4 rounded-lg bg-[#0F766E] text-white">Apply</button>
         </form>
       )}
-      {!user && <button type="button" className="underline" onClick={() => { rememberReturn(`/gigs/${id}`); navigate('/login'); }}>Sign in to apply</button>}
+      {!user && <button type="button" className="underline" onClick={() => { rememberReturn(`/microjobs/${id}`); navigate('/login'); }}>Sign in to apply</button>}
 
       {mine && (
         <section className="space-y-2">

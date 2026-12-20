@@ -70,14 +70,15 @@ const AdminRoute = ({ children }) => {
 function AppShell() {
   const location = useLocation();
   const admin = location.pathname.startsWith('/admin');
+  const viewer = location.pathname.startsWith('/viewer');
   return (
         <div className="min-h-screen bg-[#F3F7F6] dark:bg-[#0B1614] text-[#0F1C1A] dark:text-[#EDEDED] flex flex-col transition-colors duration-200">
           <RouteTitle />
-          {!admin && <OnboardingGate />}
-          {!admin && <BroadcastPopup />}
+          {!admin && !viewer && <OnboardingGate />}
+          {!admin && !viewer && <BroadcastPopup />}
           <Header />
-          {!admin && <CartDrawer />}
-          <main className={admin ? 'flex-grow' : 'flex-grow pb-20 lg:pb-0'}>
+          {!admin && !viewer && <CartDrawer />}
+          <main className={admin || viewer ? 'flex-grow' : 'flex-grow pb-20 min-[961px]:pb-0'}>
             <Suspense fallback={<LoadingSpinner />}>
             <Routes>
               {/* Portal home + compete */}
@@ -93,6 +94,8 @@ function AppShell() {
               <Route path="/league" element={<League />} />
               <Route path="/gigs" element={<Gigs />} />
               <Route path="/gigs/:id" element={<GigDetail />} />
+              <Route path="/microjobs" element={<Gigs />} />
+              <Route path="/microjobs/:id" element={<GigDetail />} />
               <Route path="/pro" element={<ProPass />} />
               <Route path="/verify" element={<ProtectedRoute><VerifyStudent /></ProtectedRoute>} />
               <Route path="/league/squad/:id" element={<ProtectedRoute><SquadRoom /></ProtectedRoute>} />
@@ -167,8 +170,8 @@ function AppShell() {
             </Routes>
             </Suspense>
           </main>
-          {!admin && <Footer />}
-          {!admin && <BottomNav />}
+          {!admin && !viewer && <Footer />}
+          {!admin && !viewer && <BottomNav />}
         </div>
   );
 }

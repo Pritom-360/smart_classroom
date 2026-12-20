@@ -202,13 +202,13 @@ async function main() {
         await runApi(req, res, url);
         return;
       }
-      if (pathname === '/gigs' || pathname === '/gigs/') {
+      if (pathname === '/gigs' || pathname === '/gigs/' || pathname === '/microjobs' || pathname === '/microjobs/') {
         url.pathname = '/api/catalog';
         url.searchParams.set('view', 'gigs');
         await runApi(req, res, url);
         return;
       }
-      const gigPage = pathname.match(/^\/gigs\/([^/]+)\/?$/);
+      const gigPage = pathname.match(/^\/(?:gigs|microjobs)\/([^/]+)\/?$/);
       if (gigPage) {
         url.pathname = '/api/catalog';
         url.searchParams.set('view', 'gig');

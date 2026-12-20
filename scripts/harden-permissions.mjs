@@ -162,11 +162,7 @@ await setCollection('profiles', [
   'update("users")',
   'delete("label:admin")',
 ]);
-await lockDocs('profiles', [
-  'read("users")',
-  'update("label:admin")',
-  'delete("label:admin")',
-]);
+console.log('profiles document permissions are owner + admin; this script does not rewrite them');
 
 for (const id of ['otp_codes', 'mail_campaigns', 'mail_logs']) {
   await setCollection(id, SERVER_ONLY);

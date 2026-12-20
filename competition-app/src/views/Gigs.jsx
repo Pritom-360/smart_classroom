@@ -22,7 +22,7 @@ export default function Gigs() {
     fetch(`/api/gigs?${params}`)
       .then((res) => res.json())
       .then(setData)
-      .catch(() => setError('Gigs could not be loaded.'));
+      .catch(() => setError('Microjobs could not be loaded.'));
   };
 
   useEffect(() => { load(); }, [category, sort]);
@@ -32,14 +32,14 @@ export default function Gigs() {
       <div className="flex flex-wrap justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-wide text-[#0F766E]">Campus work</p>
-          <h1 className="font-display text-4xl">SRLeague Gigs</h1>
-          <p className="text-sm text-[#4A5C58] mt-1">Hire students for real campus and digital work. Exam help and ghostwriting are not allowed.</p>
+          <h1 className="font-display text-4xl">SRLeague Microjobs</h1>
+          <p className="text-sm text-[#4A5C58] mt-1">Earn safely during university, or hire campus talent fast. Exam help and ghostwriting are not allowed.</p>
         </div>
         <Link to="/pro" className="h-10 px-4 rounded-lg border inline-flex items-center text-sm">Pro Pass & credits</Link>
       </div>
 
       <div className="rounded-2xl border bg-[#FFF7ED] dark:bg-[#1A2B27] p-4 text-sm">
-        Do not send a blind advance to an unverified account. Keep the brief, preview, and delivery inside the gig workspace. Report anything unsafe.
+        Do not send a blind advance to an unverified account. Keep the brief, preview, and delivery inside the Microjobs workspace. Report anything unsafe.
       </div>
 
       {user && (
@@ -48,13 +48,13 @@ export default function Gigs() {
           setMsg('');
           try {
             const created = await api('/api/gigs', { auth: true, method: 'POST', body: { op: 'create', ...form } });
-            setMsg(created.warning || 'Gig posted. Matching students were notified in the app.');
-            navigate(`/gigs/${created.id}`);
+            setMsg(created.warning || 'Microjob posted. Matching students were notified in the app.');
+            navigate(`/microjobs/${created.id}`);
           } catch (err) {
             setMsg(err.message);
           }
         }}>
-          <h2 className="sm:col-span-2 font-medium">Post a gig</h2>
+          <h2 className="sm:col-span-2 font-medium">Post a Microjob</h2>
           <input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Title" className="h-10 rounded-lg border px-3 bg-transparent" />
           <select required value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="h-10 rounded-lg border px-3 bg-transparent">
             <option value="">Category</option>
@@ -74,10 +74,10 @@ export default function Gigs() {
           </select>
           <input value={form.skills} onChange={(event) => setForm({ ...form, skills: event.target.value })} placeholder="Skills, comma separated" className="h-10 rounded-lg border px-3 bg-transparent" />
           <input value={form.referenceUrl} onChange={(event) => setForm({ ...form, referenceUrl: event.target.value })} placeholder="Optional https reference" className="h-10 rounded-lg border px-3 bg-transparent" />
-          <button className="h-10 px-4 rounded-lg bg-[#0F766E] text-white">Post gig</button>
+          <button className="h-10 px-4 rounded-lg bg-[#0F766E] text-white">Post Microjob</button>
         </form>
       )}
-      {!user && <button type="button" className="underline text-sm" onClick={() => { rememberReturn('/gigs'); navigate('/login'); }}>Sign in to post or apply</button>}
+      {!user && <button type="button" className="underline text-sm" onClick={() => { rememberReturn('/microjobs'); navigate('/login'); }}>Sign in to post or apply</button>}
       {msg && <p className="text-sm">{msg}</p>}
       {error && <p className="text-sm text-[#DC2626]">{error}</p>}
 
@@ -96,7 +96,7 @@ export default function Gigs() {
       {!data && <CardSkeletons />}
       <div className="grid md:grid-cols-2 gap-3">
         {(data?.gigs || []).map((gig) => (
-          <Link key={gig.id} to={`/gigs/${gig.id}`} className="srl-card rounded-2xl border bg-[#FFFFFF] dark:bg-[#12201D] p-4 space-y-2">
+          <Link key={gig.id} to={`/microjobs/${gig.id}`} className="srl-card rounded-2xl border bg-[#FFFFFF] dark:bg-[#12201D] p-4 space-y-2">
             <div className="flex justify-between gap-2">
               <h2 className="font-medium">{gig.title}</h2>
               {gig.boosted && <span className="text-xs px-2 py-1 rounded-full bg-[#B45309]/10 text-[#B45309]">Boosted</span>}
@@ -107,7 +107,7 @@ export default function Gigs() {
           </Link>
         ))}
       </div>
-      {data && !data.gigs?.length && <p className="text-sm text-[#6B7C77]">No open gigs yet.</p>}
+      {data && !data.gigs?.length && <p className="text-sm text-[#6B7C77]">No open Microjobs yet.</p>}
     </div>
   );
 }

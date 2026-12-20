@@ -43,7 +43,11 @@ export async function ensureMemberProfile(userId, fallback = {}) {
   try {
     return await aw(`/databases/${DB}/collections/member_profiles/documents`, {
       method: 'POST',
-      body: { documentId: userId, data },
+      body: {
+        documentId: userId,
+        data,
+        permissions: ['read("label:admin")', 'update("label:admin")', 'delete("label:admin")'],
+      },
     });
   } catch {
     return findOne('member_profiles', 'userId', userId).catch(() => null);

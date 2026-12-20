@@ -78,6 +78,69 @@ export default async function handler(req, res) {
       return;
     }
 
+    if (kind === 'competition-mine' || kind === 'my-registrations') {
+      const [registrations, competitions, members, profiles] = await Promise.all([
+        listAll('registrations').catch(() => []),
+        listAll('competitions').catch(() => []),
+        listAll('team_members').catch(() => []),
+        listAll('profiles').catch(() => []),
+      ]);
+      const competitionById = new Map(competitions.map((row) => [row.$id, row]));
+      const profileByUser = new Map(profiles.map((row) => [row.userId, row]));
+      const email = String(user.email || '').trim().toLowerCase();
+      const memberRegIds = new Set(
+        members
+          .filter((row) => String(row.memberEmail || '').trim().toLowerCase() === email)
+          .map((row) => row.registrationId)
+      );
+      const mine = registrations.filter((row) => row.userId === user.userId || memberRegIds.has(row.$id));
+      const shaped = mine
+        .filter((row) => kind === 'my-registrations' || !id || row.competitionId === id)
+        .map((row) => {
+          const competition = competitionById.get(row.competitionId);
+          const profile = profileByUser.get(row.userId);
+          return {
+            id: row.$id,
+            user_id: row.userId,
+            competition_id: row.competitionId,
+            team_name: row.teamName || '',
+            form_data: parseJson(row.formData, {}),
+            status: row.status,
+            placement: row.placement || null,
+            submission_url: row.submissionUrl || '',
+            certificate_issued: Boolean(row.certificateIssued),
+            certificate_name: row.certificateName || '',
+            competitions: competition
+              ? {
+                  id: competition.$id,
+                  title: competition.title,
+                  type: competition.type,
+                  status: competition.status,
+                  deadline: competition.deadline,
+                  submission_start: competition.submissionStart,
+                  submission_end: competition.submissionEnd,
+                  sponsors: parseJson(competition.sponsors, []),
+                  signature_url: competition.signatureUrl || '',
+                  description: competition.description || '',
+                  ranking_structure: parseJson(competition.rankingStructure, []),
+                }
+              : null,
+            profiles: profile
+              ? { id: profile.userId, full_name: profile.fullName, avatar_url: profile.avatarUrl || '', email: '' }
+              : null,
+            team_members: members
+              .filter((member) => member.registrationId === row.$id)
+              .map((member) => ({ member_name: member.memberName || '', member_email: '' })),
+          };
+        });
+      if (kind === 'competition-mine') {
+        res.status(200).json({ registered: shaped.length > 0, registration: shaped[0] || null });
+        return;
+      }
+      res.status(200).json({ registrations: shaped });
+      return;
+    }
+
     if (kind === 'competition') {
       const comp = await aw(`/databases/${DB}/collections/competitions/documents/${id}`).catch(() => null);
       if (!comp) {

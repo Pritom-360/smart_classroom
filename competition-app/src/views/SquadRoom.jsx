@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { client, DB_ID } from '../lib/appwrite';
 import { api } from '../portal/client';
 
 export default function SquadRoom() {
@@ -16,14 +15,11 @@ export default function SquadRoom() {
 
   useEffect(() => {
     load().catch((error) => setMsg(error.message));
-    const unsubscribe = client.subscribe(`databases.${DB_ID}.collections.squad_messages.documents`, (event) => {
-      const doc = event.payload;
-      if (doc?.squadId === id) setMessages((prev) => (prev.some((row) => row.$id === doc.$id) ? prev : [...prev, doc]));
-    });
+    const timer = window.setInterval(() => load().catch(() => {}), 4000);
     const onFocus = () => load().catch(() => {});
     window.addEventListener('focus', onFocus);
     return () => {
-      unsubscribe();
+      window.clearInterval(timer);
       window.removeEventListener('focus', onFocus);
     };
   }, [id]);

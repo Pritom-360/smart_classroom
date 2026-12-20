@@ -288,22 +288,25 @@ document.addEventListener('DOMContentLoaded', () => {
             return `<a href="${url}"${attrs}>${label}</a>`;
         };
         const html = `
-            ${item('index.html', 'Home')}
             ${item('subjects.html', 'Courses')}
             ${item('simulators.html', 'Labs')}
+            ${item('app/#/microjobs', 'Microjobs')}
+            ${item('app/#/league', 'League')}
             ${item('app/#/compete', 'Compete')}
             <div class="nav-more">
                 <button type="button" class="nav-more-toggle" aria-expanded="false" aria-haspopup="true">More</button>
                 <div class="nav-more-panel">
                     ${item('app/#/courses', 'Learn')}
                     ${item('app/#/workshops', 'Workshops')}
+                    ${item('app/#/welcome', 'My Plan')}
                     ${item('products.html', 'Tools')}
+                    ${item('contributions.html', 'Contributors')}
                     ${item('donation.html', 'Support')}
                     ${item('about.html', 'About')}
                     ${item('contact.html', 'Contact')}
-                    ${item('contributions.html', 'Contributors')}
-                    ${item('appreciation.html', 'Feedback')}
                     <a href="https://ewu-studentsdesk.vercel.app/" target="_blank" rel="noopener noreferrer">EWU Desk</a>
+                    ${item('app/#/my-courses', 'My Courses', ' class="nav-signed-in" hidden')}
+                    ${item('app/#/library', 'Library', ' class="nav-signed-in" hidden')}
                 </div>
             </div>
         `;
@@ -312,6 +315,102 @@ document.addEventListener('DOMContentLoaded', () => {
             nav.setAttribute('aria-label', 'Primary');
             nav.innerHTML = html;
         });
+    };
+
+    const ensureHeaderSearch = () => {
+        document.querySelectorAll('.controls').forEach((controls) => {
+            if (controls.querySelector('.site-search-btn')) return;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'site-search-btn';
+            button.setAttribute('aria-label', 'Search SRLeague');
+            button.innerHTML = '<i class="fas fa-search" aria-hidden="true"></i><span>Search</span><kbd>Ctrl K</kbd>';
+            controls.insertBefore(button, controls.firstChild);
+        });
+    };
+
+    const bindSiteSearch = () => {
+        if (document.body.dataset.siteSearchBound === 'true') return;
+        document.body.dataset.siteSearchBound = 'true';
+
+        const openSearch = () => {
+            let overlay = document.getElementById('site-search');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'site-search';
+                overlay.className = 'site-search';
+                overlay.innerHTML = `
+                    <div class="site-search-card" role="dialog" aria-label="Search SRLeague">
+                        <input type="search" placeholder="Search notes, labs, Microjobs, League, competitions" />
+                        <div class="site-search-results"></div>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+                overlay.addEventListener('click', (event) => {
+                    if (event.target === overlay) overlay.classList.remove('open');
+                });
+                const input = overlay.querySelector('input');
+                const results = overlay.querySelector('.site-search-results');
+                let timer = 0;
+                input.addEventListener('input', () => {
+                    clearTimeout(timer);
+                    const query = input.value.trim();
+                    if (query.length < 2) {
+                        results.innerHTML = '';
+                        return;
+                    }
+                    timer = setTimeout(() => {
+                        fetch(`/api/search?q=${encodeURIComponent(query)}`)
+                            .then((res) => res.json())
+                            .then((data) => {
+                                const rows = data.results || [];
+                                results.innerHTML = rows.length
+                                    ? rows.map((item) => {
+                                        const href = item.external || /\.html(?:$|\?)/.test(item.href) || item.href.startsWith('http')
+                                            ? item.href
+                                            : `/app/#${item.href}`;
+                                        return `<a href="${escapeHtml(href)}"><span>${escapeHtml(item.title)}</span><em>${escapeHtml(item.kind === 'Gig' ? 'Microjob' : item.kind)}</em></a>`;
+                                    }).join('')
+                                    : '<p>No matches.</p>';
+                            })
+                            .catch(() => {
+                                results.innerHTML = '<p>Search is unavailable right now.</p>';
+                            });
+                    }, 180);
+                });
+            }
+            overlay.classList.add('open');
+            overlay.querySelector('input')?.focus();
+        };
+
+        document.addEventListener('click', (event) => {
+            if (event.target.closest('.site-search-btn')) openSearch();
+        });
+        document.addEventListener('keydown', (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                openSearch();
+            }
+            if (event.key === 'Escape') document.getElementById('site-search')?.classList.remove('open');
+        });
+    };
+
+    const renderBottomNav = () => {
+        if (document.querySelector('.site-bottom-nav')) return;
+        const root = siteRoot();
+        const prefix = !root || root === './' ? '/' : root;
+        const nav = document.createElement('nav');
+        nav.className = 'site-bottom-nav';
+        nav.setAttribute('aria-label', 'Mobile');
+        nav.innerHTML = `
+            <a href="${prefix}subjects.html">Courses</a>
+            <a href="${prefix}app/#/microjobs">Microjobs</a>
+            <a href="${prefix}app/#/league">League</a>
+            <a href="${prefix}app/#/compete">Compete</a>
+            <a href="${prefix}app/#/dashboard">Me</a>
+        `;
+        document.body.appendChild(nav);
+        document.body.classList.add('has-bottom-nav');
     };
 
     const bindMoreMenu = () => {
@@ -416,7 +515,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const initializeHeaderControls = () => {
         applyBrandChrome();
         renderSiteNav();
+        ensureHeaderSearch();
+        bindSiteSearch();
         bindMoreMenu();
+        renderBottomNav();
         renderCrumbs();
         document.querySelectorAll('.role-switch').forEach((el) => el.remove());
         initializeNavSlider();
@@ -447,7 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const assetRoot = siteRoot();
     ensureScript(`${assetRoot}js/appwrite-data.js`);
-    ensureScript(`${assetRoot}js/membership.js?v=dash1`);
+    ensureScript(`${assetRoot}js/membership.js?v=dash2`);
     ensureScript(`${assetRoot}js/broadcast.js`);
     ensureScript(`${assetRoot}js/seo.js`);
     ensureScript(`${assetRoot}js/mentor.js?v=emo5`);

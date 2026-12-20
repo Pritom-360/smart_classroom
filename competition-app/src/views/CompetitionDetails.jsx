@@ -9,6 +9,7 @@ import { compressImage } from '../utils/imageCompressor';
 import { sendAdminMail } from '../lib/mail';
 import QuickRegister from '../components/QuickRegister';
 import RankingsHub from './RankingsHub';
+import { api } from '../portal/client';
 
 const renderClickableText = (text) => {
   if (!text) return null;
@@ -128,30 +129,10 @@ export default function CompetitionDetails() {
         }
 
         if (user) {
-          const { data: reg } = await supabase
-            .from('registrations')
-            .select('*')
-            .eq('competition_id', id)
-            .eq('user_id', user.id)
-            .maybeSingle();
-
-          if (reg) {
+          const mine = await api(`/api/quick-register?kind=competition-mine&id=${encodeURIComponent(id)}`, { auth: true });
+          if (mine.registered && mine.registration) {
             setRegistered(true);
-            setRegData(reg);
-          } else {
-            const { data: memberRegs } = await supabase
-              .from('team_members')
-              .select(`
-                registration_id,
-                registrations!inner(*)
-              `)
-              .ilike('member_email', (user.email || '').trim())
-              .eq('registrations.competition_id', id);
-
-            if (memberRegs && memberRegs.length > 0) {
-              setRegistered(true);
-              setRegData(memberRegs[0].registrations);
-            }
+            setRegData(mine.registration);
           }
         }
       } catch (err) {
@@ -187,34 +168,9 @@ export default function CompetitionDetails() {
     setError('');
 
     try {
-      const { data: existingReg } = await supabase
-        .from('registrations')
-        .select('id')
-        .eq('competition_id', id)
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (existingReg) {
+      const existing = await api(`/api/quick-register?kind=competition-mine&id=${encodeURIComponent(id)}`, { auth: true });
+      if (existing.registered) {
         throw new Error('You are already registered for this competition.');
-      }
-
-      const { data: memberReg } = await supabase
-        .from('team_members')
-        .select('registration_id')
-        .ilike('member_email', (user.email || '').trim())
-        .maybeSingle();
-
-      if (memberReg) {
-        const { data: memberComp } = await supabase
-          .from('registrations')
-          .select('id')
-          .eq('id', memberReg.registration_id)
-          .eq('competition_id', id)
-          .maybeSingle();
-
-        if (memberComp) {
-          throw new Error('You are already registered as a team member for this competition.');
-        }
       }
 
       const uploadedUrls = {};

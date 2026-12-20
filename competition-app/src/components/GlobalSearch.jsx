@@ -59,8 +59,8 @@ export default function GlobalSearch() {
     <>
       <button type="button" onClick={() => setOpen(true)} className="h-8 px-2.5 rounded-[8px] bg-[#E8F0EE] dark:bg-[#1A2B27] flex items-center gap-1.5 text-[12px] text-[#4A5C58]" aria-label="Search SRLeague">
         <Search className="w-4 h-4" />
-        <span className="hidden 2xl:inline">Search</span>
-        <span className="hidden 2xl:inline text-[10px] opacity-70">Ctrl K</span>
+        <span className="hidden min-[1280px]:inline">Search</span>
+        <span className="hidden min-[1280px]:inline text-[10px] opacity-70">Ctrl K</span>
       </button>
       {open && (
         <div className="fixed inset-0 z-[95] bg-black/40 p-4 flex items-start justify-center pt-[12vh]" onClick={() => setOpen(false)}>
@@ -69,7 +69,7 @@ export default function GlobalSearch() {
               ref={inputRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search notes, labs, Learn, workshops, competitions, people, squads, gigs"
+              placeholder="Search notes, labs, Microjobs, League, competitions"
               className="w-full h-12 px-4 bg-transparent outline-none border-b border-[#0F1C1A]/10"
             />
             <div className="max-h-80 overflow-y-auto">

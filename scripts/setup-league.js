@@ -36,8 +36,6 @@ const ADMIN = [
   'delete("label:admin")',
 ];
 const PUBLIC_READ = ['read("any")', 'create("label:admin")', 'update("label:admin")', 'delete("label:admin")'];
-const USER_CHAT = ['read("users")', 'create("users")', 'update("label:admin")', 'delete("label:admin")'];
-
 if (!PROJECT || !KEY) {
   console.error('Missing APPWRITE_PROJECT_ID or APPWRITE_API_KEY in scripts/.env');
   process.exit(1);
@@ -100,7 +98,7 @@ const COLLECTIONS = {
     ],
   },
   member_profiles: {
-    perms: PUBLIC_READ,
+    perms: ADMIN,
     attrs: [
       ['userId', 'string', 64, true],
       ['displayName', 'string', 80, false],
@@ -159,7 +157,7 @@ const COLLECTIONS = {
     ],
   },
   squad_members: {
-    perms: USER_CHAT,
+    perms: ADMIN,
     attrs: [
       ['squadId', 'string', 64, true],
       ['userId', 'string', 64, true],
@@ -170,7 +168,7 @@ const COLLECTIONS = {
     ],
   },
   squad_messages: {
-    perms: USER_CHAT,
+    perms: ADMIN,
     attrs: [
       ['squadId', 'string', 64, true],
       ['userId', 'string', 64, true],

@@ -30,7 +30,7 @@ An account is optional and is used for:
 - Competition registration, participant badge, certificate, project PDF upload
 - Paid or free Learn courses, workshops, cart checkout by bKash
 - A personal study plan
-- League, Gigs, Pro Pass, and student verification
+- League, Microjobs, Pro Pass, and student verification
 - Admin tools, only if the signed-in Appwrite user has the `admin` label
 
 The owner writes in Bangla/Banglish. Replies to the owner should be short and direct in that register. The owner deploys. Do not commit unless the owner asks. Do not rewrite the site as Next.js. Do not wipe Appwrite documents. Do not re-import users.
@@ -88,7 +88,7 @@ Groq                      mentor EMO and admin SEO drafts
 | `data/subjects_candidates.json` | Old admission JSON. Public UI no longer loads it |
 | `data/software.json`, `jobs.json`, `updates.json`, `contributions.json`, `subjects.json` | Older JSON sources |
 | `competition-app/` | React 19 + Vite 8 + Tailwind 4 + React Router 7 + Appwrite SDK |
-| `app/` | Built portal. Current bundle `app/assets/index-CARn1Ibz.js` and `index-m8Fpemll.css` |
+| `app/` | Built portal. Current bundle `app/assets/index-DOeJXKd-.js` and `index-DdhP6BmG.css` |
 | `api/[...path].js` | Only serverless entry. Dispatches to `server/routes/*` |
 | `server/lib/` | `guard.js`, `shield.js`, `portal-data.js`, `groq.js` |
 | `lib/email/template.js` | Shared email HTML, brand SRLeague |
@@ -159,10 +159,10 @@ Production checks on 20 December 2026:
 | `/js/membership.js?v=dash1` | Dashboard links point at `app/#/dashboard` |
 | `/api/stats` | `{"users":40}` |
 | `/api/catalog` GET | XML sitemap body is generated |
-| `/sitemap.xml` | **404** JSON `{"error":"Not found"}` |
-| `/s` | **404** JSON `{"error":"Not found"}` |
+| `/sitemap.xml` | 200 XML on the live site as of the afternoon check |
+| `/robots.txt` | 200 |
 
-So the catalog handler works at `/api/catalog`, and the public sitemap/index rewrites are not reaching that handler. `robots.txt` still advertises `https://www.catalyst-smart-classroom.me/sitemap.xml`. Google Search Console submission cannot succeed until `/sitemap.xml` returns the catalog XML. Likely cause: the catch-all reads `req.url`, and after the Vercel rewrite that URL is still `/sitemap.xml` or `/s`, so `routeKey()` does not see `catalog`. Confirm on the next deploy by logging the path the function receives. Until fixed, crawlers do not get the generated per-item URLs.
+Live `/sitemap.xml` now returns the generated catalog XML. After the next deploy, confirm it again.
 
 `/api/catalog` HEAD returned 405 because the route is GET-only. That is expected.
 
@@ -318,11 +318,11 @@ Dashboard and Library are different pages. Dashboard is the competition particip
 
 ## 7. Public static site
 
-`js/main.js` rebuilds the nav on every static page. Primary links: Home `/`, Courses `/subjects.html`, Labs `/simulators.html`, Compete `/app/#/compete`. More menu: Learn `/app/#/courses`, Workshops `/app/#/workshops`, Tools, Support, About, Contact, Contributors, Feedback, EWU Desk (`https://ewu-studentsdesk.vercel.app/`).
+`js/main.js` rebuilds the nav on every static page. Primary links: Courses `/subjects.html`, Labs `/simulators.html`, Microjobs `/app/#/microjobs`, League `/app/#/league`, Compete `/app/#/compete`. The logo goes Home. More menu: Learn, Workshops, My Plan, Tools, Contributors, Support, About, Contact, EWU Desk, plus My Courses and Library when signed in. Search (`Ctrl+K`) sits on the right with theme, Sign in, and Join free.
 
 At site root, links are absolute (`/subjects.html`) so a trailing slash does not turn them into `/contact/subjects.html`. Nested folders use the script path prefix.
 
-More menu: click toggles `.nav-more.open`. CSS shows the panel only while open. Escape and outside click close it. Under 1080px the desktop nav hides, the hamburger opens a slider, and the cloned More panel is forced visible with the toggle hidden.
+More menu: click toggles `.nav-more.open`. CSS shows the panel only while open. Escape and outside click close it. Under 960px the desktop nav hides, the hamburger opens a slider, and the cloned More panel is forced visible with the toggle hidden. Mobile bottom nav is Courses, Microjobs, League, Compete, Me.
 
 Theme: `localStorage.theme`, class `dark-theme` on `body`. If unset, system preference is used.
 
@@ -336,7 +336,7 @@ Static pages also load membership, broadcast popup, SEO overlay, and EMO.
 
 | Page | What the user sees |
 | --- | --- |
-| `/` | Announcement strip for ScholarHub, hero, Jump-in course list, Bangla problem cards, bento grid, SEO paragraph, membership strip injected after the hero |
+| `/` | Announcement strip for ScholarHub, hero for notes, labs, Microjobs, and League, Jump-in list, Bangla problem cards, bento grid, SEO paragraph, membership strip injected after the hero |
 | `/subjects.html` | Search, subject folders. Static crawlable course list is in the HTML; JS replaces the container after Appwrite or JSON loads |
 | `/subject-view.html?subject=` | Courses inside one subject |
 | `/course.html?id=CODE` | Course materials. Head script sets title, description, and canonical from `?id=` for PHY109, PHY209, MATH101, CSE103, CHEM109, ENG101, plus a generic fallback |
@@ -879,6 +879,22 @@ Vercel cron sends `CRON_SECRET` only if that variable is set in the Vercel proje
 
 ---
 
+## 26. Production preflight
+
+Checked 20 December 2026 afternoon. Nothing was committed or deployed.
+
+Local env files are gitignored. `.env.example` stays tracked. Vite env has only the public Appwrite project values. Server secrets are not in frontend files.
+
+`node scripts/preflight.mjs` reported required server keys present, `RESEND_FROM` on the production domain, one admin label, 38 courses, 120 materials, 40 profiles, private OTP and Learn orders. Auth users are 34 while profiles are 40. That mismatch was left untouched.
+
+Public course collections already match the hardened permission set. `digest_prefs` collection permissions were tightened to admin-only. Live data was not wiped.
+
+Still needed from the owner before paid checkout works: set the bKash number and admin alert email in Admin → Site Settings. Both are empty, and `BKASH_NUMBER` / `ADMIN_ALERT_EMAIL` are also empty.
+
+Deploy only after local review: rebuild `competition-app` into `app/`, commit when asked, push, then confirm Vercel env vars and `/sitemap.xml`.
+
+---
+
 ## 17. Local full-stack server and vercel.app redirect
 
 Added 20 December 2026. Local until deploy. Nothing was committed.
@@ -1075,3 +1091,13 @@ Local checks at 390px and 1280px: no EMO in admin, no header overlap, horizontal
 Learn course cards now count real `learn_lessons` rows. Live Appwrite currently has lesson documents for MATH_01, plus leftover rows coded `110` and `Workshop`. LINUX_01 and C_PROG still show 0 lessons because those courses have no lesson documents, even though the course records still store older totals.
 
 Notes CMS was grouping courses by exact subject text. Appwrite and `data/subjects_students.json` store Physics, Chemistry, Mathematics, and English, while the catalog also listed PHY, CHEM, MATH, and ENG. Those short names showed 0 courses even though the live courses were present. The catalog now uses the full subject names. University counts match the public Courses page: CSE 17, Physics 2, Chemistry 1, Mathematics 4, English 2, Economics 1, Statistics 1, Finance 1. Hidden admission courses stay in Appwrite and are labeled separately. EEE, BBA, and GEN still have 0 courses because neither the JSON nor Appwrite has courses for those subjects.
+
+---
+
+## 25. Public polish: Microjobs, unified nav, reader, League cards
+
+Added 20 December 2026. Local until deploy. Nothing was committed. Live Appwrite records were not wiped.
+
+Student-facing copy now says Microjobs. `/gigs` still works for SEO. `/microjobs` is an alias for the same pages. Static pages and the React portal share one navbar: Courses, Labs, Microjobs, League, Compete, More. Homepage hero and bento now show notes, labs, Microjobs, League, competitions, workshops, and the AI study plan.
+
+`/app/#/viewer` is a full-height study reader with Fullscreen, Normal, Eye Saver, Night Mode, B&W Focus, brightness, contrast, and zoom. League People uses vertical profile cards. Signed-out visitors see avatar, name, and a Sign up free CTA. Direct `/u/handle` pages stay readable. Hard-refresh so `index-DOeJXKd-.js` and `js/main.js?v=nav6` load.

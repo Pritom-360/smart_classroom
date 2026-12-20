@@ -75,6 +75,13 @@
           link.setAttribute('href', href(AUTH_DASHBOARD));
         }
       });
+      document.querySelectorAll('.nav-signed-in').forEach((link) => {
+        link.hidden = !account;
+      });
+      document.querySelectorAll('.site-bottom-nav a[href*="#/dashboard"]').forEach((link) => {
+        link.setAttribute('href', href(account ? AUTH_DASHBOARD : AUTH_LOGIN));
+        link.textContent = account ? 'Me' : 'Me';
+      });
       if (!account) {
         wrap.innerHTML = `
           <a class="auth-link" href="${href(AUTH_LOGIN)}">Sign in</a>
@@ -189,12 +196,12 @@
         <div class="membership-copy">
           <p class="membership-kicker"><span data-user-count>…</span> learners in SRLeague</p>
           <h2>Free account. Real study benefits.</h2>
-          <p>Courses and labs stay open without signup. Create a free account only when you want saves, contributions, or competitions.</p>
+          <p>Notes and labs stay open without signup. Create a free account when you want Microjobs, League, a study plan, or competitions.</p>
           <ul class="membership-benefits">
-            <li>Save notes and continue where you left off</li>
-            <li>Contribute resources (reviewed before publish)</li>
-            <li>Register for competitions and download badges</li>
-            <li>Get optional weekly digests of new courses and labs</li>
+            <li>Save notes and continue in the eye-saver reader</li>
+            <li>Browse Microjobs and hire or apply with a League profile</li>
+            <li>Join Squads, find teammates, and keep an AI study plan</li>
+            <li>Register for competitions, workshops, and certificates</li>
           </ul>
           <div class="membership-actions">
             <a class="btn btn-primary" href="${href(AUTH_REGISTER)}">Create free account</a>

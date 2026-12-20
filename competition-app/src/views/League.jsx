@@ -5,7 +5,6 @@ import { api } from '../portal/client';
 import RankingsHub from './RankingsHub';
 import ProfileProgress from '../components/ProfileProgress';
 import PeopleCard from '../components/PeopleCard';
-import { isActiveProfile } from '../components/SocialButtons';
 
 const TABS = ['people', 'squads', 'feed', 'proposals', 'rankings'];
 
@@ -58,7 +57,7 @@ export default function League() {
   const [university, setUniversity] = useState('');
   const [openTo, setOpenTo] = useState('');
   const [sort, setSort] = useState('complete');
-  const [matchText, setMatchText] = useState('');
+  const [aiMode, setAiMode] = useState(false);
   const [matches, setMatches] = useState([]);
   const [msg, setMsg] = useState('');
   const [collab, setCollab] = useState(null);
@@ -99,16 +98,11 @@ export default function League() {
       return true;
     });
     return rows.sort((a, b) => {
-      const active = Number(isActiveProfile(b)) - Number(isActiveProfile(a));
-      if (active) return active;
       if (sort === 'name') return String(a.displayName).localeCompare(String(b.displayName));
       if (sort === 'verified') return Number(b.verified) - Number(a.verified) || b.profileCompleteness - a.profileCompleteness;
       return b.profileCompleteness - a.profileCompleteness || Number(b.createdAt || 0) - Number(a.createdAt || 0);
     });
   }, [people, query, university, openTo, sort]);
-
-  const activePeople = visiblePeople.filter(isActiveProfile);
-  const newPeople = visiblePeople.filter((person) => !isActiveProfile(person));
 
   const universities = [...new Set(people.map((person) => person.university).filter(Boolean))];
   const openOptions = [...new Set(people.flatMap((person) => person.openTo || []))];
@@ -135,30 +129,28 @@ export default function League() {
 
       {tab === 'people' && (
         <div className="space-y-4">
-          {user && <ProfileProgress compact />}
-          <div className="rounded-2xl border border-[#0F1C1A]/8 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#12201D] p-3 space-y-2">
+          {user && <ProfileProgress />}
+          <form className="rounded-2xl border border-[#0F1C1A]/8 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#12201D] p-3" onSubmit={async (event) => {
+            event.preventDefault();
+            if (!aiMode) return;
+            if (!user) {
+              setMsg('Sign in to use AI Match.');
+              return;
+            }
+            try {
+              const data = await api('/api/league-match', { auth: true, method: 'POST', body: { query } });
+              setMatches(data.matches || []);
+              if (data.fallback) setMsg('Showing the closest profiles. AI match is resting for today.');
+            } catch (error) {
+              setMsg(error.message);
+            }
+          }}>
             <div className="flex flex-col sm:flex-row gap-2">
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, skill, university, interest" className="min-w-0 flex-1 h-10 rounded-lg border border-[#0F1C1A]/10 dark:border-white/10 px-3 bg-transparent" />
-              <button type="button" onClick={() => document.getElementById('ai-match')?.focus()} className="h-10 px-4 rounded-lg bg-[#0F766E] text-white text-sm shrink-0">AI Match</button>
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={aiMode ? 'Describe who you need, Bangla, Banglish, or English' : 'Search name, skill, university, interest'} className="min-w-0 flex-1 h-10 rounded-lg border border-[#0F1C1A]/10 dark:border-white/10 px-3 bg-transparent" />
+              <button type="button" onClick={() => setAiMode((value) => !value)} className={`h-10 px-4 rounded-lg text-sm shrink-0 ${aiMode ? 'bg-[#0F766E] text-white' : 'border border-[#0F766E] text-[#0F766E]'}`}>AI Match</button>
+              {aiMode && <button className="h-10 px-4 rounded-lg bg-[#0F766E] text-white text-sm shrink-0">Find matches</button>}
             </div>
-            <form id="ai-match-form" className="flex flex-col sm:flex-row gap-2" onSubmit={async (event) => {
-              event.preventDefault();
-              if (!user) {
-                setMsg('Sign in to use AI Match.');
-                return;
-              }
-              try {
-                const data = await api('/api/league-match', { auth: true, method: 'POST', body: { query: matchText } });
-                setMatches(data.matches || []);
-                if (data.fallback) setMsg('Showing the closest profiles. AI match is resting for today.');
-              } catch (error) {
-                setMsg(error.message);
-              }
-            }}>
-              <input id="ai-match" value={matchText} onChange={(event) => setMatchText(event.target.value)} placeholder="Describe who you need, Bangla, Banglish, or English" className="min-w-0 flex-1 h-10 rounded-lg border border-[#0F1C1A]/10 dark:border-white/10 px-3 bg-transparent" />
-              <button className="h-10 px-4 rounded-lg border border-[#0F766E] text-[#0F766E] text-sm shrink-0">Find matches</button>
-            </form>
-          </div>
+          </form>
           <div className="flex flex-wrap gap-2">
             <select value={university} onChange={(event) => setUniversity(event.target.value)} className="h-10 w-full sm:w-auto max-w-full rounded-lg border border-[#0F1C1A]/10 dark:border-white/10 px-3 bg-transparent">
               <option value="">All universities</option>
@@ -183,20 +175,10 @@ export default function League() {
               ))}
             </div>
           )}
-          {activePeople.length > 0 && (
-            <div className="grid md:grid-cols-2 gap-3">
-              {activePeople.map((person) => <PeopleCard key={person.userId} person={person} user={user} onCollab={setCollab} />)}
-            </div>
-          )}
-          {newPeople.length > 0 && (
-            <section className="space-y-2">
-              <h2 className="font-medium">New members</h2>
-              <p className="text-xs text-[#6B7C77]">Recently joined students. Their cards fill in as they add skills and projects.</p>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {newPeople.map((person) => <PeopleCard key={person.userId} person={person} user={user} onCollab={setCollab} compact />)}
-              </div>
-            </section>
-          )}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {visiblePeople.map((person) => <PeopleCard key={person.userId} person={person} user={user} onCollab={setCollab} />)}
+          </div>
+          {!visiblePeople.length && <p className="text-sm text-[#6B7C77]">No students match this search.</p>}
         </div>
       )}
 

@@ -106,6 +106,8 @@ function routeKey(req) {
     pathname.startsWith('/s/') ||
     pathname === '/gigs' ||
     pathname.startsWith('/gigs/') ||
+    pathname === '/microjobs' ||
+    pathname.startsWith('/microjobs/') ||
     pathname.startsWith('/u/')
   ) {
     return 'catalog';

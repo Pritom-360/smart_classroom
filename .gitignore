@@ -33,17 +33,22 @@ Thumbs.db
 # Environment files and credentials. Real values stay on this machine and in Vercel.
 .env
 .env.*
+.env.local
+.env.*.local
 !.env.example
 !**/.env.example
 scripts/.env
+scripts/.env.*
 competition-app/.env
 competition-app/.env.*
+competition-app/.env.local
 *.pem
 *.key
 *.cert
 *.pfx
 credentials.json
 service-account*.json
+.npmrc
 
 # Local database dumps, backups, and exports. These can contain student emails.
 backups/

@@ -84,7 +84,7 @@ export default async function handler(req, res) {
     for (const doc of gigs) {
       if (doc.status !== 'open' && doc.status !== 'hired') continue;
       if (!hit(query, doc.title, doc.category, doc.scope, doc.skills)) continue;
-      results.push({ kind: 'Gig', title: doc.title, href: `/gigs/${doc.$id}` });
+      results.push({ kind: 'Microjob', title: doc.title, href: `/microjobs/${doc.$id}` });
     }
     res.status(200).json({ results: results.slice(0, 24) });
   } catch {

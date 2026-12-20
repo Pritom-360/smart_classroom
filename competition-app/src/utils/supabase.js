@@ -12,6 +12,7 @@ import {
   Query,
   publicPerms,
   userPerms,
+  profilePerms,
 } from '../lib/appwrite';
 import { sendOtpEmail, verifyOtpEmail } from '../lib/mail';
 
@@ -329,12 +330,19 @@ class QueryBuilder {
             mapped.userId = row.id;
             delete mapped.id;
           }
+          const me = await account.get();
+          const ownerId = mapped.userId || me.$id;
+          const permissions = this.collection === 'competitions'
+            ? publicPerms()
+            : this.collection === 'profiles'
+              ? profilePerms(ownerId)
+              : userPerms(ownerId);
           const doc = await databases.createDocument(
             DB_ID,
             this.collection,
             ID.unique(),
             mapped,
-            publicPerms()
+            permissions
           );
           created.push(mapOutbound(doc));
         }

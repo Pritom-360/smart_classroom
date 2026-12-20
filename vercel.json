@@ -54,6 +54,14 @@
       "destination": "/api/catalog?view=gig&id=:slug"
     },
     {
+      "source": "/microjobs",
+      "destination": "/api/catalog?view=gigs"
+    },
+    {
+      "source": "/microjobs/:slug",
+      "destination": "/api/catalog?view=gig&id=:slug"
+    },
+    {
       "source": "/robots.txt",
       "destination": "/api/catalog?view=robots"
     },
@@ -82,6 +90,8 @@
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-DNS-Prefetch-Control", "value": "off" },
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },

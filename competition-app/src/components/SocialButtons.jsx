@@ -64,9 +64,9 @@ export function initials(name) {
 }
 
 export function Avatar({ name, src, size = 'md' }) {
-  const box = size === 'lg' ? 'w-16 h-16 text-lg' : 'w-12 h-12 text-sm';
-  if (src) return <img src={src} alt="" className={`${box} rounded-2xl object-cover bg-[#E8F0EE]`} />;
-  return <div className={`${box} rounded-2xl text-white font-semibold flex items-center justify-center`} style={{ background: tone(name) }}>{initials(name)}</div>;
+  const box = size === 'lg' ? 'w-20 h-20 text-xl' : 'w-12 h-12 text-sm';
+  if (src) return <img src={src} alt="" className={`${box} rounded-full object-cover bg-[#E8F0EE]`} />;
+  return <div className={`${box} rounded-full text-white font-semibold flex items-center justify-center`} style={{ background: tone(name) }}>{initials(name)}</div>;
 }
 
 export function isActiveProfile(person) {

@@ -371,9 +371,13 @@ export async function upsertDoc(collectionId, id, data) {
       body: { data },
     });
   }
+  const ownerId = collectionId === 'registrations' ? String(data.userId || '') : '';
+  const permissions = ownerId
+    ? [`read("user:${ownerId}")`, `update("user:${ownerId}")`, 'read("label:admin")', 'update("label:admin")', 'delete("label:admin")']
+    : ADMIN_PERMS;
   return aw(`/databases/${DB}/collections/${collectionId}/documents`, {
     method: 'POST',
-    body: { documentId: 'unique()', data, permissions: ADMIN_PERMS },
+    body: { documentId: 'unique()', data, permissions },
   });
 }
 

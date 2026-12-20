@@ -316,7 +316,7 @@ export default async function handler(req, res) {
     view = 'profile';
     id = id || decodeURIComponent(profileMatch[1]);
   }
-  const gigMatch = (publicPath === '/gigs' || publicPath.startsWith('/gigs/') ? publicPath : url.pathname).match(/^\/gigs(?:\/([^/]+))?\/?$/);
+  const gigMatch = (publicPath === '/gigs' || publicPath.startsWith('/gigs/') || publicPath === '/microjobs' || publicPath.startsWith('/microjobs/') ? publicPath : url.pathname).match(/^\/(?:gigs|microjobs)(?:\/([^/]+))?\/?$/);
   if (gigMatch) {
     view = gigMatch[1] ? 'gig' : 'gigs';
     id = id || (gigMatch[1] ? decodeURIComponent(gigMatch[1]) : '');
@@ -366,11 +366,11 @@ export default async function handler(req, res) {
       const open = extras.gigs.filter(gigIsOpen);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.status(200).send(simpleHtml({
-        title: 'Student freelance and campus gigs in Bangladesh | SRLeague',
-        description: 'Open SRLeague micro-jobs for Bangladesh students: design, tutoring, campus content, and digital work with budgets in BDT.',
+        title: 'Student Microjobs in Bangladesh | SRLeague',
+        description: 'Open SRLeague Microjobs for Bangladesh students: design, tutoring, campus content, and digital work with budgets in BDT.',
         canonical: `${SITE}/gigs`,
-        heading: 'Open student gigs',
-        body: `<ul>${open.map((gig) => `<li><a href="/gigs/${encodeURIComponent(gigSlug(gig))}">${esc(gig.title)}</a> · ৳${esc(gig.budget || 0)}</li>`).join('') || '<li>No open gigs right now.</li>'}</ul>`,
+        heading: 'Open student Microjobs',
+        body: `<ul>${open.map((gig) => `<li><a href="/gigs/${encodeURIComponent(gigSlug(gig))}">${esc(gig.title)}</a> · ৳${esc(gig.budget || 0)}</li>`).join('') || '<li>No open Microjobs right now.</li>'}</ul>`,
       }));
       return;
     }

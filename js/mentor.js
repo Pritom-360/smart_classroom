@@ -29,16 +29,21 @@
   btn.innerHTML = `<img src="${assetRoot}assets/images/EMO.webp" alt="" width="88" height="88">`;
   const place = (x, y) => {
     btn.style.left = Math.max(8, Math.min(window.innerWidth - 100, x)) + 'px';
-    btn.style.top = Math.max(8, Math.min(window.innerHeight - 80, y)) + 'px';
+    const floor = window.innerWidth < 1024 ? 88 : 16;
+    btn.style.top = Math.max(8, Math.min(window.innerHeight - 80 - floor, y)) + 'px';
     btn.style.right = 'auto';
     btn.style.bottom = 'auto';
   };
   if (saved) place(saved.x, saved.y);
   else {
     btn.style.right = '16px';
-    btn.style.bottom = '16px';
+    btn.style.bottom = window.innerWidth < 1024 ? '80px' : '16px';
   }
   document.body.appendChild(btn);
+  window.addEventListener('resize', () => {
+    const box = btn.getBoundingClientRect();
+    place(box.left, box.top);
+  });
 
   let panel = null;
   let drag = null;

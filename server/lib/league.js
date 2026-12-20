@@ -1,4 +1,5 @@
 import { aw, DB, q } from './guard.js';
+import { safeHttpUrl } from './safe.js';
 
 export function parseJson(value, fallback) {
   try {
@@ -52,18 +53,26 @@ export function completeness(profile) {
     profile.skills,
     profile.openTo,
     profile.projects && profile.projects !== '[]',
+    profile.cvUrl,
   ];
   const filled = checks.filter(Boolean).length;
   return Math.round((filled / checks.length) * 100);
 }
 
-export function publicMember(doc, squads = []) {
+function socialHref(url) {
+  return safeHttpUrl(url, 300);
+}
+
+export function publicMember(doc, squads = [], account = null) {
   if (!doc) return null;
   const privacy = parseJson(doc.privacy, { isPublicInLeague: true, showEmail: false, showAge: false });
   if (privacy.isPublicInLeague === false) return null;
+  const socials = Object.fromEntries(
+    Object.entries(parseJson(doc.socials, {})).map(([key, url]) => [key, socialHref(url)]).filter(([, url]) => url)
+  );
   return {
     userId: doc.userId,
-    displayName: doc.displayName || 'Student',
+    displayName: doc.displayName || account?.fullName || 'Student',
     headline: doc.headline || '',
     university: doc.university || '',
     department: doc.department || '',
@@ -73,14 +82,23 @@ export function publicMember(doc, squads = []) {
     skills: tags(doc.skills),
     interests: tags(doc.interests),
     openTo: tags(doc.openTo),
-    socials: parseJson(doc.socials, {}),
-    cvUrl: doc.cvUrl || '',
-    projects: parseJson(doc.projects, []),
+    socials,
+    cvUrl: safeHttpUrl(doc.cvUrl, 1000),
+    projects: parseJson(doc.projects, []).filter((item) => item && item.title).map((item) => ({
+      title: item.title,
+      description: item.description || '',
+      url: safeHttpUrl(item.url, 500),
+    })),
     profileCompleteness: Number(doc.profileCompleteness || 0),
     verified: Boolean(doc.verified),
     featured: Boolean(doc.featured),
-    squads: squads.slice(0, 2),
+    squads: squads.slice(0, 4),
     age: privacy.showAge ? doc.age || null : null,
+    email: privacy.showEmail ? account?.email || '' : '',
+    avatarUrl: account?.avatarUrl || '',
+    createdAt: Number(doc.createdAt || 0),
+    slug: doc.slug || '',
+    allowSearchIndex: doc.allowSearchIndex !== false,
   };
 }
 

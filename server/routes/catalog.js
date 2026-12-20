@@ -2,6 +2,20 @@ import fs from 'fs';
 import path from 'path';
 import { aw, DB, q } from '../lib/guard.js';
 import { guardRequest } from '../lib/shield.js';
+import {
+  crumbs,
+  gigHtml,
+  gigIsOpen,
+  gigSlug,
+  layout,
+  postSlug,
+  profileHandle,
+  profileHtml,
+  profileIndexable,
+  profileIsPublic,
+  simpleHtml,
+  squadSlug,
+} from '../lib/seo-pages.js';
 
 const SITE = 'https://www.catalyst-smart-classroom.me';
 
@@ -155,34 +169,47 @@ async function inventory() {
 function pageHtml(item, related) {
   const title = `${item.title} | SRLeague`;
   const description = `${item.summary} Free on SRLeague (Student Rise League) for Bangladesh students.`.slice(0, 180);
+  const canonical = `${SITE}${item.href}`;
   const more = related
     .slice(0, 8)
     .map((row) => `<li><a href="${row.href}">${esc(row.title)}</a></li>`)
     .join('');
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)}</title>
-  <meta name="description" content="${esc(description)}">
-  <link rel="canonical" href="${SITE}${item.href}">
-  <meta property="og:title" content="${esc(title)}">
-  <meta property="og:description" content="${esc(description)}">
-  <meta property="og:url" content="${SITE}${item.href}">
-  <meta property="og:image" content="${SITE}/assets/icon/srleague.png?v=2">
-</head>
-<body>
-  <main>
-    <p><a href="/">SRLeague</a> · <a href="/s">All study pages</a></p>
-    <h1>${esc(item.title)}</h1>
-    <p>${esc(item.summary)}</p>
-    <p>${esc(item.extra)} university materials, notes, labs, workshops, and competitions for Bangladesh students.</p>
-    <p><a href="/subjects.html">Browse all courses</a> · <a href="/simulators.html">Open labs</a> · <a href="/app/#/compete">Competitions</a></p>
-    ${more ? `<h2>Related</h2><ul>${more}</ul>` : ''}
-  </main>
-</body>
-</html>`;
+  const type = item.kind === 'learn' || item.kind === 'course' ? 'Course' : item.kind === 'workshop' || item.kind === 'competition' ? 'Event' : 'WebPage';
+  const jsonLd = [
+    crumbs([
+      { name: 'SRLeague', url: `${SITE}/` },
+      { name: 'Study pages', url: `${SITE}/s` },
+      { name: item.title, url: canonical },
+    ]),
+    {
+      '@context': 'https://schema.org',
+      '@type': type,
+      name: item.title,
+      description,
+      url: canonical,
+      provider: type === 'Course' ? { '@type': 'Organization', name: 'SRLeague', sameAs: SITE } : undefined,
+      organizer: type === 'Event' ? { '@type': 'Organization', name: 'SRLeague', url: SITE } : undefined,
+      eventAttendanceMode: type === 'Event' ? 'https://schema.org/OnlineEventAttendanceMode' : undefined,
+      location: type === 'Event' ? { '@type': 'VirtualLocation', url: canonical } : undefined,
+      startDate: type === 'Event' ? new Date().toISOString() : undefined,
+    },
+  ];
+  return layout({
+    title,
+    description,
+    canonical,
+    robots: 'index, follow',
+    jsonLd,
+    body: `
+      <article class="card">
+        <h1>${esc(item.title)}</h1>
+        <p>${esc(item.summary)}</p>
+        <p class="muted">${esc(item.extra)} university materials, notes, labs, workshops, and competitions for Bangladesh students.</p>
+        <p><a href="/subjects.html">Browse all courses</a> · <a href="/simulators.html">Open labs</a> · <a href="/app/#/compete">Competitions</a></p>
+      </article>
+      ${more ? `<section class="card"><h2>Related</h2><ul>${more}</ul></section>` : ''}
+    `,
+  });
 }
 
 function indexHtml(items) {
@@ -217,12 +244,45 @@ function indexHtml(items) {
 }
 
 function sitemapXml(items) {
-  const fixed = ['/', '/subjects.html', '/simulators.html', '/products.html', '/about.html', '/contact.html', '/s'];
+  const fixed = ['/', '/subjects.html', '/simulators.html', '/products.html', '/about.html', '/contact.html', '/s', '/gigs'];
   const urls = [...fixed.map((href) => ({ href })), ...items];
   const body = urls
-    .map((item) => `  <url><loc>${SITE}${item.href}</loc><changefreq>weekly</changefreq></url>`)
+    .map((item) => `  <url><loc>${SITE}${item.href}</loc>${item.lastmod ? `<lastmod>${esc(item.lastmod)}</lastmod>` : ''}<changefreq>weekly</changefreq></url>`)
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+}
+
+async function seoExtras() {
+  const [profiles, accounts, gigs, squads, posts] = await Promise.all([
+    safeList('member_profiles'),
+    safeList('profiles'),
+    safeList('gigs'),
+    safeList('squads'),
+    safeList('community_posts'),
+  ]);
+  const accountByUser = new Map(accounts.map((row) => [row.userId, row]));
+  return { profiles, accountByUser, gigs, squads, posts };
+}
+
+function extraSitemapItems({ profiles, gigs, squads, posts }) {
+  const items = [];
+  for (const doc of profiles) {
+    if (!profileIndexable(doc)) continue;
+    items.push({ href: `/u/${encodeURIComponent(profileHandle(doc))}`, lastmod: doc.updatedAt ? new Date(Number(doc.updatedAt)).toISOString() : undefined, title: doc.displayName, kind: 'profile' });
+  }
+  for (const doc of gigs) {
+    if (!gigIsOpen(doc)) continue;
+    items.push({ href: `/gigs/${encodeURIComponent(gigSlug(doc))}`, lastmod: doc.createdAt ? new Date(Number(doc.createdAt)).toISOString() : undefined, title: doc.title, kind: 'gig' });
+  }
+  for (const doc of squads) {
+    if (doc.visibility && doc.visibility !== 'open') continue;
+    items.push({ href: `/s/squad/${encodeURIComponent(squadSlug(doc))}`, title: doc.name, kind: 'squad' });
+  }
+  for (const doc of posts) {
+    if (doc.status !== 'published' || !doc.title || !doc.body) continue;
+    items.push({ href: `/s/post/${encodeURIComponent(postSlug(doc))}`, title: doc.title, kind: 'post' });
+  }
+  return items;
 }
 
 export default async function handler(req, res) {
@@ -244,22 +304,123 @@ export default async function handler(req, res) {
   let id = decodeURIComponent(req.query?.id || url.searchParams.get('id') || '');
   if (publicPath === '/sitemap.xml' || url.pathname === '/sitemap.xml') view = view || 'sitemap';
   if (publicPath === '/s' || publicPath === '/s/' || url.pathname === '/s') view = view || 'index';
+  if (publicPath === '/robots.txt' || url.pathname === '/robots.txt') view = 'robots';
   const pageMatch = (publicPath.startsWith('/s/') ? publicPath : url.pathname).match(/^\/s\/([^/]+)\/([^/]+)\/?$/);
   if (pageMatch) {
     view = 'page';
     kind = kind || decodeURIComponent(pageMatch[1]);
     id = id || decodeURIComponent(pageMatch[2]);
   }
+  const profileMatch = (publicPath.startsWith('/u/') ? publicPath : url.pathname).match(/^\/u\/([^/]+)\/?$/);
+  if (profileMatch) {
+    view = 'profile';
+    id = id || decodeURIComponent(profileMatch[1]);
+  }
+  const gigMatch = (publicPath === '/gigs' || publicPath.startsWith('/gigs/') ? publicPath : url.pathname).match(/^\/gigs(?:\/([^/]+))?\/?$/);
+  if (gigMatch) {
+    view = gigMatch[1] ? 'gig' : 'gigs';
+    id = id || (gigMatch[1] ? decodeURIComponent(gigMatch[1]) : '');
+  }
   if (!view) view = 'sitemap';
   try {
     const items = await inventory();
+    const extras = await seoExtras();
+    const extraItems = extraSitemapItems(extras);
     res.setHeader('Cache-Control', 'public, max-age=1800');
+    if (view === 'robots') {
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.status(200).send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /app/\nSitemap: ${SITE}/sitemap.xml\n`);
+      return;
+    }
+    if (view === 'health') {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.status(200).json({
+        profilesIndexed: extras.profiles.filter(profileIndexable).length,
+        profilesExcluded: extras.profiles.filter((doc) => !profileIndexable(doc)).length,
+        gigsIndexed: extras.gigs.filter(gigIsOpen).length,
+        gigsExcluded: extras.gigs.filter((doc) => !gigIsOpen(doc)).length,
+        courses: items.filter((row) => row.kind === 'course' || row.kind === 'learn').length,
+        competitions: items.filter((row) => row.kind === 'competition').length,
+        workshops: items.filter((row) => row.kind === 'workshop').length,
+        sitemapUrls: 8 + items.length + extraItems.length,
+      });
+      return;
+    }
     if (view === 'index') {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.status(200).send(indexHtml(items));
+      res.status(200).send(indexHtml([...items, ...extraItems.map((row) => ({ ...row, title: row.title || row.href }))]));
+      return;
+    }
+    if (view === 'profile') {
+      const doc = extras.profiles.find((row) => profileHandle(row) === id || row.userId === id || row.slug === id);
+      const html = doc && profileIsPublic(doc) ? profileHtml(doc, extras.accountByUser.get(doc.userId)) : null;
+      if (!html) {
+        res.status(404).send('Not found');
+        return;
+      }
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.status(200).send(html);
+      return;
+    }
+    if (view === 'gigs') {
+      const open = extras.gigs.filter(gigIsOpen);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.status(200).send(simpleHtml({
+        title: 'Student freelance and campus gigs in Bangladesh | SRLeague',
+        description: 'Open SRLeague micro-jobs for Bangladesh students: design, tutoring, campus content, and digital work with budgets in BDT.',
+        canonical: `${SITE}/gigs`,
+        heading: 'Open student gigs',
+        body: `<ul>${open.map((gig) => `<li><a href="/gigs/${encodeURIComponent(gigSlug(gig))}">${esc(gig.title)}</a> · ৳${esc(gig.budget || 0)}</li>`).join('') || '<li>No open gigs right now.</li>'}</ul>`,
+      }));
+      return;
+    }
+    if (view === 'gig') {
+      const gig = extras.gigs.find((row) => gigSlug(row) === id || row.$id === id);
+      if (!gig) {
+        res.status(404).send('Not found');
+        return;
+      }
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.status(200).send(gigHtml(gig));
       return;
     }
     if (view === 'page') {
+      if (kind === 'squad') {
+        const squad = extras.squads.find((row) => squadSlug(row) === id || row.$id === id);
+        if (!squad) {
+          res.status(404).send('Not found');
+          return;
+        }
+        const canonical = `${SITE}/s/squad/${encodeURIComponent(squadSlug(squad))}`;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.status(200).send(simpleHtml({
+          title: `${squad.name} | SRLeague Squad`,
+          description: squad.description || `${squad.name} student squad on SRLeague.`,
+          canonical,
+          robots: squad.visibility === 'open' || !squad.visibility ? 'index, follow' : 'noindex, follow',
+          heading: squad.name,
+          body: `<p>${esc(squad.description)}</p><p class="muted">${esc(squad.category || '')}</p><p><a href="/app/#/league?tab=squads">Open squads</a></p>`,
+        }));
+        return;
+      }
+      if (kind === 'post') {
+        const post = extras.posts.find((row) => postSlug(row) === id || row.$id === id);
+        if (!post || post.status !== 'published') {
+          res.status(404).send('Not found');
+          return;
+        }
+        const canonical = `${SITE}/s/post/${encodeURIComponent(postSlug(post))}`;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.status(200).send(simpleHtml({
+          title: `${post.title} | SRLeague Showcase`,
+          description: String(post.body || '').slice(0, 180),
+          canonical,
+          heading: post.title,
+          body: `<p class="muted">${esc(post.flair || '')} · ${esc(post.displayName || 'Student')}</p><p>${esc(post.body)}</p>`,
+          jsonLd: [{ '@context': 'https://schema.org', '@type': 'DiscussionForumPosting', headline: post.title, articleBody: post.body, author: { '@type': 'Person', name: post.displayName || 'Student' } }],
+        }));
+        return;
+      }
       const item = items.find((row) => row.kind === kind && row.id === id);
       if (!item) {
         res.status(404).send('Not found');
@@ -271,7 +432,7 @@ export default async function handler(req, res) {
       return;
     }
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.status(200).send(sitemapXml(items));
+    res.status(200).send(sitemapXml([...items, ...extraItems]));
   } catch (error) {
     console.error('catalog', error.detail || error.message);
     res.status(500).send('Catalog unavailable');

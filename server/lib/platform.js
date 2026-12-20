@@ -163,16 +163,17 @@ export async function consumeProposal(userId) {
     err.status = 403;
     throw err;
   }
-  if (Number(row.freeUsed || 0) < settings.freeProposals) {
-    await upsertDoc('member_entitlements', row.$id, { freeUsed: Number(row.freeUsed || 0) + 1, updatedAt: Date.now() });
+  const latest = await getEntitlement(userId);
+  if (Number(latest.freeUsed || 0) < settings.freeProposals) {
+    await upsertDoc('member_entitlements', latest.$id, { freeUsed: Number(latest.freeUsed || 0) + 1, updatedAt: Date.now() });
     return { source: 'free' };
   }
-  if (isPro(row) && Number(row.proCredits || 0) > 0) {
-    await upsertDoc('member_entitlements', row.$id, { proCredits: Number(row.proCredits || 0) - 1, updatedAt: Date.now() });
+  if (isPro(latest) && Number(latest.proCredits || 0) > 0) {
+    await upsertDoc('member_entitlements', latest.$id, { proCredits: Number(latest.proCredits || 0) - 1, updatedAt: Date.now() });
     return { source: 'pro' };
   }
-  if (Number(row.paidCredits || 0) > 0) {
-    await upsertDoc('member_entitlements', row.$id, { paidCredits: Number(row.paidCredits || 0) - 1, updatedAt: Date.now() });
+  if (Number(latest.paidCredits || 0) > 0) {
+    await upsertDoc('member_entitlements', latest.$id, { paidCredits: Number(latest.paidCredits || 0) - 1, updatedAt: Date.now() });
     return { source: 'paid' };
   }
   const err = new Error('You have used this month’s free proposals. Buy a credit pack or Pro Pass to apply again.');

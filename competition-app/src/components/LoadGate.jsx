@@ -2,14 +2,20 @@ import { useEffect, useState } from 'react';
 
 export default function LoadGate({ active, label = 'Loading' }) {
   const [pct, setPct] = useState(8);
+  const [slow, setSlow] = useState(false);
 
   useEffect(() => {
     if (!active) return undefined;
     setPct(8);
+    setSlow(false);
     const timer = setInterval(() => {
       setPct((current) => (current >= 92 ? current : current + Math.max(1, Math.round((92 - current) / 7))));
     }, 160);
-    return () => clearInterval(timer);
+    const wait = setTimeout(() => setSlow(true), 12000);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(wait);
+    };
   }, [active]);
 
   if (!active) return null;
@@ -25,6 +31,7 @@ export default function LoadGate({ active, label = 'Loading' }) {
           <div className="h-full bg-[#0F766E] transition-[width] duration-150" style={{ width: `${pct}%` }} />
         </div>
         <p className="text-xs tabular text-[#4A5C58] dark:text-[#A1A1A6]">{pct}%</p>
+        {slow && <p className="text-xs text-[#4A5C58]">Still working. If this stays here, refresh or check your connection.</p>}
       </div>
     </div>
   );

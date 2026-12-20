@@ -88,7 +88,7 @@ Groq                      mentor EMO and admin SEO drafts
 | `data/subjects_candidates.json` | Old admission JSON. Public UI no longer loads it |
 | `data/software.json`, `jobs.json`, `updates.json`, `contributions.json`, `subjects.json` | Older JSON sources |
 | `competition-app/` | React 19 + Vite 8 + Tailwind 4 + React Router 7 + Appwrite SDK |
-| `app/` | Built portal. Current bundle `app/assets/index-Cn89caVK.js` and `index-ChbxOC2F.css` |
+| `app/` | Built portal. Current bundle `app/assets/index-CARn1Ibz.js` and `index-m8Fpemll.css` |
 | `api/[...path].js` | Only serverless entry. Dispatches to `server/routes/*` |
 | `server/lib/` | `guard.js`, `shield.js`, `portal-data.js`, `groq.js` |
 | `lib/email/template.js` | Shared email HTML, brand SRLeague |
@@ -130,7 +130,10 @@ Rewrites, in this order:
 1. `/sitemap.xml` → `/api/catalog`
 2. `/s` → `/api/catalog?view=index`
 3. `/s/:kind/:id` → `/api/catalog?view=page&kind=:kind&id=:id`
-4. `/app` and `/app/:path*` → `/app/index.html`
+4. `/u/:handle` → `/api/catalog?view=profile&id=:handle`
+5. `/gigs` and `/gigs/:slug` → crawlable gig pages
+6. `/robots.txt` → `/api/catalog?view=robots`
+7. `/app` and `/app/:path*` → `/app/index.html`
 
 There is no static `sitemap.xml`. If one is added back, it will hide the dynamic sitemap.
 
@@ -376,6 +379,13 @@ Portal URL form: `/app/#/compete`, `/app/#/login`, and so on. Hash routes are no
 | `/viewer` | Public view; save needs sign-in | Material sandbox |
 | `/contribute` | Page opens; submit needs sign-in | Resource and subject proposal |
 | `/classroom`, `/my-courses`, `/welcome`, `/dashboard`, `/library` | Signed in | Protected. Signed-out users go to `/login` |
+| `/league` | Public | League hub: People, Squads, Feed, Proposals, Rankings |
+| `/league/squad/:id` | Signed in | Squad chat |
+| `/profile/edit` | Signed in | League profile editor |
+| `/u/:userId` | Public | Public League portfolio |
+| `/gigs`, `/gigs/:id` | Public list; post/apply needs sign-in | Campus gigs |
+| `/pro` | Public | Pro Pass and credits |
+| `/verify` | Signed in | Verified Student |
 | `/admin` and `/admin/*` | Admin | See section 10 |
 | unknown | | Redirect to `/` |
 
@@ -438,7 +448,7 @@ Avoid cream paper, terracotta, and purple as the main look. Older portal screens
 - Reveal-on-scroll uses `.reveal` and IntersectionObserver, once
 - Footer is four groups: brand, Library, Community, Projects
 - Floating `?` opens the how-to modal. On several pages that modal text still describes the removed Candidate/Student switch
-- EMO is an 88px draggable button, default bottom-right, position saved in `localStorage.srl-mentor-pos`. Chat panel is cream (`#FDFBF7`) with a teal header, which does not match the mint page background
+- EMO is an 88px draggable button, default bottom-right, position saved in `localStorage.srl-mentor-pos`. On screens under 1024px the default sits 80px above the bottom so it clears the portal bottom nav. Chat panel is cream (`#FDFBF7`) with a teal header, which does not match the mint page background
 - Static announcement popup is also cream, not mint
 - Instruction modal, guide button, and some page CSS files still carry older Smart Classroom styling
 
@@ -716,8 +726,12 @@ Catalog item URLs, when the rewrite works:
 - `/s/learn/{code}`
 - `/s/tool/{id}`
 - `/s/lab/{simId}`
+- `/s/squad/{slug}`
+- `/s/post/{slug}`
+- `/u/{handle}` public student portfolio
+- `/gigs/{slug}` public gig page
 
-Catalog skips `__SUBJECTS__` and unpublished courses. New Appwrite content can appear in the generated sitemap after the catalog cache, about 30 minutes, without a new HTML file. New simulators in `js/simulators.js` appear after deploy. Hash routes inside `/app/` are still not separate indexable pages. The crawlable substitutes are the static HTML pages and the `/s/...` pages.
+Catalog skips `__SUBJECTS__` and unpublished courses. New Appwrite content can appear in the generated sitemap after the catalog cache, about 30 minutes, without a new HTML file. New simulators in `js/simulators.js` appear after deploy. Hash routes inside `/app/` are `noindex`. The crawlable substitutes are the static HTML pages, `/s/...`, `/u/...`, and `/gigs/...`.
 
 ---
 
@@ -733,10 +747,11 @@ Server only:
 
 - `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_ID`, `APPWRITE_DATABASE_ID`, `APPWRITE_API_KEY`
 - `RESEND_API_KEY`, `RESEND_FROM`
-- `DIGEST_CRON_SECRET`
+- `DIGEST_CRON_SECRET` (minimum 16 characters). Optional alias: `CRON_SECRET`
 - `GROQ_API_KEY`, `GROQ_MODEL`
+- Optional fallbacks: `BKASH_NUMBER`, `ADMIN_ALERT_EMAIL`
 
-`.gitignore` excludes `.env`, `scripts/.env`, `competition-app/.env`, backups, and dumps. `app/` build output is committed in this repo, because Vercel serves the built portal from `app/`.
+`.gitignore` excludes `.env`, `.env.*` except `.env.example`, `scripts/.env`, `competition-app/.env*`, backups, dumps, logs, temp files, and `.vercel`. `app/` build output stays tracked, because Vercel serves the built portal from `app/`.
 
 ---
 
@@ -800,7 +815,7 @@ npm run build
 
 ### Cron
 
-`vercel.json` schedules `GET /api/cron/daily-digest` at `0 2 * * *` (08:00 Bangladesh time). The handler accepts `DIGEST_CRON_SECRET` or Vercel `CRON_SECRET`. Digest sending stays off until Mentor settings has “Enable daily digest cron” checked. One run sends at most 65 emails and skips anyone already sent today.
+`vercel.json` schedules `GET /api/cron/reminders` at `0 1 * * *` (07:00 Bangladesh time) and `GET /api/cron/daily-digest` at `0 2 * * *` (08:00 Bangladesh time). Both accept `DIGEST_CRON_SECRET` or Vercel `CRON_SECRET`. The 07:00 job sends workshop and competition reminders first, then profile reminders. The 08:00 job does the same, then the daily digest if that switch is on. All of these stay off until Admin → Mail reminders turns them on.
 
 ### Behavior fixes in this pass
 
@@ -835,6 +850,10 @@ node scripts/setup-league.js
 This was run once in this workspace. It created `mail_quota_daily`, `onboarding_surveys`, `member_profiles`, `collab_requests`, `squads`, `squad_members`, `squad_messages`, `community_posts`, `community_comments`, `community_votes`, and `content_reports`, added optional mentor settings, and seeded 4 official squads because `squads` was empty. Re-running it does not delete data and does not seed squads again if any squad already exists.
 
 League profile data lives in `member_profiles`, not on `profiles`, so the older profiles collection is unchanged.
+
+`profiles` stays the account table: `userId`, `fullName`, `email`, `role`, `showAsContributor`, `avatarUrl`. Rich League fields are not added there. `member_profiles` holds headline, bio, university, department, year, city, age, skills, interests, open-to goals, CV, projects, socials, and privacy. Email is read from `profiles` and shown only when that member turns on `showEmail`. Saving a League name also updates `profiles.fullName` so the two names stay aligned.
+
+On 20 December 2026 `member_profiles` was empty, so League People showed 0 cards even though `profiles` had 40 accounts. `node scripts/backfill-member-profiles.mjs` created one starter card per account and does not overwrite a profile that already exists. League People also creates any missing starter card on load. Incomplete cards still appear with the account name. Signed-in students with a low completeness score see a prompt to finish `/profile/edit`. Public People cards no longer show a completion percentage.
 
 New portal routes: `/league`, `/league/squad/:id`, `/profile/edit`, `/u/:userId`. `/leaderboard` redirects to `/league?tab=rankings`.
 
@@ -908,5 +927,115 @@ Owner checks before deploy:
 
 1. Confirm Admin → Site settings still has the bKash number
 2. Sign in locally, post a gig, apply from a second account, submit a Pro payment, then approve it in Admin → Revenue, verify, Gigs
-3. Hard-refresh `/app/` so `index-Cn89caVK.js` loads
+3. Hard-refresh `/app/` so `index-CARn1Ibz.js` loads
 4. Do not deploy until the owner asks
+
+---
+
+## 19. Profile progress and reminder mail
+
+Added 20 December 2026. Local until deploy. Nothing was committed.
+
+Setup, additive only:
+
+```bash
+node scripts/setup-reminders.js
+```
+
+This was run once in this workspace. It created `mail_receipts` and added optional flags `workshopReminderEnabled`, `competitionReminderEnabled`, and `eventMailOptOut`. Re-running it does not delete documents.
+
+Signed-in students with an incomplete profile see a Profile Progress bar on Dashboard, League, Profile Edit, and Onboarding. The bar lists all five unlocks: Gigs, AI matching, portfolio, 1-click registration, and Verified Student. A profile is treated as complete at 80%. Reminders stop at that point.
+
+Reminder cadence for incomplete profiles: first mail after 2 days, then 7, 14, and 28 days after the previous reminder. Sending stops when the profile reaches 80%, or when the student opts out. The longest-waiting students go first. If today's retention budget is used up, the rest stay in the queue for the next run.
+
+Workshop reminders go about 24 hours before start and again on the morning of the workshop. Competition reminders go about 3 days and 24 hours before the submission deadline, only to registered students who have not submitted. When a competition is completed, placed students get a results/certificate mail. `mail_receipts` blocks a second copy of the same reminder.
+
+Mail order:
+
+1. OTP, password reset, payment, contact — protected reserve of 35
+2. Workshop and competition reminders — event tier, before retention mail
+3. Profile reminders and daily digest — retention tier, paused once the day reaches 63 sends so OTP slots stay free
+
+Admin → Mail reminders shows today's budget, pending counts, independent on/off switches, HTML preview, and a test send to the admin email. Automation stays off until the owner turns a switch on. Preview and test do not mail the 40 students.
+
+Local dry run: `GET /api/cron/reminders?dry=1` with the cron secret counts who would be mailed and sends nothing.
+
+---
+
+## 20. League People directory redesign
+
+Added 20 December 2026. Local until deploy. Nothing was committed.
+
+League → People now shows a scannable card: avatar or initials, name, Verified / Pro / Top Rank, university · department · year · city, headline, two-line bio, Open To pills, up to five skill tags with `+N`, project count, gig rating, squad chips, social icon buttons, CV, Propose Collab, and Full Profile. Email appears only when that student turned on public email.
+
+Public cards never show a completion percentage. The signed-in owner can still see their own progress on the League page and on their own card. Complete or filled profiles sort above starter accounts. Starter accounts sit in a compact **New members** grid with avatar, name, View, and Connect.
+
+`/u/:userId` is the deeper portfolio: full bio, project cards, CV, skills, interests, Open To, competition placements when they exist, completed gigs and reviews, squads, and recent feed posts.
+
+Search sits with a visible **AI Match** action. Students can describe who they need in Bangla, Banglish, or English. Filter tabs and dropdowns use hairline mint borders. On mobile, EMO sits above the bottom navigation so Sign in / Me stays tappable.
+
+As of this pass the 40 live student profiles are still starter cards, so the directory opens on New members until someone fills `/profile/edit`. Hard-refresh `/app/` so `index-BvD89GHp.js` loads. Do not deploy until the owner asks.
+
+---
+
+## 21. Pre-launch security, AI isolation, and performance pass
+
+Added 20 December 2026. Local until deploy. Nothing was committed. Live Appwrite student records were not wiped.
+
+Closed holes:
+
+- Daily digest cron no longer accepts an empty `Authorization: Bearer` value
+- Unsubscribe tokens no longer fall back to a hardcoded secret
+- The same bKash TrxID cannot be reused across Learn orders and Pro/credit orders
+- Gig applications and workspace messages are hidden from strangers and other applicants
+- Profile, project, CV, gig, and feed links must be real `http`/`https` URLs. `javascript:` payloads are blocked
+- Admin UI and APIs trust only the Appwrite `admin` label
+- Feed posts, squad chat, collab proposals, and AI Match now have per-user rate limits
+- API errors no longer return internal Appwrite details
+
+AI:
+
+- Study Plan, weekly audit, and League Match load memory only for the signed-in JWT user
+- Public EMO chat does not read private study memory
+- Groq calls time out after 12 seconds and fall back instead of hanging
+- User and global AI caps are reserved before the model call
+
+Performance:
+
+- Admin screens, Dashboard, certificates, and Excel export load only when opened
+- Main portal bundle dropped from about 1.27 MB to about 417 KB
+- Browser API calls stop after 20 seconds with a retry message
+- Feed returns 12 posts per page
+
+Local checks confirmed cross-user study-plan isolation, duplicate TrxID rejection, cron denial, and 40 remaining live student cards. Hard-refresh `/app/` so `index-BncZL8vy.js` loads.
+
+---
+
+## 22. Crawlable SEO pages
+
+Added 20 December 2026. Local until deploy. Nothing was committed.
+
+Setup, additive only:
+
+```bash
+node scripts/setup-seo.js
+```
+
+This was run once in this workspace. It added optional `member_profiles.slug` and `member_profiles.allowSearchIndex`. Re-running it does not delete documents.
+
+Google and social crawlers can now read real HTML without JavaScript:
+
+- Student portfolios at `/u/{handle}` with Person/ProfilePage JSON-LD, `sameAs` social links, and Open Graph tags
+- Open gigs at `/gigs/{slug}` with JobPosting JSON-LD
+- Courses, labs, workshops, competitions, public squads, and showcase posts under `/s/...`
+
+Index rules:
+
+- A profile is indexed only when it is public, search-allowed, and has real details. Starter cards stay `noindex` and out of `sitemap.xml`
+- Only open, unexpired gigs enter the sitemap. Closed gigs stay `noindex`
+- Hidden email and age never appear on crawlable profile HTML
+- `/app/` is blocked in `robots.txt` because those screens are hash routes
+
+Share buttons in the portal copy the clean `/u/...` or `/gigs/...` URL. Admin → SEO shows indexed vs excluded counts.
+
+Local crawler checks passed for homepage, subjects, a complete profile, a starter profile, an open gig, a closed gig, `/sitemap.xml`, and `/robots.txt`. Temporary QA profile and gigs were deleted. Live directory is still 40 students. After deploy, open `https://www.catalyst-smart-classroom.me/sitemap.xml` and submit it in Google Search Console.

@@ -16,12 +16,14 @@ function secret() {
 }
 
 function sign(email) {
-  const key = secret() || 'srleague-digest';
+  const key = secret();
+  if (String(key).length < 16) return '';
   return createHmac('sha256', key).update(String(email).toLowerCase()).digest('hex').slice(0, 32);
 }
 
 function tokenOk(email, token) {
   const expected = sign(email);
+  if (!expected) return false;
   const left = Buffer.from(String(token || ''));
   const right = Buffer.from(expected);
   return left.length === right.length && timingSafeEqual(left, right);
@@ -87,7 +89,7 @@ async function savePref(existing, data) {
   }
 }
 
-async function buildDigest(user) {
+export async function buildDigest(user) {
   const catalog = await siteContext();
   let plan = null;
   let tasks = [];
@@ -334,11 +336,12 @@ export default async function handler(req, res) {
     return;
   }
 
-  if (req.method === 'GET' && (cronAuthorized(req) || String(req.headers.authorization || '') === `Bearer ${process.env.CRON_SECRET || ''}`)) {
+  if (req.method === 'GET' && cronAuthorized(req)) {
     const limits = await mentorLimits();
+    const { runAllReminders } = await import('../lib/reminders.js');
+    const reminders = await runAllReminders();
     const digest = limits.digestEnabled ? await runDigest() : { sent: 0, skipped: 0, failed: 0, remainingQuota: 0, reason: 'Digest is off' };
-    const nudges = await runProfileNudges();
-    res.status(200).json({ ok: true, digest, nudges });
+    res.status(200).json({ ok: true, reminders, digest, nudges: reminders.profile });
     return;
   }
 

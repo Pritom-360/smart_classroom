@@ -11,7 +11,7 @@ function rememberAccount(user, profile) {
         id: user.$id,
         name: profile?.fullName || user.name || user.email || 'Student',
         email: user.email || '',
-        admin: Boolean(user.labels?.includes('admin') || profile?.role === 'admin'),
+        admin: Boolean(user.labels?.includes('admin')),
       })
     );
   } catch {

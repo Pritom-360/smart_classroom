@@ -1,7 +1,10 @@
-import { fail, requireUser } from '../lib/guard.js';
+import { fail, requireUser, rateLimit } from '../lib/guard.js';
 import { aw, DB } from '../lib/guard.js';
 import { guardRequest } from '../lib/shield.js';
 import { clip, completeness, findOne, listAll, notify, parseJson, publicMember, scoreMatch, tags } from '../lib/league.js';
+import { ensureLeagueDirectory, ensureMemberProfile, syncAccountName } from '../lib/member-profile.js';
+import { safeHttpUrl, sanitizeSocials } from '../lib/safe.js';
+import { slugify } from '../lib/seo-pages.js';
 
 async function squadMap() {
   const [squads, members] = await Promise.all([
@@ -34,12 +37,14 @@ export default async function handler(req, res) {
     const view = String(req.query?.view || req.body?.view || '');
     if (req.method === 'GET') {
       if (view === 'people' || !view) {
-        const members = await listAll('member_profiles').catch(() => []);
+        const members = await ensureLeagueDirectory();
+        const accounts = await listAll('profiles').catch(() => []);
+        const accountByUser = new Map(accounts.map((row) => [row.userId, row]));
         const entitlements = await listAll('member_entitlements').catch(() => []);
         const trustByUser = new Map(entitlements.map((row) => [row.userId, row]));
         const { byUser } = await squadMap();
         const people = members.map((doc) => {
-          const person = publicMember(doc, byUser.get(doc.userId) || []);
+          const person = publicMember(doc, byUser.get(doc.userId) || [], accountByUser.get(doc.userId));
           if (!person) return null;
           const trust = trustByUser.get(doc.userId);
           return {
@@ -55,14 +60,40 @@ export default async function handler(req, res) {
       }
       if (view === 'profile') {
         const userId = String(req.query?.userId || '');
-        const doc = await findOne('member_profiles', 'userId', userId).catch(() => null);
+        const doc = await ensureMemberProfile(userId);
+        const account = await findOne('profiles', 'userId', userId).catch(() => null);
         const { byUser } = await squadMap();
-        const person = publicMember(doc, byUser.get(userId) || []);
+        const person = publicMember(doc, byUser.get(userId) || [], account);
         if (!person) {
           fail(res, 404, 'Profile is not public');
           return;
         }
         const trust = await findOne('member_entitlements', 'userId', userId).catch(() => null);
+        const [registrations, competitions, gigs, reviews, posts] = await Promise.all([
+          listAll('registrations').catch(() => []),
+          listAll('competitions').catch(() => []),
+          listAll('gigs').catch(() => []),
+          listAll('gig_reviews').catch(() => []),
+          listAll('community_posts').catch(() => []),
+        ]);
+        const badges = registrations
+          .filter((row) => row.userId === userId && (row.placement || row.status === 'winner' || row.status === 'runner_up' || row.certificateIssued))
+          .map((row) => ({
+            competition: competitions.find((item) => item.$id === row.competitionId)?.title || 'Competition',
+            placement: row.placement || null,
+            status: row.status,
+          }));
+        const gigHistory = gigs
+          .filter((row) => row.hiredUserId === userId && row.status === 'completed')
+          .map((row) => ({ id: row.$id, title: row.title, category: row.category }));
+        const gigReviews = reviews
+          .filter((row) => row.toUserId === userId)
+          .map((row) => ({ stars: row.stars, body: row.body }));
+        const recentPosts = posts
+          .filter((row) => row.userId === userId && row.status === 'published')
+          .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
+          .slice(0, 4)
+          .map((row) => ({ id: row.$id, title: row.title, body: row.body, flair: row.flair }));
         res.status(200).json({
           person: {
             ...person,
@@ -70,16 +101,25 @@ export default async function handler(req, res) {
             pro: Number(trust?.proUntil || 0) > Date.now(),
             gigsCompleted: Number(trust?.gigsCompleted || 0),
             ratingAvg: Number(trust?.ratingCount || 0) ? Math.round((Number(trust.ratingSum || 0) / Number(trust.ratingCount)) * 10) / 10 : 0,
+            badges,
+            gigHistory,
+            gigReviews,
+            recentPosts,
           },
         });
         return;
       }
       if (view === 'feed') {
+        const page = Math.max(1, Number(req.query?.page || 1));
+        const limit = Math.min(20, Math.max(5, Number(req.query?.limit || 12)));
         const posts = (await listAll('community_posts').catch(() => []))
           .filter((post) => post.status === 'published')
           .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        const slice = posts.slice((page - 1) * limit, page * limit);
         res.status(200).json({
-          posts: posts.map((post) => ({
+          page,
+          pages: Math.max(1, Math.ceil(posts.length / limit)),
+          posts: slice.map((post) => ({
             id: post.$id,
             userId: post.userId,
             displayName: post.displayName,
@@ -89,8 +129,8 @@ export default async function handler(req, res) {
             tags: tags(post.tags),
             university: post.university,
             city: post.city,
-            linkUrl: post.linkUrl,
-            imageUrls: parseJson(post.imageUrls, []),
+            linkUrl: safeHttpUrl(post.linkUrl, 500),
+            imageUrls: parseJson(post.imageUrls, []).map((url) => safeHttpUrl(url, 1000)).filter(Boolean),
             score: Number(post.score || 0),
             commentCount: Number(post.commentCount || 0),
             createdAt: post.createdAt,
@@ -130,10 +170,23 @@ export default async function handler(req, res) {
       fail(res, user.status, user.error);
       return;
     }
+    if (req.method === 'POST' && !rateLimit(`league:${user.userId}`, 30, 10 * 60 * 1000)) {
+      fail(res, 429, 'Too many requests');
+      return;
+    }
 
     if (req.method === 'GET' && view === 'me') {
-      const doc = await findOne('member_profiles', 'userId', user.userId).catch(() => null);
-      res.status(200).json({ profile: doc || null });
+      const doc = await ensureMemberProfile(user.userId, { name: user.name });
+      const account = await findOne('profiles', 'userId', user.userId).catch(() => null);
+      const trust = await findOne('member_entitlements', 'userId', user.userId).catch(() => null);
+      res.status(200).json({
+        profile: doc ? {
+          ...doc,
+          email: account?.email || user.email || '',
+          fullName: account?.fullName || user.name || '',
+          verified: Boolean(doc.verified || trust?.verifiedStudent),
+        } : null,
+      });
       return;
     }
     if (req.method === 'GET' && view === 'collabs') {
@@ -196,6 +249,7 @@ export default async function handler(req, res) {
         isPublicInLeague: body.privacy?.isPublicInLeague !== false,
         showEmail: Boolean(body.privacy?.showEmail),
         showAge: Boolean(body.privacy?.showAge),
+        allowSearchIndex: body.privacy?.allowSearchIndex !== false,
       };
       const data = {
         userId: user.userId,
@@ -209,20 +263,38 @@ export default async function handler(req, res) {
         interests: tags(body.interests).join(', '),
         skills: tags(body.skills).join(', '),
         openTo: tags(body.openTo).join(', '),
-        socials: JSON.stringify(body.socials || {}).slice(0, 1500),
-        cvUrl: /^https:\/\//.test(body.cvUrl || '') ? clip(body.cvUrl, 1000) : '',
-        projects: JSON.stringify(Array.isArray(body.projects) ? body.projects.slice(0, 5) : []).slice(0, 6000),
+        socials: JSON.stringify(sanitizeSocials(body.socials)).slice(0, 1500),
+        cvUrl: '',
+        projects: JSON.stringify(Array.isArray(body.projects) ? body.projects.slice(0, 5).map((item) => ({
+          title: clip(item.title, 80),
+          description: clip(item.description, 240),
+          url: safeHttpUrl(item.url, 500),
+        })) : []).slice(0, 6000),
         privacy: JSON.stringify(privacy),
         nudgeOptOut: Boolean(body.nudgeOptOut),
+        eventMailOptOut: Boolean(body.eventMailOptOut),
         updatedAt: Date.now(),
         createdAt: existing?.createdAt || Date.now(),
         verified: Boolean(existing?.verified),
         featured: Boolean(existing?.featured),
         lastRetentionMailAt: Number(existing?.lastRetentionMailAt || 0),
         nudgeCount: Number(existing?.nudgeCount || 0),
+        allowSearchIndex: privacy.allowSearchIndex,
       };
+      const wanted = slugify(body.slug || data.displayName) || slugify(user.userId) || user.userId;
+      const taken = (await listAll('member_profiles').catch(() => [])).some((row) => row.userId !== user.userId && (row.slug === wanted || slugify(row.displayName) === wanted));
+      data.slug = taken ? `${wanted}-${String(user.userId).slice(-4)}` : wanted;
       if (body.age) data.age = Math.min(80, Math.max(16, Number(body.age)));
+      if (body.cvData) {
+        const { saveCv } = await import('../lib/portal-data.js');
+        data.cvUrl = await saveCv(body.cvData);
+      } else if (safeHttpUrl(body.cvUrl, 1000)) {
+        data.cvUrl = safeHttpUrl(body.cvUrl, 1000);
+      } else {
+        data.cvUrl = existing?.cvUrl || '';
+      }
       data.profileCompleteness = completeness(data);
+      await syncAccountName(user.userId, data.displayName);
       if (existing) {
         await aw(`/databases/${DB}/collections/member_profiles/documents/${existing.$id}`, { method: 'PATCH', body: { data } });
       } else {
@@ -236,6 +308,10 @@ export default async function handler(req, res) {
     }
 
     if (op === 'collab.create') {
+      if (!rateLimit(`collab:${user.userId}`, 8, 60 * 60 * 1000)) {
+        fail(res, 429, 'Too many proposals. Try again later.');
+        return;
+      }
       const toUserId = clip(body.toUserId, 64);
       if (!toUserId || toUserId === user.userId) {
         fail(res, 400, 'Choose another student');
@@ -317,7 +393,7 @@ export default async function handler(req, res) {
             category: clip(body.category, 40),
             interests: tags(body.interests).join(', '),
             university: clip(body.university, 120),
-            inviteUrl: /^https:\/\//.test(body.inviteUrl || '') ? clip(body.inviteUrl, 500) : '',
+            inviteUrl: safeHttpUrl(body.inviteUrl, 500),
             visibility: body.visibility === 'request' ? 'request' : 'open',
             ownerId: user.userId,
             memberCount: 1,
@@ -347,6 +423,10 @@ export default async function handler(req, res) {
     }
 
     if (op === 'squad.message') {
+      if (!rateLimit(`squad:${user.userId}`, 40, 10 * 60 * 1000)) {
+        fail(res, 429, 'Too many messages');
+        return;
+      }
       const membership = (await listAll('squad_members')).find((row) => row.squadId === body.squadId && row.userId === user.userId && row.status === 'active');
       if (!membership) {
         fail(res, 403, 'Join this squad to send a message');
@@ -376,6 +456,10 @@ export default async function handler(req, res) {
     }
 
     if (op === 'post.create') {
+      if (!rateLimit(`feed:${user.userId}`, 8, 60 * 60 * 1000)) {
+        fail(res, 429, 'Too many posts. Try again later.');
+        return;
+      }
       const { saveImage } = await import('../lib/portal-data.js');
       const images = [];
       for (const item of (Array.isArray(body.images) ? body.images : []).slice(0, 2)) {
@@ -384,7 +468,7 @@ export default async function handler(req, res) {
           fail(res, 400, 'Videos are not allowed—share a link or up to 2 images');
           return;
         }
-        if (/^https:\/\//.test(raw)) images.push(raw);
+        if (safeHttpUrl(raw, 1000)) images.push(safeHttpUrl(raw, 1000));
         else if (/^data:image\/(jpeg|png|webp);base64,/i.test(raw)) {
           const url = await saveImage(raw);
           if (url) images.push(url);
@@ -403,7 +487,7 @@ export default async function handler(req, res) {
             tags: tags(body.tags).join(', '),
             university: clip(body.university, 120),
             city: clip(body.city, 40),
-            linkUrl: /^https:\/\//.test(body.linkUrl || '') ? clip(body.linkUrl, 500) : '',
+            linkUrl: safeHttpUrl(body.linkUrl, 500),
             imageUrls: JSON.stringify(images),
             score: 0,
             commentCount: 0,
@@ -506,7 +590,7 @@ async function contactCard(userId) {
   return {
     userId,
     displayName: profile?.displayName || account?.fullName || 'Student',
-    socials: parseJson(profile?.socials, {}),
+    socials: sanitizeSocials(parseJson(profile?.socials, {})),
     email: privacy.showEmail ? account?.email || '' : '',
   };
 }

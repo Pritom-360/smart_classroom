@@ -3,6 +3,7 @@ import { guardRequest } from '../lib/shield.js';
 import { billingSettings, getEntitlement, grantOrder, isPro, publicTrust } from '../lib/platform.js';
 import { getSettings, notifyOne, upsertDoc } from '../lib/portal-data.js';
 import { listAll } from '../lib/league.js';
+import { publicError, trxTaken } from '../lib/safe.js';
 
 export default async function handler(req, res) {
   if (!(await guardRequest(req, res))) return;
@@ -65,6 +66,10 @@ export default async function handler(req, res) {
       fail(res, 400, 'Enter the bKash TrxID');
       return;
     }
+    if (await trxTaken(transactionId)) {
+      fail(res, 409, 'This TrxID was already used');
+      return;
+    }
     if (kind === 'boost' && !req.body?.gigId) {
       fail(res, 400, 'Choose the gig to boost');
       return;
@@ -85,7 +90,8 @@ export default async function handler(req, res) {
     await notifyOne(user.email, 'Payment received. Admin will confirm your SRLeague purchase.', '/pro');
     res.status(200).json({ ok: true, orderId: order.$id, status: 'PENDING', amount: prices[kind] });
   } catch (error) {
-    fail(res, error.status || 500, error.message || 'Billing failed');
+    const safe = publicError(error, 'Billing failed');
+    fail(res, safe.status, safe.error);
   }
 }
 

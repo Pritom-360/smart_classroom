@@ -27,6 +27,8 @@ async function settings() {
       ceiling: Math.min(98, Math.max(40, Number(doc.mailDailyCeiling || defaults.ceiling))),
       digestEnabled: Boolean(doc.digestEnabled),
       profileNudgeEnabled: Boolean(doc.profileNudgeEnabled),
+      workshopReminderEnabled: Boolean(doc.workshopReminderEnabled),
+      competitionReminderEnabled: Boolean(doc.competitionReminderEnabled),
     };
   } catch {
     return defaults;
@@ -68,6 +70,8 @@ export async function readMailBudget() {
     otpReserve,
     digestEnabled: cfg.digestEnabled,
     profileNudgeEnabled: cfg.profileNudgeEnabled,
+    workshopReminderEnabled: cfg.workshopReminderEnabled,
+    competitionReminderEnabled: cfg.competitionReminderEnabled,
   };
 }
 
@@ -76,6 +80,10 @@ function tierField(tier) {
   if (tier === 'RETENTION') return 'retentionSent';
   if (tier === 'BROADCAST') return 'broadcastSent';
   return 'criticalSent';
+}
+
+export function mailGate(budget, tier) {
+  return allowed(budget, tier);
 }
 
 function allowed(budget, tier) {

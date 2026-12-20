@@ -188,6 +188,34 @@ async function main() {
         await runApi(req, res, url);
         return;
       }
+      if (pathname === '/robots.txt') {
+        url.pathname = '/api/catalog';
+        url.searchParams.set('view', 'robots');
+        await runApi(req, res, url);
+        return;
+      }
+      const profilePage = pathname.match(/^\/u\/([^/]+)\/?$/);
+      if (profilePage) {
+        url.pathname = '/api/catalog';
+        url.searchParams.set('view', 'profile');
+        url.searchParams.set('id', decodeURIComponent(profilePage[1]));
+        await runApi(req, res, url);
+        return;
+      }
+      if (pathname === '/gigs' || pathname === '/gigs/') {
+        url.pathname = '/api/catalog';
+        url.searchParams.set('view', 'gigs');
+        await runApi(req, res, url);
+        return;
+      }
+      const gigPage = pathname.match(/^\/gigs\/([^/]+)\/?$/);
+      if (gigPage) {
+        url.pathname = '/api/catalog';
+        url.searchParams.set('view', 'gig');
+        url.searchParams.set('id', decodeURIComponent(gigPage[1]));
+        await runApi(req, res, url);
+        return;
+      }
       const catalogPage = pathname.match(/^\/s\/([^/]+)\/([^/]+)\/?$/);
       if (catalogPage) {
         url.pathname = '/api/catalog';

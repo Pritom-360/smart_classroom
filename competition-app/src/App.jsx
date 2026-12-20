@@ -1,58 +1,59 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
 
-// Views
 import Hub from './views/Hub';
 import CompetitionDetails from './views/CompetitionDetails';
 import Login from './views/Login';
 import Register from './views/Register';
-import UserDashboard from './views/UserDashboard';
-import AdminPanel from './views/AdminPanel';
-import AdminCreateCompetition from './views/AdminCreateCompetition';
-import AdminResults from './views/AdminResults';
-import ResetPassword from './views/ResetPassword';
-import AdminCourses from './views/AdminCourses';
-import AdminContributions from './views/AdminContributions';
-import AdminMail from './views/AdminMail';
-import AdminSecurity from './views/AdminSecurity';
-import AdminBroadcast from './views/AdminBroadcast';
-import AdminSeo from './views/AdminSeo';
-import AdminMentor from './views/AdminMentor';
-import Welcome from './views/Welcome';
-import StudyLibrary from './views/StudyLibrary';
-import Contribute from './views/Contribute';
-import Viewer from './views/Viewer';
 import CourseCatalog from './views/CourseCatalog';
-import MyCourses from './views/MyCourses';
-import Classroom from './views/Classroom';
 import CartCheckout from './views/CartCheckout';
 import Workshops from './views/Workshops';
-import AdminPortal from './views/AdminPortal';
-import AdminHome from './views/AdminHome';
-import AdminUsers from './views/AdminUsers';
-import AdminResources from './views/AdminResources';
-import AdminSettings from './views/AdminSettings';
-import AdminSurveys from './views/AdminSurveys';
-import AdminCommunity from './views/AdminCommunity';
 import League from './views/League';
-import ProfileEdit from './views/ProfileEdit';
-import PublicProfile from './views/PublicProfile';
-import SquadRoom from './views/SquadRoom';
 import Gigs from './views/Gigs';
-import GigDetail from './views/GigDetail';
-import ProPass from './views/ProPass';
-import VerifyStudent from './views/VerifyStudent';
-import AdminPlatform from './views/AdminPlatform';
 import BottomNav from './components/BottomNav';
 import OnboardingGate from './components/OnboardingGate';
-import AdminLayout from './components/AdminLayout';
 import RouteTitle from './components/RouteTitle';
 import CartDrawer from './components/CartDrawer';
 import BroadcastPopup from './components/BroadcastPopup';
 import { CartProvider } from './portal/CartContext';
+
+const UserDashboard = lazy(() => import('./views/UserDashboard'));
+const AdminPanel = lazy(() => import('./views/AdminPanel'));
+const AdminCreateCompetition = lazy(() => import('./views/AdminCreateCompetition'));
+const AdminResults = lazy(() => import('./views/AdminResults'));
+const ResetPassword = lazy(() => import('./views/ResetPassword'));
+const AdminCourses = lazy(() => import('./views/AdminCourses'));
+const AdminContributions = lazy(() => import('./views/AdminContributions'));
+const AdminMail = lazy(() => import('./views/AdminMail'));
+const AdminSecurity = lazy(() => import('./views/AdminSecurity'));
+const AdminBroadcast = lazy(() => import('./views/AdminBroadcast'));
+const AdminSeo = lazy(() => import('./views/AdminSeo'));
+const AdminMentor = lazy(() => import('./views/AdminMentor'));
+const Welcome = lazy(() => import('./views/Welcome'));
+const StudyLibrary = lazy(() => import('./views/StudyLibrary'));
+const Contribute = lazy(() => import('./views/Contribute'));
+const Viewer = lazy(() => import('./views/Viewer'));
+const MyCourses = lazy(() => import('./views/MyCourses'));
+const Classroom = lazy(() => import('./views/Classroom'));
+const AdminPortal = lazy(() => import('./views/AdminPortal'));
+const AdminHome = lazy(() => import('./views/AdminHome'));
+const AdminUsers = lazy(() => import('./views/AdminUsers'));
+const AdminResources = lazy(() => import('./views/AdminResources'));
+const AdminSettings = lazy(() => import('./views/AdminSettings'));
+const AdminSurveys = lazy(() => import('./views/AdminSurveys'));
+const AdminCommunity = lazy(() => import('./views/AdminCommunity'));
+const ProfileEdit = lazy(() => import('./views/ProfileEdit'));
+const PublicProfile = lazy(() => import('./views/PublicProfile'));
+const SquadRoom = lazy(() => import('./views/SquadRoom'));
+const GigDetail = lazy(() => import('./views/GigDetail'));
+const ProPass = lazy(() => import('./views/ProPass'));
+const VerifyStudent = lazy(() => import('./views/VerifyStudent'));
+const AdminPlatform = lazy(() => import('./views/AdminPlatform'));
+const AdminMailOps = lazy(() => import('./views/AdminMailOps'));
+const AdminLayout = lazy(() => import('./components/AdminLayout'));
 
 const LoadingSpinner = () => (
   <div className="min-h-[60vh] flex items-center justify-center">
@@ -67,9 +68,9 @@ const ProtectedRoute = ({ children }) => {
 };
 
 const AdminRoute = ({ children }) => {
-  const { user, profile, loading } = useAuth();
+  const { user, loading } = useAuth();
   if (loading) return <LoadingSpinner />;
-  const isAdmin = Boolean(user?.labels?.includes('admin') || profile?.role === 'admin');
+  const isAdmin = Boolean(user?.labels?.includes('admin'));
   return isAdmin ? children : <Navigate to="/" replace />;
 };
 
@@ -85,6 +86,7 @@ export default function App() {
           <Header />
           <CartDrawer />
           <main className="flex-grow pb-20 lg:pb-0">
+            <Suspense fallback={<LoadingSpinner />}>
             <Routes>
               {/* Portal home + compete */}
               <Route path="/" element={<Hub />} />
@@ -158,10 +160,12 @@ export default function App() {
                 <Route path="broadcasts" element={<AdminBroadcast />} />
                 <Route path="settings" element={<AdminSettings />} />
                 <Route path="mail" element={<AdminMail />} />
+                <Route path="mail-ops" element={<AdminMailOps />} />
               </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </main>
           <Footer />
           <BottomNav />

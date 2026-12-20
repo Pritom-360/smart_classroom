@@ -3,6 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../portal/client';
 import RankingsHub from './RankingsHub';
+import ProfileProgress from '../components/ProfileProgress';
+import PeopleCard from '../components/PeopleCard';
+import { isActiveProfile } from '../components/SocialButtons';
 
 const TABS = ['people', 'squads', 'feed', 'proposals', 'rankings'];
 
@@ -52,6 +55,9 @@ export default function League() {
   const [squads, setSquads] = useState([]);
   const [posts, setPosts] = useState([]);
   const [query, setQuery] = useState('');
+  const [university, setUniversity] = useState('');
+  const [openTo, setOpenTo] = useState('');
+  const [sort, setSort] = useState('complete');
   const [matchText, setMatchText] = useState('');
   const [matches, setMatches] = useState([]);
   const [msg, setMsg] = useState('');
@@ -85,13 +91,33 @@ export default function League() {
 
   const visiblePeople = useMemo(() => {
     const q = query.toLowerCase();
-    return people.filter((person) => !q || `${person.displayName} ${person.headline} ${person.university} ${(person.skills || []).join(' ')}`.toLowerCase().includes(q));
-  }, [people, query]);
+    const rows = people.filter((person) => {
+      const hay = `${person.displayName} ${person.headline} ${person.university} ${person.department} ${person.city} ${(person.skills || []).join(' ')} ${(person.interests || []).join(' ')} ${(person.openTo || []).join(' ')}`.toLowerCase();
+      if (q && !hay.includes(q)) return false;
+      if (university && person.university !== university) return false;
+      if (openTo && !(person.openTo || []).includes(openTo)) return false;
+      return true;
+    });
+    return rows.sort((a, b) => {
+      const active = Number(isActiveProfile(b)) - Number(isActiveProfile(a));
+      if (active) return active;
+      if (sort === 'name') return String(a.displayName).localeCompare(String(b.displayName));
+      if (sort === 'verified') return Number(b.verified) - Number(a.verified) || b.profileCompleteness - a.profileCompleteness;
+      return b.profileCompleteness - a.profileCompleteness || Number(b.createdAt || 0) - Number(a.createdAt || 0);
+    });
+  }, [people, query, university, openTo, sort]);
+
+  const activePeople = visiblePeople.filter(isActiveProfile);
+  const newPeople = visiblePeople.filter((person) => !isActiveProfile(person));
+
+  const universities = [...new Set(people.map((person) => person.university).filter(Boolean))];
+  const openOptions = [...new Set(people.flatMap((person) => person.openTo || []))];
+  const me = people.find((person) => person.userId === user?.$id);
 
   const setTab = (next) => setParams({ tab: next });
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 space-y-5">
+    <div className="max-w-6xl mx-auto px-4 py-8 space-y-5 overflow-x-hidden">
       <div>
         <p className="text-xs uppercase tracking-wide text-[#0F766E]">SRLeague Network</p>
         <h1 className="font-display text-4xl">League</h1>
@@ -99,20 +125,28 @@ export default function League() {
       </div>
       <div className="flex flex-wrap gap-2">
         {TABS.map((item) => (
-          <button key={item} type="button" onClick={() => setTab(item)} className={`h-9 px-3 rounded-lg text-sm capitalize ${tab === item ? 'bg-[#0F766E] text-white' : 'border'}`}>
+          <button key={item} type="button" onClick={() => setTab(item)} className={`h-9 px-3 rounded-lg text-sm capitalize ${tab === item ? 'bg-[#0F766E] text-white' : 'border border-[#0F1C1A]/10 dark:border-white/10'}`}>
             {item}{item === 'proposals' && unread > 0 ? ` (${unread})` : ''}
           </button>
         ))}
-        {user && <Link to="/profile/edit" className="h-9 px-3 rounded-lg border inline-flex items-center text-sm">Edit profile</Link>}
+        {user && <Link to="/profile/edit" className="h-9 px-3 rounded-lg border border-[#0F1C1A]/10 dark:border-white/10 inline-flex items-center text-sm">Edit profile</Link>}
       </div>
       {msg && <p className="text-sm text-[#DC2626]">{msg}</p>}
 
       {tab === 'people' && (
         <div className="space-y-4">
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, skill, university" className="w-full h-10 rounded-lg border px-3 bg-transparent" />
-          {user && (
-            <form className="flex flex-wrap gap-2" onSubmit={async (event) => {
+          {user && <ProfileProgress compact />}
+          <div className="rounded-2xl border border-[#0F1C1A]/8 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#12201D] p-3 space-y-2">
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, skill, university, interest" className="min-w-0 flex-1 h-10 rounded-lg border border-[#0F1C1A]/10 dark:border-white/10 px-3 bg-transparent" />
+              <button type="button" onClick={() => document.getElementById('ai-match')?.focus()} className="h-10 px-4 rounded-lg bg-[#0F766E] text-white text-sm shrink-0">AI Match</button>
+            </div>
+            <form id="ai-match-form" className="flex flex-col sm:flex-row gap-2" onSubmit={async (event) => {
               event.preventDefault();
+              if (!user) {
+                setMsg('Sign in to use AI Match.');
+                return;
+              }
               try {
                 const data = await api('/api/league-match', { auth: true, method: 'POST', body: { query: matchText } });
                 setMatches(data.matches || []);
@@ -121,38 +155,48 @@ export default function League() {
                 setMsg(error.message);
               }
             }}>
-              <input value={matchText} onChange={(event) => setMatchText(event.target.value)} placeholder="Find my match, Banglish or English" className="flex-1 min-w-[12rem] h-10 rounded-lg border px-3 bg-transparent" />
-              <button className="h-10 px-4 rounded-lg bg-[#0F766E] text-white">Find my match</button>
+              <input id="ai-match" value={matchText} onChange={(event) => setMatchText(event.target.value)} placeholder="Describe who you need, Bangla, Banglish, or English" className="min-w-0 flex-1 h-10 rounded-lg border border-[#0F1C1A]/10 dark:border-white/10 px-3 bg-transparent" />
+              <button className="h-10 px-4 rounded-lg border border-[#0F766E] text-[#0F766E] text-sm shrink-0">Find matches</button>
             </form>
-          )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <select value={university} onChange={(event) => setUniversity(event.target.value)} className="h-10 w-full sm:w-auto max-w-full rounded-lg border border-[#0F1C1A]/10 dark:border-white/10 px-3 bg-transparent">
+              <option value="">All universities</option>
+              {universities.map((item) => <option key={item}>{item}</option>)}
+            </select>
+            <select value={openTo} onChange={(event) => setOpenTo(event.target.value)} className="h-10 w-full sm:w-auto max-w-full rounded-lg border border-[#0F1C1A]/10 dark:border-white/10 px-3 bg-transparent">
+              <option value="">Open to anything</option>
+              {openOptions.map((item) => <option key={item}>{item}</option>)}
+            </select>
+            <select value={sort} onChange={(event) => setSort(event.target.value)} className="h-10 w-full sm:w-auto max-w-full rounded-lg border border-[#0F1C1A]/10 dark:border-white/10 px-3 bg-transparent">
+              <option value="complete">Most complete</option>
+              <option value="name">Name</option>
+              <option value="verified">Verified first</option>
+            </select>
+          </div>
+          <p className="text-xs text-[#6B7C77]">{visiblePeople.length} students in League</p>
           {matches.length > 0 && (
-            <div className="rounded-2xl border p-4 space-y-2">
+            <div className="rounded-2xl border border-[#0F1C1A]/8 dark:border-white/10 p-4 space-y-2">
               <h2 className="font-medium">Suggested matches</h2>
               {matches.map((item) => (
                 <p key={item.userId} className="text-sm"><Link className="underline" to={`/u/${item.userId}`}>{item.displayName || item.userId}</Link> — {item.reason} {item.pitch}</p>
               ))}
             </div>
           )}
-          <div className="grid md:grid-cols-2 gap-3">
-            {visiblePeople.map((person) => (
-              <article key={person.userId} className="rounded-2xl border border-[#0F1C1A]/10 bg-[#FFFFFF] dark:bg-[#12201D] p-4 space-y-2">
-                <div className="flex justify-between gap-2">
-                  <div>
-                    <h2 className="font-medium">{person.displayName} {person.verified ? '· Verified' : ''} {person.pro ? '· Pro' : ''}</h2>
-                    <p className="text-sm text-[#4A5C58]">{person.headline || 'League member'}</p>
-                  </div>
-                  <span className="text-xs text-[#0F766E]">{person.profileCompleteness}%</span>
-                </div>
-                <p className="text-xs text-[#6B7C77]">{[person.university, person.academicYear, person.city].filter(Boolean).join(' · ')}</p>
-                <div className="flex flex-wrap gap-1">{(person.openTo || []).map((item) => <span key={item} className="text-xs px-2 py-1 rounded-full bg-[#E8F0EE] dark:bg-[#1A2B27]">{item}</span>)}</div>
-                <div className="flex flex-wrap gap-1">{(person.skills || []).slice(0, 4).map((item) => <span key={item} className="text-xs underline">{item}</span>)}</div>
-                <div className="flex gap-2">
-                  <Link to={`/u/${person.userId}`} className="text-sm underline">View profile</Link>
-                  {user && user.$id !== person.userId && <button type="button" className="text-sm underline" onClick={() => setCollab(person)}>Propose collab</button>}
-                </div>
-              </article>
-            ))}
-          </div>
+          {activePeople.length > 0 && (
+            <div className="grid md:grid-cols-2 gap-3">
+              {activePeople.map((person) => <PeopleCard key={person.userId} person={person} user={user} onCollab={setCollab} />)}
+            </div>
+          )}
+          {newPeople.length > 0 && (
+            <section className="space-y-2">
+              <h2 className="font-medium">New members</h2>
+              <p className="text-xs text-[#6B7C77]">Recently joined students. Their cards fill in as they add skills and projects.</p>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {newPeople.map((person) => <PeopleCard key={person.userId} person={person} user={user} onCollab={setCollab} compact />)}
+              </div>
+            </section>
+          )}
         </div>
       )}
 

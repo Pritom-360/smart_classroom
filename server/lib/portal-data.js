@@ -318,7 +318,7 @@ export async function notifyOne(email, message, link) {
 
 export async function saveImage(dataUrl) {
   if (!dataUrl) return '';
-  if (/^https?:\/\//i.test(dataUrl)) return dataUrl.slice(0, 1000);
+  if (/^https:\/\//i.test(dataUrl)) return dataUrl.slice(0, 1000);
   const match = String(dataUrl).match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/i);
   if (!match || !KEY) return '';
   const bytes = Buffer.from(match[2], 'base64');
@@ -331,6 +331,30 @@ export async function saveImage(dataUrl) {
   const form = new FormData();
   form.append('fileId', fileId);
   form.append('file', new Blob([bytes], { type: match[1] }), 'upload.jpg');
+  const res = await fetch(`${ENDPOINT}/storage/buckets/course-files/files`, {
+    method: 'POST',
+    headers: { 'X-Appwrite-Project': PROJECT, 'X-Appwrite-Key': KEY },
+    body: form,
+  });
+  if (!res.ok) return '';
+  return `${ENDPOINT}/storage/buckets/course-files/files/${fileId}/view?project=${PROJECT}`;
+}
+
+export async function saveCv(dataUrl) {
+  if (!dataUrl) return '';
+  if (/^https:\/\//i.test(dataUrl)) return dataUrl.slice(0, 1000);
+  const match = String(dataUrl).match(/^data:(application\/pdf);base64,(.+)$/i);
+  if (!match || !KEY) return '';
+  const bytes = Buffer.from(match[2], 'base64');
+  if (bytes.length > 1500000) {
+    const err = new Error('CV must be under 1.5 MB');
+    err.status = 400;
+    throw err;
+  }
+  const fileId = `cv${Date.now().toString(36)}`;
+  const form = new FormData();
+  form.append('fileId', fileId);
+  form.append('file', new Blob([bytes], { type: 'application/pdf' }), 'cv.pdf');
   const res = await fetch(`${ENDPOINT}/storage/buckets/course-files/files`, {
     method: 'POST',
     headers: { 'X-Appwrite-Project': PROJECT, 'X-Appwrite-Key': KEY },

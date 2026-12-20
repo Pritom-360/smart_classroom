@@ -24,6 +24,7 @@ const groups = [
       ['/admin/community', 'Community & squads'],
       ['/admin/platform', 'Revenue, verify, Gigs'],
       ['/admin/broadcasts', 'Broadcasts & digest'],
+      ['/admin/mail-ops', 'Mail reminders'],
     ],
   },
   {

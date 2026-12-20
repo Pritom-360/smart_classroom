@@ -10,7 +10,7 @@ lerna-debug.log*
 # Node dependency directory
 node_modules/
 
-# Production build directories
+# Production build directories. Keep /app tracked: Vercel serves the built portal from there.
 dist/
 dist-ssr/
 build/
@@ -22,6 +22,7 @@ out/
 !.vscode/extensions.json
 .idea/
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
@@ -31,32 +32,31 @@ out/
 
 # Environment files and credentials. Real values stay on this machine and in Vercel.
 .env
-scripts/.env
-competition-app/.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.env.development
-.env.test
-.env.production
 .env.*
 !.env.example
+!**/.env.example
+scripts/.env
+competition-app/.env
+competition-app/.env.*
 *.pem
 *.key
 *.cert
 *.pfx
+credentials.json
+service-account*.json
 
-# Local database dumps and one-off exports. These can contain student emails.
+# Local database dumps, backups, and exports. These can contain student emails.
 backups/
+dumps/
 *.dump
 *.sql
+*.bak
 
-# Old build output. The live portal is built into /app.
+# Old Vite output. The live portal is built into /app.
 competition-app/dist/
 .vercel/
 
-# Temporary/scratch files
+# Temporary, scratch, and local test artifacts
 scratch/
 temp/
 tmp/
@@ -65,3 +65,5 @@ tmp/
 inspect_db.js
 test_query.js
 check_schema.js
+coverage/
+.cache/

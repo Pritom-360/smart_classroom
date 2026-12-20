@@ -43,13 +43,13 @@ export default async function handler(req, res) {
         method: 'PATCH',
         body: {
           data: {
-            proMonthPrice: Number(body.proMonthPrice || 99),
-            proSemesterPrice: Number(body.proSemesterPrice || 249),
-            creditPackPrice: Number(body.creditPackPrice || 50),
-            creditPackSize: Number(body.creditPackSize || 10),
-            boostPrice: Number(body.boostPrice || 49),
-            freeProposals: Number(body.freeProposals || 3),
-            proProposalCredits: Number(body.proProposalCredits || 8),
+            proMonthPrice: Math.max(1, Number(body.proMonthPrice || 99)),
+            proSemesterPrice: Math.max(1, Number(body.proSemesterPrice || 249)),
+            creditPackPrice: Math.max(1, Number(body.creditPackPrice || 50)),
+            creditPackSize: Math.max(1, Number(body.creditPackSize || 10)),
+            boostPrice: Math.max(1, Number(body.boostPrice || 49)),
+            freeProposals: Math.max(0, Number(body.freeProposals || 3)),
+            proProposalCredits: Math.max(0, Number(body.proProposalCredits || 8)),
           },
         },
       });
@@ -60,6 +60,12 @@ export default async function handler(req, res) {
       const order = await aw(`/databases/${DB}/collections/billing_orders/documents/${body.id}`);
       if (order.status !== 'PENDING') {
         fail(res, 400, 'Order is not pending');
+        return;
+      }
+      await upsertDoc('billing_orders', order.$id, { status: 'APPROVING' });
+      const locked = await aw(`/databases/${DB}/collections/billing_orders/documents/${order.$id}`);
+      if (locked.status !== 'APPROVING') {
+        fail(res, 409, 'Order is already being processed');
         return;
       }
       await grantOrder(order);
@@ -107,6 +113,6 @@ export default async function handler(req, res) {
     }
     fail(res, 400, 'Unknown admin action');
   } catch (error) {
-    fail(res, 500, error.detail || 'Admin platform request failed');
+    fail(res, 500, 'Admin platform request failed');
   }
 }

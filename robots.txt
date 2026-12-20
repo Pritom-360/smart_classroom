@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /app/
 
 Sitemap: https://www.catalyst-smart-classroom.me/sitemap.xml

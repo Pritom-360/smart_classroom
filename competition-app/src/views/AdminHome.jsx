@@ -54,6 +54,7 @@ export default function AdminHome() {
         <Link className="underline" to="/admin/broadcasts">Broadcasts</Link>
         <Link className="underline" to="/admin/mail">Legacy mail center</Link>
         <Link className="underline" to="/admin/platform">Revenue, verify, Gigs</Link>
+        <Link className="underline" to="/admin/mail-ops">Mail reminders</Link>
       </div>
     </div>
   );

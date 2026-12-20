@@ -15,6 +15,8 @@ import {
   tags,
 } from '../lib/platform.js';
 import { notifyOne, upsertDoc } from '../lib/portal-data.js';
+import { publicError, safeHttpUrl } from '../lib/safe.js';
+import { gigSlug } from '../lib/seo-pages.js';
 
 async function trustMap() {
   const rows = await listAll('member_entitlements').catch(() => []);
@@ -24,6 +26,7 @@ async function trustMap() {
 function publicGig(doc, trust) {
   return {
     id: doc.$id,
+    slug: gigSlug(doc),
     posterId: doc.posterId,
     posterName: doc.posterName,
     title: doc.title,
@@ -34,7 +37,7 @@ function publicGig(doc, trust) {
     deadline: doc.deadline || '',
     urgency: doc.urgency,
     skills: tags(doc.skills),
-    referenceUrl: doc.referenceUrl || '',
+    referenceUrl: safeHttpUrl(doc.referenceUrl, 500),
     status: doc.status,
     boosted: Number(doc.boostedUntil || 0) > Date.now(),
     applicantCount: Number(doc.applicantCount || 0),
@@ -76,20 +79,22 @@ export default async function handler(req, res) {
         fail(res, 404, 'Gig not found');
         return;
       }
-      const applications = (await listAll('gig_applications').catch(() => []))
-        .filter((row) => row.gigId === gig.$id)
+      const viewer = await requireUser(req);
+      const rows = (await listAll('gig_applications').catch(() => [])).filter((row) => row.gigId === gig.$id);
+      const applications = rows
+        .filter((row) => viewer.ok && (gig.posterId === viewer.userId || row.userId === viewer.userId))
         .map((row) => ({
           id: row.$id,
           userId: row.userId,
           displayName: row.displayName,
           pitch: row.pitch,
           turnaround: row.turnaround,
-          portfolioUrl: row.portfolioUrl,
+          portfolioUrl: safeHttpUrl(row.portfolioUrl, 500),
           status: row.status,
           trust: trusts.get(row.userId) || publicTrust(null),
         }))
         .sort((a, b) => Number(b.trust.pro) - Number(a.trust.pro) || Number(b.trust.verifiedStudent) - Number(a.trust.verifiedStudent) || b.trust.trustScore - a.trust.trustScore);
-      res.status(200).json({ gig: publicGig(gig, trusts), applications });
+      res.status(200).json({ gig: publicGig(gig, trusts), applications, applicantCount: rows.length });
       return;
     }
 
@@ -139,7 +144,9 @@ export default async function handler(req, res) {
       }
       const messages = (await listAll('gig_messages').catch(() => []))
         .filter((row) => row.gigId === gig.$id)
-        .sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+        .filter((row) => gig.posterId === user.userId || gig.hiredUserId === user.userId || row.userId === user.userId || row.userId === gig.posterId || (gig.hiredUserId && row.userId === gig.hiredUserId))
+        .sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0))
+        .map((row) => ({ ...row, linkUrl: safeHttpUrl(row.linkUrl, 500), imageUrl: safeHttpUrl(row.imageUrl, 1000) }));
       res.status(200).json({ messages });
       return;
     }
@@ -174,7 +181,7 @@ export default async function handler(req, res) {
         deadline: clip(body.deadline, 40),
         urgency: ['normal', 'soon', 'urgent'].includes(body.urgency) ? body.urgency : 'normal',
         skills: tags(body.skills).join(', '),
-        referenceUrl: /^https?:\/\//.test(body.referenceUrl || '') ? clip(body.referenceUrl, 500) : '',
+        referenceUrl: safeHttpUrl(body.referenceUrl, 500),
         status: 'open',
         boostedUntil: 0,
         applicantCount: 0,
@@ -209,7 +216,7 @@ export default async function handler(req, res) {
         displayName: identity.name || 'Student',
         pitch: clip(body.pitch, 600) || `I can help with ${gig.title}.`,
         turnaround: clip(body.turnaround, 80) || '3 days',
-        portfolioUrl: /^https?:\/\//.test(body.portfolioUrl || identity.cvUrl || '') ? clip(body.portfolioUrl || identity.cvUrl, 500) : '',
+        portfolioUrl: safeHttpUrl(body.portfolioUrl || identity.cvUrl, 500),
         status: 'pending',
         createdAt: Date.now(),
       });
@@ -257,7 +264,7 @@ export default async function handler(req, res) {
         userId: user.userId,
         displayName: identity.name || 'Student',
         body: clip(body.body, 800),
-        linkUrl: /^https?:\/\//.test(body.linkUrl || '') ? clip(body.linkUrl, 500) : '',
+        linkUrl: safeHttpUrl(body.linkUrl, 500),
         imageUrl,
         createdAt: Date.now(),
       });
@@ -269,6 +276,10 @@ export default async function handler(req, res) {
       const gig = await aw(`/databases/${DB}/collections/gigs/documents/${body.gigId}`).catch(() => null);
       if (!gig || (gig.posterId !== user.userId && gig.hiredUserId !== user.userId)) {
         fail(res, 403, 'Only the client or hired student can complete this gig');
+        return;
+      }
+      if (gig.status !== 'hired') {
+        fail(res, 400, 'Only a hired gig can be completed');
         return;
       }
       await upsertDoc('gigs', gig.$id, { status: 'completed' });
@@ -336,6 +347,7 @@ export default async function handler(req, res) {
 
     fail(res, 400, 'Unknown gig action');
   } catch (error) {
-    fail(res, error.status || 500, error.message || 'Gig request failed');
+    const safe = publicError(error, 'Gig request failed');
+    fail(res, safe.status, safe.error);
   }
 }

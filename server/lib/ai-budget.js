@@ -25,6 +25,27 @@ export async function usageToday(scope) {
   return { calls: Number(row?.calls || 0), tokens: Number(row?.tokens || 0), id: row?.$id || '' };
 }
 
+export async function reserveUsage(scope, cap) {
+  const used = await usageToday(scope);
+  if (used.calls >= cap) return false;
+  await bumpUsage(scope, 0);
+  return true;
+}
+
+export async function addTokens(scope, tokens = 0) {
+  const day = today();
+  const row = await readScope(day, scope);
+  if (!row) return bumpUsage(scope, tokens);
+  try {
+    await aw(`/databases/${DB}/collections/${COL}/documents/${row.$id}`, {
+      method: 'PATCH',
+      body: { data: { tokens: Number(row.tokens || 0) + Math.max(0, Number(tokens) || 0) } },
+    });
+  } catch {
+    /* optional */
+  }
+}
+
 export async function bumpUsage(scope, tokens = 0) {
   const day = today();
   const row = await readScope(day, scope);

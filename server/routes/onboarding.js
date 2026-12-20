@@ -2,6 +2,7 @@ import { fail, requireUser } from '../lib/guard.js';
 import { aw, DB } from '../lib/guard.js';
 import { guardRequest } from '../lib/shield.js';
 import { clip, findOne, tags } from '../lib/league.js';
+import { ensureMemberProfile } from '../lib/member-profile.js';
 
 export default async function handler(req, res) {
   if (!(await guardRequest(req, res))) return;
@@ -40,6 +41,19 @@ export default async function handler(req, res) {
         method: 'POST',
         body: { documentId: 'unique()', data },
       });
+    }
+    const member = await ensureMemberProfile(user.userId, { name: user.name });
+    if (member && (data.university || data.academicYear)) {
+      await aw(`/databases/${DB}/collections/member_profiles/documents/${member.$id}`, {
+        method: 'PATCH',
+        body: {
+          data: {
+            university: member.university || data.university,
+            academicYear: member.academicYear || data.academicYear,
+            updatedAt: Date.now(),
+          },
+        },
+      }).catch(() => null);
     }
     res.status(200).json({ ok: true, status });
   } catch (error) {

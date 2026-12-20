@@ -34,6 +34,8 @@ import gigs from '../server/routes/gigs.js';
 import billing from '../server/routes/billing.js';
 import verify from '../server/routes/verify.js';
 import adminPlatform from '../server/routes/admin-platform.js';
+import reminders from '../server/routes/reminders.js';
+import adminMail from '../server/routes/admin-mail.js';
 
 const routes = {
   'learn-public': learnPublic,
@@ -59,6 +61,9 @@ const routes = {
   'study-plan': studyPlan,
   'daily-digest': dailyDigest,
   'cron/daily-digest': dailyDigest,
+  'cron/reminders': reminders,
+  reminders,
+  'admin-mail': adminMail,
   'admin-overview': adminOverview,
   'admin-resources': adminResources,
   'admin-users': adminUsers,
@@ -91,7 +96,16 @@ function pathnameOf(req) {
 
 function routeKey(req) {
   const pathname = pathnameOf(req);
-  if (pathname === '/sitemap.xml' || pathname === '/s' || pathname === '/s/' || pathname.startsWith('/s/')) {
+  if (
+    pathname === '/sitemap.xml' ||
+    pathname === '/robots.txt' ||
+    pathname === '/s' ||
+    pathname === '/s/' ||
+    pathname.startsWith('/s/') ||
+    pathname === '/gigs' ||
+    pathname.startsWith('/gigs/') ||
+    pathname.startsWith('/u/')
+  ) {
     return 'catalog';
   }
   const keys = [];

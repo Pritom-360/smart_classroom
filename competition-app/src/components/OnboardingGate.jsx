@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../portal/client';
+import ProfileProgress from './ProfileProgress';
 
 const SOURCES = ['Friend / Campus', 'Facebook / Group', 'YouTube', 'Google Search', 'Competition / Workshop', 'LinkedIn', 'Other'];
 const GOALS = ['Course Notes & Exams', 'Find Teammates / Projects', 'Jobs & Internships', 'Side Hustle / Content / Vlog', 'Skill Courses & Workshops'];
@@ -67,6 +68,7 @@ export default function OnboardingGate() {
         ) : (
           <>
             <h2 className="font-display text-2xl">What next?</h2>
+            <ProfileProgress compact />
             <button type="button" className="w-full text-left rounded-2xl border p-4" onClick={() => finish(false, '/profile/edit')}>
               <strong>Complete my League profile</strong>
               <p className="text-sm text-[#4A5C58]">Get matched for projects, internships, and squads.</p>

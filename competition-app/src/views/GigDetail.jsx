@@ -39,7 +39,10 @@ export default function GigDetail() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
-      <Link to="/gigs" className="text-sm underline">Back to Gigs</Link>
+      <div className="flex flex-wrap gap-3 text-sm">
+        <Link to="/gigs" className="underline">Back to Gigs</Link>
+        <button type="button" className="underline" onClick={() => navigator.clipboard.writeText(`${window.location.origin}/gigs/${gig.slug || gig.id}`)}>Copy public link</button>
+      </div>
       <div>
         <p className="text-xs text-[#0F766E]">{gig.category}</p>
         <h1 className="font-display text-3xl">{gig.title}</h1>

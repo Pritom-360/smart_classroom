@@ -22,6 +22,7 @@ import {
 import useDocumentMetadata from '../hooks/useDocumentMetadata';
 import { compressImage } from '../utils/imageCompressor';
 import { Link } from 'react-router-dom';
+import ProfileProgress from '../components/ProfileProgress';
 
 export default function UserDashboard() {
   useDocumentMetadata({
@@ -569,6 +570,7 @@ https://www.catalyst-smart-classroom.me/competition.html
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <ProfileProgress />
       {/* Page header + Stats strip */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#0F1C1A]/12 dark:border-white/10 pb-6">
         <div>

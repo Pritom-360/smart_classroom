@@ -36,7 +36,7 @@ export default function Header() {
     }
   };
 
-  const isAdmin = Boolean(user?.labels?.includes('admin') || profile?.role === 'admin');
+  const isAdmin = Boolean(user?.labels?.includes('admin'));
   const competeActive = location.pathname === '/' || location.pathname.startsWith('/compete');
 
   return (

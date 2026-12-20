@@ -450,7 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ensureScript(`${assetRoot}js/membership.js?v=dash1`);
     ensureScript(`${assetRoot}js/broadcast.js`);
     ensureScript(`${assetRoot}js/seo.js`);
-    ensureScript(`${assetRoot}js/mentor.js?v=emo3`);
+    ensureScript(`${assetRoot}js/mentor.js?v=emo4`);
 });
 
 

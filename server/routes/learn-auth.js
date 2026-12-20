@@ -202,6 +202,13 @@ export default async function handler(req, res) {
         fail(res, 400, 'Enter the bKash TrxID');
         return;
       }
+      if (total > 0) {
+        const { trxTaken } = await import('../lib/safe.js');
+        if (await trxTaken(transactionId)) {
+          fail(res, 409, 'This TrxID was already used');
+          return;
+        }
+      }
       if (!phone && total > 0) {
         fail(res, 400, 'Phone number is required');
         return;

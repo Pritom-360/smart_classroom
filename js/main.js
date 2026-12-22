@@ -461,6 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'products.html': 'Tools',
         'donation.html': 'Support',
         'about.html': 'About',
+        'about': 'About',
         'contact.html': 'Contact',
         'contributions.html': 'Contributors',
         'appreciation.html': 'Feedback',

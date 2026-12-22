@@ -41,9 +41,36 @@ ABOUT & PORTFOLIO PAGE
     min-width: 0;
 }
 
+.about-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary-color);
+    margin-bottom: 8px;
+}
+
+.about-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--primary-color);
+}
+
+.about-status span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--positive);
+}
+
+.profile-info h2,
 .profile-info h3 {
     font-family: var(--font-display);
-    font-size: 32px;
+    font-size: 28px;
     font-weight: 400;
     color: var(--text-main);
     margin-bottom: 6px;
@@ -98,10 +125,16 @@ ABOUT & PORTFOLIO PAGE
     color: var(--text-secondary);
 }
 
-.contact-info span {
+.contact-info span,
+.contact-info a {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    color: inherit;
+}
+
+.contact-info a:hover {
+    color: var(--primary-color);
 }
 
 .contact-info i {
@@ -417,6 +450,45 @@ ABOUT & PORTFOLIO PAGE
     margin: 0;
 }
 
+.looking-grid,
+.split-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.looking-card,
+.info-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 20px;
+}
+
+.looking-card h4,
+.info-card h4 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-main);
+    margin-bottom: 8px;
+}
+
+.looking-card p,
+.info-card li {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 22px;
+}
+
+.info-card ul {
+    padding-left: 18px;
+    list-style: disc;
+}
+
+.info-card li + li {
+    margin-top: 8px;
+}
+
 /* Contact CTA */
 .contact-cta {
     background: var(--bg-surface);
@@ -451,5 +523,16 @@ ABOUT & PORTFOLIO PAGE
         align-items: flex-start;
         gap: 24px;
         padding: 24px;
+    }
+
+    .profile-info h2,
+    .profile-info h3 {
+        font-size: 24px;
+    }
+
+    .contact-cta,
+    .looking-card,
+    .info-card {
+        padding: 20px;
     }
 }

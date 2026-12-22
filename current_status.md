@@ -344,7 +344,7 @@ Static pages also load membership, broadcast popup, SEO overlay, and EMO.
 | `/products.html` | Study tools from Appwrite `software`, JSON fallback |
 | `/download-buffer.html` | Outbound wait page. Open button stays hidden until the countdown sets the real URL |
 | `/contact.html` | Form `#contact-form` posts JSON to `/api/contact`. No HTML POST, because clean URL `/contact` returned 405 |
-| `/donation.html`, `/contributions.html`, `/appreciation.html`, `/about.html`, `/privacy.html` | Support and info |
+| `/donation.html`, `/contributions.html`, `/appreciation.html`, `/about.html`, `/privacy.html` | Support and info. `/about` is the founder portfolio: experience, projects, education, and recruiter contact. |
 
 Course material behavior in `js/course-view.js`:
 
@@ -1101,3 +1101,11 @@ Added 20 December 2026. Local until deploy. Nothing was committed. Live Appwrite
 Student-facing copy now says Microjobs. `/gigs` still works for SEO. `/microjobs` is an alias for the same pages. Static pages and the React portal share one navbar: Courses, Labs, Microjobs, League, Compete, More. Homepage hero and bento now show notes, labs, Microjobs, League, competitions, workshops, and the AI study plan.
 
 `/app/#/viewer` is a full-height study reader with Fullscreen, Normal, Eye Saver, Night Mode, B&W Focus, brightness, contrast, and zoom. League People uses vertical profile cards. Signed-out visitors see avatar, name, and a Sign up free CTA. Direct `/u/handle` pages stay readable. Hard-refresh so `index-DOeJXKd-.js` and `js/main.js?v=nav6` load.
+
+---
+
+## 27. About page recruiter portfolio
+
+Updated 22 December 2026 from `assets/About Me/Master Context - Arup Bhowmik Pritom.md.pdf`. Local until deploy. Nothing was committed.
+
+`/about` and `/about.html` now work as a recruiter portfolio: updated headline, CGPA 3.59, Dean's List, Nobel Learning and BIKS roles, ScholarHub AI, Artikua, TubeDesk, home-lab, education, and contact. Private details from the master file stay off the page: home address, student ID, blood group, and phone number. Mentor bio in `server/routes/mentor.js` uses the same public facts. `Resume.pdf` was updated on 22 December 2026 to the same public facts, including CGPA 3.59. The downloadable CV still lists the professional phone number, matching the previous resume.

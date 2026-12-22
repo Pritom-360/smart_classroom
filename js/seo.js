@@ -1,10 +1,14 @@
 (function () {
   const path = location.pathname;
-  let page = 'home';
-  if (path.includes('subjects')) page = 'subjects';
+  const file = (path.split('/').pop() || '').toLowerCase();
+  let page = '';
+  if (!file || file === 'index.html') page = 'home';
+  else if (path.includes('subjects')) page = 'subjects';
   else if (path.includes('course')) page = 'course';
   else if (path.includes('simulators')) page = 'labs';
   else if (path.includes('competition')) page = 'compete';
+  else if (file === 'about' || file === 'about.html') page = 'about';
+  if (!page) return;
   const params = new URLSearchParams(location.search);
   const code = params.get('id');
   const key = page === 'course' && code ? `course:${code}` : page;
